@@ -3377,9 +3377,9 @@ const STAGES = [
   },
   {
     id: 'temple', name: 'Ancient Temple', icon: '🛕',
-    desc: 'Tall vertical layout with tight stacked platforms — favors juggling and aerial combat.',
+    desc: 'Tall vertical layout with tight stacked platforms — favors juggling and aerial combat. Floating stone platforms crack from hard landings.',
     thumb: 'linear-gradient(160deg,#3a2a10,#100a05)',
-    bgTop: '#2a1a08', bgMid: '#3a2a10', bgBot: '#100a05', accent: '#ddaa44',
+    bgTop: '#2a1a08', bgMid: '#3a2a10', bgBot: '#100a05', accent: '#ddaa44', breakableStyle: 'stone',
     platforms: [
       { x: 340,  y: 640, w: 600,  h: 80,  main: true  },
       { x: 420,  y: 500, w: 180,  h: 18,  main: false },
@@ -3402,9 +3402,9 @@ const STAGES = [
   },
   {
     id: 'tundra', name: 'Frozen Tundra', icon: '\u2744\ufe0f',
-    desc: 'Icy platforms with unpredictable gust gusts that shove fighters mid-air.',
+    desc: 'Icy platforms with unpredictable gusts that shove fighters mid-air. Floating ice cracks from hard landings.',
     thumb: 'linear-gradient(160deg,#0a2a4a,#dceeff)',
-    bgTop: '#0a1a2e', bgMid: '#1a3a5a', bgBot: '#dceeff', accent: '#99ddff',
+    bgTop: '#0a1a2e', bgMid: '#1a3a5a', bgBot: '#dceeff', accent: '#99ddff', breakableStyle: 'ice',
     platforms: [
       { x: 200,  y: 620, w: 880,  h: 90,  main: true  },
       { x: 60,   y: 460, w: 200,  h: 20,  main: false },
@@ -3521,9 +3521,9 @@ const STAGES = [
   },
   {
     id: 'pirate', name: 'Pirate Ship', icon: '🏴‍☠️',
-    desc: 'Battle across a storm-tossed ship deck and raised sails.',
+    desc: 'Battle across a storm-tossed ship deck and raised sails. Raised wooden platforms splinter from hard landings.',
     thumb: 'linear-gradient(160deg,#125070,#08172c)',
-    bgTop: '#0a2442', bgMid: '#125070', bgBot: '#08172c', accent: '#ffc778',
+    bgTop: '#0a2442', bgMid: '#125070', bgBot: '#08172c', accent: '#ffc778', breakableStyle: 'wood',
     platforms: [
       { x: 150, y: 620, w: 980, h: 80, main: true },
       { x: 260, y: 465, w: 230, h: 20, main: false },
@@ -3560,9 +3560,9 @@ const STAGES = [
   },
   {
     id: 'glacier', name: 'Glacier Bridge', icon: '🧊',
-    desc: 'A slippery frozen crossing with platforms suspended above the ice.',
+    desc: 'A slippery frozen crossing with platforms suspended above the ice. Floating ice cracks from hard landings.',
     thumb: 'linear-gradient(160deg,#427eaa,#c1e4fa)',
-    bgTop: '#10273f', bgMid: '#427eaa', bgBot: '#c1e4fa', accent: '#b6f5ff',
+    bgTop: '#10273f', bgMid: '#427eaa', bgBot: '#c1e4fa', accent: '#b6f5ff', breakableStyle: 'ice',
     platforms: [
       { x: 180, y: 625, w: 920, h: 80, main: true },
       { x: 60, y: 465, w: 210, h: 20, main: false },
@@ -3587,9 +3587,9 @@ const STAGES = [
   },
   {
     id: 'magmaforge', name: 'Magma Forge', icon: '🔥',
-    desc: 'A molten blacksmith arena with lava beneath the fighting platforms.',
+    desc: 'A molten blacksmith arena with lava beneath the fighting platforms. Floating metal plates buckle from hard landings.',
     thumb: 'linear-gradient(160deg,#672319,#1c0707)',
-    bgTop: '#3a0d09', bgMid: '#672319', bgBot: '#1c0707', accent: '#ff8b32',
+    bgTop: '#3a0d09', bgMid: '#672319', bgBot: '#1c0707', accent: '#ff8b32', breakableStyle: 'metal',
     platforms: [
       { x: 260, y: 585, w: 760, h: 70, main: true },
       { x: 40, y: 430, w: 220, h: 20, main: false },
@@ -3614,9 +3614,9 @@ const STAGES = [
   },
   {
     id: 'spacestation', name: 'Orbit Station', icon: '\ud83e\udef0',
-    desc: 'A derelict space station with scattered low-gravity platforms floating in the void.',
+    desc: 'A derelict space station with scattered low-gravity platforms floating in the void. Floating panels crack from hard landings.',
     thumb: 'linear-gradient(160deg,#0a0a2a,#000000)',
-    bgTop: '#05051a', bgMid: '#0a0a2a', bgBot: '#000000', accent: '#8888ff',
+    bgTop: '#05051a', bgMid: '#0a0a2a', bgBot: '#000000', accent: '#8888ff', breakableStyle: 'tech',
     platforms: [
       { x: 80,   y: 560, w: 260,  h: 20,  main: true },
       { x: 400,  y: 620, w: 260,  h: 20,  main: true },
@@ -3630,6 +3630,33 @@ const STAGES = [
 ];
 
 let currentStageIdx = 0;
+const BREAKABLE_PLATFORM_COLORS = { stone:'#ffd277', ice:'#d9f8ff', wood:'#e0a45a', metal:'#ff8460', tech:'#8fffff' };
+function isBreakablePlatform(platform, stage=getStage()) { return !window.swOnline && !!stage.breakableStyle && !platform.main; }
+function resetBreakablePlatforms(stage=getStage()) {
+  for (const p of stage.platforms) { p.breakDamage=0; p.breakTimer=0; }
+}
+function updateBreakablePlatforms(dt, stage=getStage()) {
+  if (!stage.breakableStyle) return;
+  for (const p of stage.platforms) {
+    if (p.breakTimer > 0) {
+      p.breakTimer = Math.max(0, p.breakTimer-dt);
+      if (p.breakTimer === 0) p.breakDamage = 0;
+    }
+  }
+}
+function stressBreakablePlatform(platform, impactSpeed, fighter, stage=getStage()) {
+  if (!isBreakablePlatform(platform,stage) || platform.breakTimer>0 || impactSpeed<360) return;
+  const color=BREAKABLE_PLATFORM_COLORS[stage.breakableStyle]||stage.accent;
+  platform.breakDamage=(platform.breakDamage||0)+(impactSpeed>850?2:1);
+  spawnParticles(platform.x+platform.w/2,platform.y,color,platform.breakDamage>=3?18:7);
+  playSFX(platform.breakDamage>=3?105:260,platform.breakDamage>=3?.18:.07,platform.breakDamage>=3?'sawtooth':'triangle');
+  if(platform.breakDamage>=3){
+    platform.breakDamage=3;platform.breakTimer=3.8;
+    camera.shake=Math.max(camera.shake,13);hitStop=Math.max(hitStop,.055);
+    spawnPopup(platform.x+platform.w/2,platform.y-18,'PLATFORM BREAK!',{color,size:20,vy:-42,life:.8,scale:1.15,startScale:.55});
+    if(fighter)spawnParticles(fighter.cx,fighter.feet,color,12);
+  }
+}
 
 // ─── PORTRAIT / VERTICAL PHONE LAYOUT ────────────────────────────────────────
 // When the device is in portrait orientation (taller than wide — typical phone-in-hand),
@@ -3910,8 +3937,11 @@ class Fighter {
 
   collide() {
     const wasGrounded = this.grounded;
+    const impactSpeed = this.vy;
+    let landedOn = null;
     this.grounded = false;
     for (const p of getStage().platforms) {
+      if (p.breakTimer > 0) continue;
       const prevFeet = this.prevY + this.h;
       const curFeet = this.y + this.h;
       if (this.cx > p.x && this.cx < p.x + p.w) {
@@ -3920,10 +3950,12 @@ class Fighter {
           this.vy = 0;
           this.grounded = true;
           this.jumps = 0;
+          if (!wasGrounded) landedOn = p;
         }
       }
     }
     this.landedThisFrame = (!wasGrounded && this.grounded);
+    if (landedOn) stressBreakablePlatform(landedOn, impactSpeed, this);
   }
 
   getHitbox(attackType) {
@@ -4856,6 +4888,7 @@ function updateGuns(dt) {
       g.vy += GRAVITY * dt;
       g.y += g.vy * dt;
       for (const p of stage.platforms) {
+        if (p.breakTimer>0) continue;
         if (g.x + g.w/2 > p.x && g.x - g.w/2 < p.x + p.w && g.y + g.h/2 >= p.y && g.y + g.h/2 - g.vy*dt <= p.y) {
           g.y = p.y - g.h/2;
           g.vy = 0;
@@ -5169,6 +5202,7 @@ function drawStage() {
   }
 
   for (const p of stage.platforms) {
+    if (isBreakablePlatform(p,stage) && p.breakTimer>0) continue;
     const px = sx(p.x), py = sy(p.y), pw = sw(p.w), ph = sh(p.h);
     if (p.main) {
       const g = ctx.createLinearGradient(px, py, px, py + ph);
@@ -5202,6 +5236,17 @@ function drawStage() {
       ctx.lineTo(px + pw - 4*s, py + ph);
       ctx.stroke();
       ctx.shadowBlur = 0;
+    }
+    if (isBreakablePlatform(p,stage) && p.breakDamage>0) {
+      const color=BREAKABLE_PLATFORM_COLORS[stage.breakableStyle]||stage.accent;
+      const cracks=Math.min(3,p.breakDamage);
+      ctx.save();ctx.strokeStyle=color;ctx.lineWidth=2*s;ctx.globalAlpha=.55+cracks*.12;ctx.shadowColor=color;ctx.shadowBlur=5*s;
+      for(let c=0;c<cracks;c++){
+        const x=px+pw*(.28+c*.22), bend=(c%2?1:-1)*Math.min(pw*.08,12*s);
+        ctx.beginPath();ctx.moveTo(x,py);ctx.lineTo(x+bend,py+ph*.42);ctx.lineTo(x-bend*.4,py+ph*.68);ctx.lineTo(x+bend*.7,py+ph);ctx.stroke();
+        if(cracks>1){ctx.beginPath();ctx.moveTo(x+bend,py+ph*.42);ctx.lineTo(x+bend*1.6,py+ph*.23);ctx.stroke();}
+      }
+      ctx.restore();
     }
   }
 }
@@ -6993,6 +7038,7 @@ function startGame() {
   const rankedResult = document.getElementById('rankedMatchResult');
   if (rankedResult) rankedResult.style.display = 'none';
   initAudio();
+  resetBreakablePlatforms(getStage());
   fighters = [];
   particles = [];
   starKOs = [];
@@ -7256,6 +7302,7 @@ function gameLoop(timestamp) {
   } else { camera.x = 0; camera.y = 0; camera.shake = 0; }
 
   applyStageHazards(dt);
+  updateBreakablePlatforms(dt);
   updateGuns(dt);
   fighters.forEach(f => f.update(dt, fighters));
   updateProjectiles(dt, fighters);
@@ -8025,6 +8072,7 @@ updateGuns = function(dt) {
       d.vy += GRAVITY * dt;
       d.y += d.vy * dt;
       for (const p of getStage().platforms) {
+        if (p.breakTimer>0) continue;
         if (d.x >= p.x && d.x <= p.x + p.w && prev <= p.y - 20 && d.y >= p.y - 20) {
           d.y = p.y - 20;
           d.vy = 0;
