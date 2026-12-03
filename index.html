@@ -86,6 +86,33 @@ body { font-family: 'Rajdhani', sans-serif; color: var(--color-text); display: f
 .mods-switch input:checked + .mods-switch-slider:before { transform: translateX(24px); background: #fff; box-shadow: 0 2px 8px rgba(0,212,255,0.6); }
 .mods-toggle-desc { font-size: 0.78rem; color: var(--color-muted); text-align: center; max-width: 380px; margin: 0 auto 14px; line-height: 1.4; }
 .mods-coming-soon { font-family: 'Bangers', cursive; font-size: 1.15rem; letter-spacing: 1.5px; color: #ffdd44; text-align: center; padding: 18px 12px; background: rgba(255,220,0,0.06); border: 2px dashed rgba(255,220,0,0.3); border-radius: 14px; }
+.mod-maker-box{width:min(620px,100%);margin:20px auto 8px;padding:18px;text-align:left;border:1px solid #57dff766;border-radius:16px;background:linear-gradient(145deg,#122340,#17172f);box-shadow:0 0 24px #45c9ff16}
+.mod-maker-box h4{margin:0 0 5px;color:#9eeeff;font:24px Bangers,Impact,sans-serif;letter-spacing:1px}
+.mod-maker-box p{margin:0 0 14px;color:#bacbe1;font-size:.82rem;line-height:1.4}
+.mod-maker-controls{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.mod-maker-box input,.mod-maker-box select{min-width:0;height:40px;padding:8px 10px;border:1px solid #ffffff30;border-radius:9px;background:#0b172b;color:#f2f6ff;font:600 .9rem Rajdhani,Arial,sans-serif}
+.mod-maker-box button{min-height:40px;padding:8px 12px;border:1px solid #54dfff88;border-radius:9px;background:#12334a;color:#c9f6ff;font:800 .82rem Rajdhani,Arial,sans-serif;cursor:pointer}
+.mod-maker-box button:hover{filter:brightness(1.2)}
+.mod-maker-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.mod-maker-status{min-height:1.2em;margin:10px 0 0!important;color:#85f2b5!important;font-size:.78rem!important}
+.mod-maker-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.mod-value-control{padding:10px;border:1px solid #ffffff18;border-radius:10px;background:#ffffff08}
+.mod-value-control label{display:flex;justify-content:space-between;gap:8px;color:#eff5ff;font-weight:800;font-size:.8rem}
+.mod-value-control output{color:#8feaff;font-variant-numeric:tabular-nums}
+.mod-value-control input{width:100%;height:auto;padding:0;margin:9px 0 0;accent-color:#42ddff}
+.mod-library{width:min(900px,100%);margin:22px auto 0;padding:15px;border:1px solid #a77cff55;border-radius:16px;background:linear-gradient(145deg,#16152c,#102036)}
+.mod-library-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.mod-library-head h4{margin:0;color:#d4bcff;font:24px Bangers,Impact,sans-serif;letter-spacing:1px}
+.mod-library-head input{width:min(250px,100%);height:38px;padding:8px 10px;border:1px solid #ffffff30;border-radius:9px;background:#0b172b;color:#fff;font:600 .9rem Rajdhani,Arial,sans-serif}
+.mod-library-count{color:#aebdd3;font-size:.75rem}
+.mod-mode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px;max-height:390px;overflow:auto;padding:2px 5px 5px 2px;scrollbar-width:thin}
+.mod-mode-card{padding:11px;text-align:left;border:1px solid #ffffff20;border-radius:11px;background:#ffffff08}
+.mod-mode-card strong{display:block;color:#fff;font:19px Bangers,Impact,sans-serif;letter-spacing:.4px}
+.mod-mode-card small{display:block;min-height:34px;margin:5px 0 8px;color:#bdc8db;font-size:.68rem;line-height:1.3}
+.mod-mode-card button{width:100%;min-height:34px;border:1px solid #b898ff88;border-radius:8px;background:#342456;color:#eadcff;font:800 .75rem Rajdhani,Arial,sans-serif;cursor:pointer}
+.mod-mode-card button:hover{filter:brightness(1.2)}
+@media(max-width:580px){.mod-maker-controls{grid-template-columns:1fr 1fr}.mod-maker-controls input{grid-column:1/-1}.mod-maker-controls select{grid-column:1/-1}.mod-maker-box{padding:14px}}
+@media(max-width:520px){.mod-maker-values{grid-template-columns:1fr}.mod-mode-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 
 
 #menu h1 {
@@ -487,9 +514,9 @@ body { font-family: 'Rajdhani', sans-serif; color: var(--color-text); display: f
 }
 .shop-close-btn:hover { border-color: var(--color-p1); color: var(--color-p1); }
 
-.shop-tabs { display: flex; gap: 0; padding: 0 20px; position: sticky; top: 68px; z-index: 4; background: rgba(10,10,26,0.85); backdrop-filter: blur(8px); }
+.shop-tabs { display: flex; gap: 0; padding: 0 20px; position: sticky; top: 68px; z-index: 4; background: rgba(10,10,26,0.85); backdrop-filter: blur(8px); overflow-x:auto; scrollbar-width:thin; }
 .shop-tab {
-  flex: 1; padding: 12px 8px; border: none; background: transparent; cursor: pointer;
+  flex: 1 0 auto; min-width:92px; padding: 12px 8px; border: none; background: transparent; cursor: pointer;
   color: rgba(255,255,255,0.4); font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 0.95rem;
   border-bottom: 3px solid transparent; transition: all 150ms ease;
 }
@@ -543,6 +570,7 @@ body { font-family: 'Rajdhani', sans-serif; color: var(--color-text); display: f
 .shop-card-swatch { width: 100%; height: 40px; border-radius: 10px; }
 .shop-card-name { font-weight: 700; font-size: 0.9rem; text-align: center; }
 .shop-card-desc { font-size: 0.72rem; color: var(--color-muted); text-align: center; line-height: 1.3; }
+.shop-card-meta { font-size:.66rem; color:#9eeeff; letter-spacing:.04em; text-align:center; }
 .shop-card-price { font-family: 'Bangers', cursive; font-size: 1rem; color: #ffdd44; }
 .shop-card-badge {
   position: absolute; top: 8px; right: 8px; font-size: 9px; padding: 3px 8px; border-radius: 10px;
@@ -958,6 +986,8 @@ body { font-family: 'Rajdhani', sans-serif; color: var(--color-text); display: f
 
 #tc-special{ width:66px; height:66px; right:78px;  bottom:0px; border-color: rgba(170,68,255,0.5); }
 #tc-special.active { background: radial-gradient(circle at 35% 30%, rgba(170,68,255,0.55), rgba(170,68,255,0.2) 70%); border-color:#aa44ff; box-shadow: 0 2px 8px rgba(0,0,0,0.4), 0 0 22px rgba(170,68,255,0.6), 0 0 0 4px rgba(0,0,0,0.1) inset; }
+#tc-power{ width:66px; height:66px; right:0; bottom:0; border-color:rgba(75,245,255,.7); background:radial-gradient(circle at 35% 30%,rgba(27,179,255,.35),rgba(41,36,114,.22) 70%); }
+#tc-power.active{border-color:#8ffcff;box-shadow:0 0 24px rgba(75,245,255,.8);}
 
 #tc-jump   { width:60px; height:60px; left:190px; bottom:70px; position:absolute; pointer-events:auto; touch-action:none; border-color: rgba(0,255,150,0.5); }
 #tc-jump.active { background: radial-gradient(circle at 35% 30%, rgba(0,255,150,0.55), rgba(0,255,150,0.2) 70%); border-color:#00ff96; box-shadow: 0 2px 8px rgba(0,0,0,0.4), 0 0 22px rgba(0,255,150,0.6), 0 0 0 4px rgba(0,0,0,0.1) inset; }
@@ -2444,6 +2474,7 @@ body.is-ipad .tc-actions { right:28px; bottom:28px; }
   #tc-punch { grid-column: 2; grid-row: 1; }
   #tc-kick { grid-column: 3; grid-row: 1; }
   #tc-special { grid-column: 2; grid-row: 2; }
+  #tc-power { grid-column: 3; grid-row: 2; }
   .tc-btn .tc-icon { font-size: clamp(1rem, 3.6vh, 1.35rem); }
   .tc-btn .tc-label { font-size: clamp(.43rem, 1.45vh, .55rem); letter-spacing: .4px; }
   .tc-pause-btn { top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); width: 40px; height: 40px; z-index: 95; }
@@ -2491,6 +2522,7 @@ body.is-ipad .tc-actions { right:28px; bottom:28px; }
   #tc-punch { grid-column: 2; grid-row: 1; }
   #tc-kick { grid-column: 3; grid-row: 1; }
   #tc-special { grid-column: 2; grid-row: 2; }
+  #tc-power { grid-column: 3; grid-row: 2; }
   .tc-btn .tc-icon { font-size: 1.05rem; }
   .tc-btn .tc-label { font-size: .43rem; letter-spacing: .3px; }
   .tc-pause-btn { top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); width: 42px; height: 42px; z-index: 95; }
@@ -2596,6 +2628,34 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
 #account-gate .account-status{min-height:1.3em;margin:10px 0 0;color:#ffb8c4;font-size:13px;font-weight:800}
 @media(prefers-reduced-motion:no-preference){#account-gate.open .account-card{animation:account-arrive .28s cubic-bezier(.2,.8,.2,1) both}@keyframes account-arrive{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}}
 </style>
+<style id="map-maker-style">
+ .map-maker-box{--maker-glow:#70e7ff;width:min(940px,100%);padding:20px;border:1px solid #67dbff66;border-radius:20px;background:radial-gradient(ellipse at 10% 0%,#143a5488,transparent 44%),linear-gradient(145deg,#101c32,#0a0e1a 72%);color:#f0f8ff;display:flex;flex-direction:column;gap:13px;box-shadow:0 18px 55px #0006,inset 0 1px #ffffff12}
+ .map-maker-box h3{margin:0;color:#adf4ff;font:900 1.65rem Bangers,Impact,sans-serif;letter-spacing:2px;text-shadow:0 0 20px #49dfff66}
+ .map-maker-intro,.map-maker-note{margin:0;color:#a8c1d8;font-size:.86rem;line-height:1.5}
+ .map-maker-name-row,.map-maker-actions,.map-maker-fields,.map-maker-saved,.map-maker-presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ .map-maker-box input,.map-maker-box select{min-height:40px;padding:8px 11px;border-radius:10px;border:1px solid #406584;background:#0d1928;color:#f4fbff;font:700 14px Rajdhani,Arial,sans-serif;box-shadow:inset 0 1px #ffffff0a}
+ .map-maker-box input:focus,.map-maker-box select:focus{outline:2px solid #65e5ff;outline-offset:1px}
+ .map-maker-box input[type=text]{flex:1;min-width:150px}
+ .map-maker-box button{min-height:40px;padding:8px 13px;border-radius:10px;border:1px solid #7deaff;background:linear-gradient(120deg,#126182,#168cb0);color:#effcff;font:900 13px Rajdhani,Arial,sans-serif;cursor:pointer;touch-action:manipulation;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+ .map-maker-box button:hover{transform:translateY(-2px);filter:brightness(1.15);box-shadow:0 6px 18px #33cfff35}.map-maker-box button:active{transform:translateY(0) scale(.98)}
+ .map-maker-box button.secondary{background:#14263a;border-color:#47647d}.map-maker-box button.danger{background:#512b3c;border-color:#c87591}
+ .map-maker-toolrow{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.map-maker-toolrow strong{color:#bdefff;font-size:.75rem;letter-spacing:1.2px}.map-maker-snap{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #406584;border-radius:999px;background:#0d1928;color:#c7e8f4;font-size:.78rem;font-weight:800}.map-maker-snap input{min-height:auto;accent-color:#64e8ff}
+ .map-maker-presets{padding:10px;border:1px solid #41617a66;border-radius:13px;background:#ffffff05}.map-maker-presets-label{width:100%;color:#92b2c8;font-size:.7rem;font-weight:900;letter-spacing:1.2px}.map-maker-presets button{min-height:34px;padding:6px 11px;font-size:11px}
+ .map-maker-board{position:relative;isolation:isolate;width:min(100%,840px);aspect-ratio:16/9;overflow:hidden;border:2px solid #7ce8ff;border-radius:15px;touch-action:none;user-select:none;background:#111;box-shadow:0 0 0 5px #55d9ff0d,0 15px 38px #0007,0 0 26px #38cfff22}
+ .map-maker-board::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background-image:linear-gradient(#c7f7ff16 1px,transparent 1px),linear-gradient(90deg,#c7f7ff16 1px,transparent 1px),linear-gradient(#c7f7ff0a 1px,transparent 1px),linear-gradient(90deg,#c7f7ff0a 1px,transparent 1px);background-size:10% 10%,10% 10%,2% 2%,2% 2%;mask-image:linear-gradient(#000b,transparent 98%)}
+ .map-maker-board::after{content:"ARENA BLUEPRINT  ·  1280 × 720";position:absolute;z-index:1;right:10px;bottom:8px;pointer-events:none;color:#e5faffad;font:800 9px Rajdhani,Arial,sans-serif;letter-spacing:1.2px;text-shadow:0 1px 4px #000}
+.map-maker-platform{position:absolute;z-index:2;min-height:0;padding:0;border:1px solid #fff9;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#fff8,var(--map-accent));box-shadow:0 3px 8px #0008;cursor:grab;touch-action:none}
+.map-maker-box .map-maker-platform{min-height:0;padding:0;border:1px solid #fff9;background:linear-gradient(180deg,#fff8,var(--map-accent));font-size:0}
+ .map-maker-platform.main{filter:brightness(1.15)}.map-maker-platform.selected{outline:2px solid #e6fcff;outline-offset:2px;z-index:3;box-shadow:0 0 18px #62e7ff9c}
+ .map-maker-resize-handle{position:absolute;right:-1px;bottom:-1px;width:18px;height:18px;display:grid;place-items:center;border:1px solid #073448;border-radius:6px 0 2px 0;background:#d9fbff;color:#063248;font:900 13px Arial,sans-serif;cursor:nwse-resize;pointer-events:auto}
+ .map-maker-hazard-item{position:absolute;z-index:4;display:grid;place-items:center;min-height:0!important;padding:0!important;border:2px solid #ffdf74!important;border-radius:9px!important;background:#ff6435d9!important;color:#fff!important;font:900 11px Rajdhani,Arial,sans-serif!important;box-shadow:0 0 17px #ff674d99;cursor:grab;touch-action:none;user-select:none}.map-maker-hazard-item[data-hazard-type="bumper"]{background:#44d987dd!important;border-color:#c0ffd9!important;box-shadow:0 0 18px #54ffa099}.map-maker-hazard-item[data-hazard-type="mine"]{background:#812f83e8!important;border-color:#ffc2ff!important;box-shadow:0 0 18px #e755ff99}.map-maker-hazard-item.selected{outline:2px solid #fff;outline-offset:3px;z-index:5}.map-maker-hazard-label{pointer-events:none;text-shadow:0 1px 4px #000}
+ .map-maker-box .map-maker-hazard-item:hover,.map-maker-box .map-maker-hazard-item:active{transform:none;filter:brightness(1.12)}
+ .map-maker-box .map-maker-platform:hover,.map-maker-box .map-maker-platform:active{transform:none;filter:brightness(1.15)}
+ .map-maker-fields{padding:11px;border:1px solid #42627b66;border-radius:12px;background:#ffffff08}.map-maker-fields label{display:flex;align-items:center;gap:5px;color:#b6d2e4;font-size:.78rem;font-weight:800}.map-maker-fields input[type=number]{width:82px}.map-maker-fields input[type=checkbox]{min-height:auto;accent-color:#5ce5ff}
+ .map-maker-saved{justify-content:flex-start;padding-top:3px}.map-maker-saved-item{display:flex;align-items:center;gap:7px;padding:7px;border:1px solid #42627b;border-radius:12px;background:#0e1a2a}.map-maker-saved-item span{font-size:.78rem;font-weight:800;color:#d8f1ff}
+ .map-maker-status{min-height:1.2em;margin:0;color:#8dffc2;font-size:.82rem;font-weight:800}
+@media(max-width:600px){.map-maker-box{padding:12px}.map-maker-fields input[type=number]{width:68px}.map-maker-saved-item{width:100%;justify-content:space-between}}
+</style>
 </head>
 <body>
 <div id="account-gate" class="open" role="dialog" aria-modal="true" aria-labelledby="account-gate-title">
@@ -2626,7 +2686,7 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
 <script id="local-account-system">
 (function(){
   const SESSION_KEY='sw_cloud_account_session_v1',OLD_REGISTRY_KEY='sw_local_accounts_v1',OLD_ACTIVE_KEY='sw_active_account_v1';
-  const SCOPED_KEYS=new Set(['tf_save','careerProgress','tkwMods','weaponToggles','rankedSaveData','stickman_rank_cards_v1','sw_overpriced_v1','sw_shopx_v1','sw_holiday_quests_v1','my_friend_code','friends_list','arsenalSettings','capesOwned','equippedCape']);
+  const SCOPED_KEYS=new Set(['tf_save','careerProgress','tkwMods','weaponToggles','rankedSaveData','stickman_rank_cards_v1','sw_overpriced_v1','sw_shopx_v1','sw_holiday_quests_v1','my_friend_code','friends_list','arsenalSettings','capesOwned','equippedCape','sw_custom_maps_v1']);
   const rawGet=Storage.prototype.getItem,rawSet=Storage.prototype.setItem,rawRemove=Storage.prototype.removeItem;
   const readSession=()=>{try{const s=JSON.parse(rawGet.call(localStorage,SESSION_KEY)||'null');return s&&typeof s.accountId==='string'&&typeof s.token==='string'?s:null}catch(e){return null}};
   let session=readSession(),activeId=session?.accountId||'',syncEnabled=false,syncTimer=0,booting=false;
@@ -2720,11 +2780,12 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
       <button class="menu-tab active" data-menutab="fighter">🥋 Fighter</button>
       <button class="menu-tab" data-menutab="match">⚔️ Match</button>
       <button class="menu-tab" data-menutab="stage">🗺️ Stage</button>
+      <button class="menu-tab" data-menutab="mapmaker">🧱 Map Maker</button>
       <button class="menu-tab" data-menutab="career">🏆 Career</button>
       <button class="menu-tab" data-menutab="ranked">⭐ Ranked</button>
       <button class="menu-tab" data-menutab="weapons">⚔️ Weapons</button>
       <button class="menu-tab" data-menutab="gacha">🎲 Gacha</button>
-      <button class="menu-tab" data-menutab="mods">🔧 Mods</button>
+      <button class="menu-tab" data-menutab="mods">🧰 Mod Maker</button>
       <button class="menu-tab" data-menutab="online">🌐 Multiplayer</button>
       </div>
 
@@ -2772,6 +2833,27 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
     <div class="menu-panel" data-panel="stage">
       <div class="stage-select-btns" id="stageSelectBtns"></div>
       <div class="stage-desc" id="stageDescText"></div>
+    </div>
+
+    <div class="menu-panel" data-panel="mapmaker">
+      <section class="map-maker-box" aria-labelledby="mapMakerTitle">
+        <h3 id="mapMakerTitle">🧱 MAP MAKER</h3>
+        <p class="map-maker-intro">Build a stage for offline matches. Shape the arena, place dangerous spikes or mines and springy bounce pads, then save it to your player profile.</p>
+        <div class="map-maker-name-row">
+          <input id="mapMakerName" type="text" maxlength="24" placeholder="Name your map" aria-label="Map name">
+          <select id="mapMakerTheme" aria-label="Map theme"><option value="night">🌌 Night</option><option value="lava">🌋 Lava</option><option value="ice">❄️ Ice</option><option value="forest">🌳 Forest</option><option value="ocean">🌊 Ocean</option><option value="neon">⚡ Neon</option></select>
+          <select id="mapMakerHazard" aria-label="Arena-wide hazard"><option value="">No arena hazard</option><option value="lava">🌋 Rising lava</option><option value="wind">🌬️ Wind</option><option value="electric">⚡ Edge electricity</option><option value="ice">🧊 Slippery ice</option><option value="poison">☣️ Poison mist</option><option value="meteor">☄️ Meteor shower</option></select>
+        </div>
+        <div class="map-maker-toolrow"><strong>BUILD AREA · DRAG TO MOVE · CORNER HANDLE TO RESIZE</strong><label class="map-maker-snap"><input id="mapMakerSnap" type="checkbox" checked> SNAP · 20</label></div>
+        <div id="mapMakerBoard" class="map-maker-board" aria-label="Map layout editor"></div>
+        <div class="map-maker-presets" aria-label="Quick map layouts"><span class="map-maker-presets-label">QUICK START LAYOUTS</span><button type="button" class="secondary" data-map-preset="islands">🏝️ ISLANDS</button><button type="button" class="secondary" data-map-preset="stairs">🪜 SKY STEPS</button><button type="button" class="secondary" data-map-preset="tower">🗼 TOWER</button></div>
+        <div class="map-maker-actions"><button id="mapMakerAddPlatform" type="button">＋ ADD PLATFORM</button><select id="mapMakerHazardType" aria-label="Placed hazard type"><option value="spikes">🔻 Spike strip</option><option value="bumper">🟢 Bounce pad</option><option value="mine">💣 Blast mine</option></select><button id="mapMakerAddHazard" type="button">＋ PLACE HAZARD</button><button id="mapMakerDeletePlatform" type="button" class="secondary">DELETE SELECTED</button><button id="mapMakerDuplicate" type="button" class="secondary">DUPLICATE</button><button id="mapMakerNew" type="button" class="secondary">NEW MAP</button><button id="mapMakerSave" type="button">SAVE MAP</button></div>
+        <div id="mapMakerFields" class="map-maker-fields" aria-label="Selected platform settings"></div>
+        <div id="mapMakerHazardFields" class="map-maker-fields" aria-label="Selected placed hazard settings"></div>
+        <p class="map-maker-note">Tip: drag a platform to move it. Use the platform fields for precise positions and sizes. Keep at least one platform marked as ground.</p>
+        <div id="mapMakerSaved" class="map-maker-saved" aria-label="Saved custom maps"></div>
+        <p id="mapMakerStatus" class="map-maker-status" role="status" aria-live="polite"></p>
+      </section>
     </div>
 
     <div class="menu-panel" data-panel="career">
@@ -2826,8 +2908,20 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
 
     <div class="menu-panel" data-panel="mods">
       <div class="menu-subsection">
-        <h3>Game Modifiers</h3>
+        <h3>Game Modifiers · Offline / Local Matches</h3>
         <div id="extraModsContainer"></div>
+        <section class="mod-maker-box" aria-labelledby="modMakerTitle">
+          <h4 id="modMakerTitle">🧰 MOD MAKER</h4>
+          <p>Mix rule switches and tune gravity, speed, jump, damage, stocks, and fighter size. Save builds on this device, or pick one of 100 ready-made modes. Apply a build before starting a CPU or local match.</p>
+          <div id="modMakerValues" class="mod-maker-values"></div>
+          <div class="mod-maker-controls"><input id="modPresetName" type="text" maxlength="24" placeholder="Name your mod preset"><button id="saveModPreset" type="button">SAVE BUILD</button><button id="resetMods" type="button">RESET</button></div>
+          <div class="mod-maker-actions"><select id="modPresetSelect" aria-label="Saved mod presets"><option value="">No saved presets</option></select><button id="applyModPreset" type="button">APPLY PRESET</button><button id="deleteModPreset" type="button">DELETE PRESET</button></div>
+          <p id="modMakerStatus" class="mod-maker-status" role="status" aria-live="polite"></p>
+        </section>
+        <section class="mod-library" aria-label="One hundred mod modes">
+          <div class="mod-library-head"><h4>🎮 100 MODE LIBRARY</h4><input id="modModeSearch" type="search" maxlength="40" placeholder="Search modes or rules"><span id="modModeCount" class="mod-library-count">100 modes</span></div>
+          <div id="modModeGrid" class="mod-mode-grid"></div>
+        </section>
       </div>
     </div>
 
@@ -2890,6 +2984,7 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
   <div class="shop-tabs">
     <button class="shop-tab active" data-tab="skins">🥋 Skins</button>
     <button class="shop-tab" data-tab="trails">✨ Trails</button>
+    <button class="shop-tab" data-tab="powers">⚡ Powers · BETA</button>
     <button class="shop-tab" data-tab="powerups">⚡ Power-ups</button>
     <button class="shop-tab" data-tab="titles">🏅 Titles</button>
     <button class="shop-tab" data-tab="customchars">🎨 Custom Characters</button>
@@ -3187,9 +3282,9 @@ function startCareerLevel(lvl) {
   if (isBossLevel(lvl)) {
     currentStageIdx = 0;
   } else {
-    const nonBossStages = STAGES.length > 1 ? STAGES.length - 1 : STAGES.length;
+    const nonBossStages = BUILTIN_STAGE_COUNT > 1 ? BUILTIN_STAGE_COUNT - 1 : BUILTIN_STAGE_COUNT;
     currentStageIdx = 1 + ((lvl - 1) % nonBossStages);
-    if (currentStageIdx >= STAGES.length) currentStageIdx = 0;
+    if (currentStageIdx >= BUILTIN_STAGE_COUNT) currentStageIdx = 0;
   }
   startGame();
 
@@ -3629,11 +3724,45 @@ const STAGES = [
   },
 ];
 
+const BUILTIN_STAGE_COUNT = STAGES.length;
+const CUSTOM_MAPS_KEY = 'sw_custom_maps_v1';
+const MAP_THEMES = {
+  night:{bgTop:'#090b24',bgMid:'#25204d',bgBot:'#080914',accent:'#a88bff'},
+  lava:{bgTop:'#390900',bgMid:'#8c2a08',bgBot:'#160300',accent:'#ff7138'},
+  ice:{bgTop:'#16344c',bgMid:'#4991b6',bgBot:'#bfeaff',accent:'#a8f5ff'},
+  forest:{bgTop:'#09251a',bgMid:'#17623e',bgBot:'#06150f',accent:'#8effa8'},
+  ocean:{bgTop:'#032b43',bgMid:'#08768b',bgBot:'#041a2c',accent:'#62f0e4'},
+  neon:{bgTop:'#19002e',bgMid:'#511477',bgBot:'#080018',accent:'#ff52dd'}
+};
+function cleanCustomMap(raw, index=0) {
+  if (!raw || typeof raw !== 'object') return null;
+  const theme = MAP_THEMES[raw.theme] ? raw.theme : 'night';
+  const placedHazards=Array.isArray(raw.hazards)?raw.hazards.slice(0,24).map(h=>{
+    const type=['spikes','bumper','mine'].includes(h?.type)?h.type:'spikes';
+    const w=Math.max(36,Math.min(240,Number(h?.w)||100)),height=Math.max(28,Math.min(120,Number(h?.h)||48));
+    return {type,x:Math.max(0,Math.min(1280-w,Number(h?.x)||0)),y:Math.max(30,Math.min(720-height,Number(h?.y)||0)),w,h:height};
+  }):[];
+  const platforms = Array.isArray(raw.platforms) ? raw.platforms.slice(0,32).map(p => {
+    const w=Math.max(50,Math.min(1280,Number(p.w)||180)),h=Math.max(12,Math.min(140,Number(p.h)||20));
+    return {x:Math.max(0,Math.min(1280-w,Number(p.x)||0)),y:Math.max(30,Math.min(720-h,Number(p.y)||0)),w,h,main:!!p.main};
+  }) : [];
+  if (!platforms.length) platforms.push({x:120,y:620,w:1040,h:80,main:true});
+  if (!platforms.some(p=>p.main)) platforms[0].main=true;
+  const palette=MAP_THEMES[theme];
+  const name=String(raw.name||('My Map '+(index+1))).replace(/[<>]/g,'').trim().slice(0,24)||('My Map '+(index+1));
+  return {id:String(raw.id||('custom_'+Date.now().toString(36)+'_'+index)).slice(0,64),name,icon:'🧩',desc:'Custom map · Offline matches only.',theme,
+    thumb:`linear-gradient(160deg,${palette.bgMid},${palette.bgBot})`,bgTop:palette.bgTop,bgMid:palette.bgMid,bgBot:palette.bgBot,accent:palette.accent,
+     platforms,hazards:placedHazards,hazard:['lava','wind','electric','ice','poison','meteor'].includes(raw.hazard)?raw.hazard:null};
+}
+let CUSTOM_MAPS=[];
+try { const saved=JSON.parse(localStorage.getItem(CUSTOM_MAPS_KEY)||'[]'); if(Array.isArray(saved)) CUSTOM_MAPS=saved.slice(0,12).map(cleanCustomMap).filter(Boolean); } catch(e) {}
+STAGES.push(...CUSTOM_MAPS);
 let currentStageIdx = 0;
 const BREAKABLE_PLATFORM_COLORS = { stone:'#ffd277', ice:'#d9f8ff', wood:'#e0a45a', metal:'#ff8460', tech:'#8fffff' };
 function isBreakablePlatform(platform, stage=getStage()) { return !window.swOnline && !!stage.breakableStyle && !platform.main; }
 function resetBreakablePlatforms(stage=getStage()) {
   for (const p of stage.platforms) { p.breakDamage=0; p.breakTimer=0; }
+  for (const h of (stage.hazards||[])) h._cooldown=0;
 }
 function updateBreakablePlatforms(dt, stage=getStage()) {
   if (!stage.breakableStyle) return;
@@ -3679,7 +3808,7 @@ function getPortraitExtraPlatforms() {
   ];
 }
 function getStage() {
-  const base = STAGES[currentStageIdx];
+  const base = STAGES[currentStageIdx] || STAGES[0];
   const portrait = isPortraitMode();
   if (!portrait) return base;
   if (base._portraitStage && base._portraitCacheKey === base.platforms.length) {
@@ -3772,7 +3901,7 @@ function getCustomCharacterCharData() {
 const keys = {};
 const justPressed = {};
 document.addEventListener('keydown', e => {
-  if (!keys[e.code]) justPressed[e.code] = true;
+  if (!keys[e.code] && (e.code !== 'KeyI' || gameState === 'playing')) justPressed[e.code] = true;
   keys[e.code] = true;
   if (e.code === 'KeyP') togglePause();
   if (e.code === 'Escape') { if (gameState==='playing'||gameState==='paused') goToMenu(); }
@@ -3845,9 +3974,16 @@ class Fighter {
     this.color = FIGHTER_COLORS[id];
     this.name = isPlayer ? 'YOU' : FIGHTER_NAMES[id];
     const _sizeMult = (typeof isPortraitMode === 'function' && isPortraitMode()) ? PORTRAIT_CHAR_SCALE : 1;
-    this.w = 65 * (0.9 + this.char.weightMult*0.1) * _sizeMult; this.h = 151 * (0.9 + this.char.weightMult*0.1) * _sizeMult;
+    const modSize = (isModActive('giantMode') ? 1.28 : 1) * getModValue('fighterPct') / 100;
+    this.w = 65 * (0.9 + this.char.weightMult*0.1) * _sizeMult * modSize; this.h = 151 * (0.9 + this.char.weightMult*0.1) * _sizeMult * modSize;
     this.counterActive = false;
     this.counterTimer = 0;
+    this.powerCooldown = 0;
+    this.powerShieldTimer = 0;
+    this.powerShieldHits = 0;
+    this.timeSnared = 0;
+    this.meteorTimer = 0;
+    this.meteorOwner = null;
     this.dashPunchTimer = 0;
     this.dashPunchHits = 0;
     this.x = x; this.y = 200;
@@ -3856,7 +3992,8 @@ class Fighter {
     this.facing = id === 0 ? 1 : -1;
     this.grounded = false;
     this.jumps = 0;
-    this.stocks = MAX_STOCKS;
+    this.stocks = Math.round(getModValue('stocks'));
+    this.startStocks = this.stocks;
     this.damage = 0;
     this.knockback = 0;
     this.stunTimer = 0;
@@ -3925,7 +4062,7 @@ class Fighter {
   applyGravity(dt) {
     if (!this.grounded) {
       const mult = (this.fastFalling && this.vy > 0) ? FASTFALL_MULT : 1;
-      this.vy += GRAVITY * mult * dt;
+      this.vy += GRAVITY * mult * (isModActive('lowGravity') ? 0.55 : 1) * getModValue('gravityPct') / 100 * dt;
     }
   }
 
@@ -3988,6 +4125,15 @@ class Fighter {
       attacker.hit('special', this);
       return;
     }
+    if (this.powerShieldHits > 0 && this.powerShieldTimer > 0 && attackType !== 'ultimate') {
+      this.powerShieldHits--;
+      spawnParticles(this.cx, this.cy, '#8ffcff', 20);
+      spawnImpactRing(this.cx, this.cy, '#8ffcff', { maxRadius:105, lineWidth:8, life:.38 });
+      spawnPopup(this.cx, this.cy - 65, this.powerShieldHits ? 'MIRROR BLOCK!' : 'SHIELD BROKEN!', { color:'#8ffcff', size:21, vy:-45, life:.65 });
+      playSFX(760, .09, 'triangle');
+      if (!this.powerShieldHits) this.powerShieldTimer = 0;
+      return;
+    }
     const dirAway = Math.sign(this.cx - attacker.cx) || (this.facing * -1) || 1;
     if (this.blocking && this.blockTimer > 0 && attackType !== 'ultimate') {
       const chip = attackType === 'special' ? 3 : 1;
@@ -4002,7 +4148,7 @@ class Fighter {
     if (attackType === 'dashhit') baseDmg = 6;
     if (attackType === 'projectile') baseDmg = 10;
     if (attackType === 'ultimate') baseDmg = 38;
-    const dmgRoll = (baseDmg + Math.random()*4 - 2) * (attacker.char ? attacker.char.dmgMult : 1) * (attacker.awakeningTime > 0 ? 1.22 : 1);
+    const dmgRoll = (baseDmg + Math.random()*4 - 2) * (attacker.char ? attacker.char.dmgMult : 1) * (attacker.awakeningTime > 0 ? 1.22 : 1) * (isModActive('doubleDamage') ? 2 : 1) * getModValue('damagePct') / 100;
     this.damage = Math.min(999, this.damage + dmgRoll);
     this.totalDamageTaken = (this.totalDamageTaken||0) + dmgRoll;
     gainAwakening(attacker, dmgRoll * 1.0);
@@ -4085,6 +4231,28 @@ class Fighter {
 
   update(dt, enemies) {
     if (this.dead) return;
+    const powerDt = dt;
+    if (this.powerCooldown > 0) this.powerCooldown = Math.max(0, this.powerCooldown - powerDt);
+    if (this.powerShieldTimer > 0) { this.powerShieldTimer = Math.max(0, this.powerShieldTimer - powerDt); if (!this.powerShieldTimer) this.powerShieldHits = 0; }
+    if (this.timeSnared > 0) {
+      this.timeSnared = Math.max(0, this.timeSnared - powerDt);
+      dt *= .42;
+      if (Math.random() < powerDt * 12) spawnParticles(this.cx, this.cy, '#b88bff', 1);
+    }
+    if (this.meteorTimer > 0) {
+      this.meteorTimer = Math.max(0, this.meteorTimer - powerDt);
+      if (Math.random() < powerDt * 18) spawnParticles(this.cx, this.cy - this.h * .55, '#ff9a44', 1);
+      if (!this.meteorTimer) {
+        const owner = this.meteorOwner; this.meteorOwner = null;
+        if (owner && !this.dead && this.visible) {
+          const cleanHit = !this.invincible && !this.airDodging && !(this.blocking && this.blockTimer > 0) && !this.counterActive;
+          this.hit('special', owner);
+          if (cleanHit) { this.vy = -1080; this.vx = Math.sign(this.cx - owner.cx || owner.facing) * 500; this.stunTimer = Math.max(this.stunTimer, .42); }
+          spawnImpactRing(this.cx, this.cy, '#ff8b35', { maxRadius:210, lineWidth:13, life:.55 });
+          spawnParticles(this.cx, this.cy, '#ff8b35', 34);
+        }
+      }
+    }
     if (this.awakeningTime > 0) {
       this.awakeningTime = Math.max(0, this.awakeningTime - dt);
       this.awakeningBurst = Math.max(0, this.awakeningBurst - dt);
@@ -4097,6 +4265,7 @@ class Fighter {
       }
     }
     if (this.isPlayer && justPressed['KeyQ']) activateAwakening(this);
+    if (this.isPlayer && justPressed['KeyI']) activateEquippedPower(this, enemies);
     if (!this.isPlayer && this.awakeningMeter >= AWAKENING_METER_MAX && this.visible && Math.random() < dt*.65) activateAwakening(this);
     if (this.respawnTimer > 0) {
       this.respawnTimer -= dt;
@@ -4250,13 +4419,14 @@ class Fighter {
   }
 
   handlePlayerInput(enemies) {
-    const spd = PLAYER_SPEED * this.char.speedMult * (this.awakeningTime > 0 ? 1.25 : 1) * (isPortraitMode() ? PORTRAIT_SPEED_MULT : 1);
+    const spd = PLAYER_SPEED * this.char.speedMult * (isModActive('turboFeet') ? 1.32 : 1) * getModValue('speedPct') / 100 * (this.awakeningTime > 0 ? 1.25 : 1) * (isPortraitMode() ? PORTRAIT_SPEED_MULT : 1);
+    const jumpMod = (isModActive('superJump') ? 1.32 : 1) * getModValue('jumpPct') / 100;
     if (keys['KeyA']) { this.vx = -spd; this.facing = -1; }
     else if (keys['KeyD']) { this.vx = spd; this.facing = 1; }
 
     if (justPressed['KeyW'] || justPressed['Space']) {
-      if (this.grounded) { this.vy = JUMP_VEL * this.char.jumpMult * (this.awakeningTime > 0 ? 1.15 : 1); this.grounded = false; this.jumps = 1; playSFX(500, 0.06, 'sine'); }
-      else if (this.jumps < 2) { this.vy = DOUBLE_JUMP_VEL * this.char.jumpMult * (this.awakeningTime > 0 ? 1.15 : 1) * (this.awakeningTime > 0 ? 1.15 : 1); this.jumps++; playSFX(420, 0.06, 'sine'); }
+      if (this.grounded) { this.vy = JUMP_VEL * jumpMod * this.char.jumpMult * (this.awakeningTime > 0 ? 1.15 : 1); this.grounded = false; this.jumps = 1; playSFX(500, 0.06, 'sine'); }
+      else if (this.jumps < 2) { this.vy = DOUBLE_JUMP_VEL * jumpMod * this.char.jumpMult * (this.awakeningTime > 0 ? 1.15 : 1) * (this.awakeningTime > 0 ? 1.15 : 1); this.jumps++; playSFX(420, 0.06, 'sine'); }
     }
 
     if (!this.grounded && (keys['KeyS'] || keys['ArrowDown'])) this.fastFalling = true;
@@ -4270,7 +4440,7 @@ class Fighter {
       this.vx *= 0.3; this.vy = Math.min(this.vy, -80);
       playSFX(600, 0.08, 'sine');
     }
-    this.blocking = shiftHeld && this.grounded && !MODS.noBlocking;
+    this.blocking = shiftHeld && this.grounded && !isModActive('noBlocking');
     if (this.blocking) this.blockTimer = 0.25;
 
     if (!this.blocking && this.attackCooldown <= 0) {
@@ -4294,7 +4464,7 @@ class Fighter {
       return;
     }
     const sp = this.char.special;
-    this.specialCooldown = MODS.noUltCooldown ? 0 : 1.35;
+    this.specialCooldown = isModActive('noUltCooldown') ? 0 : 1.35;
     if (sp === 'counter') {
       this.counterActive = true;
       this.counterTimer = 0.6;
@@ -4382,7 +4552,7 @@ class Fighter {
     // ── Super Smash Bros-style Final Smash: consumes the full meter for one huge, screen-shaking hit ──
     this.ultReady = false;
     this.ultMeter = 0;
-    this.specialCooldown = MODS.noUltCooldown ? 0 : 1.35;
+    this.specialCooldown = isModActive('noUltCooldown') ? 0 : 1.35;
     this.invincible = true;
     this.invincibleTimer = 0.5;
     this.attackType = 'ultimate';
@@ -4430,6 +4600,7 @@ class Fighter {
   handleAI(dt, enemies) {
     const d = this.diff;
     const isPro = this.diffKey === 'pro';
+    const jumpMod = (isModActive('superJump') ? 1.32 : 1) * getModValue('jumpPct') / 100;
     if (Math.random() > d.react) return;
 
     let target = null, minDist = Infinity;
@@ -4444,7 +4615,7 @@ class Fighter {
     const absDist = Math.abs(dist);
     this.facing = dist > 0 ? 1 : -1;
 
-    const aiSpd = PLAYER_SPEED * this.char.speedMult * (this.awakeningTime > 0 ? 1.25 : 1) * CPU_SPEED_MULT * (isPortraitMode() ? PORTRAIT_SPEED_MULT_AI : 1);
+    const aiSpd = PLAYER_SPEED * this.char.speedMult * (isModActive('turboFeet') ? 1.32 : 1) * getModValue('speedPct') / 100 * (this.awakeningTime > 0 ? 1.25 : 1) * CPU_SPEED_MULT * (isPortraitMode() ? PORTRAIT_SPEED_MULT_AI : 1);
     if (this.retreatTimer > 0) {
       this.retreatTimer -= dt;
       this.vx = -this.facing * aiSpd * 0.85;
@@ -4458,14 +4629,14 @@ class Fighter {
     }
 
     if (target.y < this.y - 60 && this.grounded && Math.random() < d.jumpChance * 5) {
-      this.vy = JUMP_VEL * this.char.jumpMult * (this.awakeningTime > 0 ? 1.15 : 1); this.grounded = false; this.jumps = 1;
+      this.vy = JUMP_VEL * jumpMod * this.char.jumpMult * (this.awakeningTime > 0 ? 1.15 : 1); this.grounded = false; this.jumps = 1;
     } else if (Math.random() < d.jumpChance) {
-      if (this.grounded) { this.vy = JUMP_VEL * this.char.jumpMult * (this.awakeningTime > 0 ? 1.15 : 1); this.grounded = false; this.jumps = 1; }
-      else if (this.jumps < 2) { this.vy = DOUBLE_JUMP_VEL * this.char.jumpMult * (this.awakeningTime > 0 ? 1.15 : 1) * (this.awakeningTime > 0 ? 1.15 : 1); this.jumps++; }
+      if (this.grounded) { this.vy = JUMP_VEL * jumpMod * this.char.jumpMult * (this.awakeningTime > 0 ? 1.15 : 1); this.grounded = false; this.jumps = 1; }
+      else if (this.jumps < 2) { this.vy = DOUBLE_JUMP_VEL * jumpMod * this.char.jumpMult * (this.awakeningTime > 0 ? 1.15 : 1) * (this.awakeningTime > 0 ? 1.15 : 1); this.jumps++; }
     }
 
     if (target.attackType && target.attackTimer > 0 && absDist < (isPro ? 190 : 140) && Math.random() < d.react * (isPro ? 0.22 : 0.10)) {
-      if (!MODS.noBlocking) { this.blocking = true; this.blockTimer = 0.2; }
+      if (!isModActive('noBlocking')) { this.blocking = true; this.blockTimer = 0.2; }
     }
 
     if (absDist < (isPro ? 220 : 170) && this.ultReady) {
@@ -4474,7 +4645,7 @@ class Fighter {
       const r = Math.random();
       if (r < d.specialChance && this.specialCooldown <= 0) {
         this.useSpecial(enemies);
-        this.specialCooldown = MODS.noUltCooldown ? 0 : (isPro ? 0.55 : 1.1) / Math.max(0.6, d.react);
+        this.specialCooldown = isModActive('noUltCooldown') ? 0 : (isPro ? 0.55 : 1.1) / Math.max(0.6, d.react);
       } else if (this.hasGun && r < d.aggro * 0.5) {
         spawnGunBullet(this);
         this.gunAmmo--;
@@ -4487,9 +4658,9 @@ class Fighter {
       }
     }
 
-    if (this.x < 100) this.vx = PLAYER_SPEED;
-    if (this.x + this.w > STAGE_W - 100) this.vx = -PLAYER_SPEED;
-    if (this.y > 400 && !this.grounded && this.jumps < 2) { this.vy = DOUBLE_JUMP_VEL; this.jumps++; }
+    if (this.x < 100) this.vx = PLAYER_SPEED * (isModActive('turboFeet') ? 1.32 : 1) * getModValue('speedPct') / 100;
+    if (this.x + this.w > STAGE_W - 100) this.vx = -PLAYER_SPEED * (isModActive('turboFeet') ? 1.32 : 1) * getModValue('speedPct') / 100;
+    if (this.y > 400 && !this.grounded && this.jumps < 2) { this.vy = DOUBLE_JUMP_VEL * (isModActive('superJump') ? 1.32 : 1) * getModValue('jumpPct') / 100; this.jumps++; }
   }
 
   draw(ctx) {
@@ -4729,6 +4900,170 @@ class Fighter {
   }
 }
 
+function activateEquippedPower(player, enemies) {
+  if (!player || gameState !== 'playing') return false;
+  if (window.swOnline) { showAnnouncer('BATTLE POWERS ARE OFFLINE', '#9eeeff'); return false; }
+  const power = POWERS.find(p => p.id === equipped.power);
+  if (!power || power.id === 'none') {
+    spawnPopup(player.cx, player.cy - 70, 'EQUIP A POWER IN THE SHOP', { color:'#9eeeff', size:18, vy:-35, life:.8 });
+    return false;
+  }
+  if (player.powerCooldown > 0) {
+    spawnPopup(player.cx, player.cy - 70, 'RECHARGING ' + player.powerCooldown.toFixed(1) + 's', { color:'#9eeeff', size:19, vy:-35, life:.55 });
+    return false;
+  }
+  const rivals = (enemies || []).filter(f => f && f !== player && !f.dead && f.visible);
+  const nearest = rivals.sort((a,b) => Math.hypot(a.cx-player.cx,a.cy-player.cy)-Math.hypot(b.cx-player.cx,b.cy-player.cy))[0];
+  const rangeTarget = max => nearest && Math.hypot(nearest.cx-player.cx, nearest.cy-player.cy) <= max ? nearest : null;
+  const cleanHit = target => !target.invincible && !target.airDodging && !(target.blocking && target.blockTimer > 0) && !target.counterActive;
+  const landSpecial = (target, launch=false) => {
+    const clean = cleanHit(target);
+    target.hit('special', player);
+    if (clean && launch) {
+      const away = Math.sign(target.cx-player.cx) || player.facing || 1;
+      target.vx = away * 720; target.vy = -690;
+      target.stunTimer = Math.max(target.stunTimer, .42);
+    }
+    return clean;
+  };
+  let color = '#8ffcff';
+  switch (power.id) {
+    case 'thunderbolt': {
+      const target = rangeTarget(760);
+      if (!target) { spawnPopup(player.cx, player.cy-65, 'NO RIVAL IN RANGE', { color:'#ffe777', size:18, vy:-35, life:.65 }); return false; }
+      color = '#ffe65c';
+      const clean = cleanHit(target); target.hit('special', player);
+      if (clean) { target.stunTimer = Math.max(target.stunTimer, 2); target.blocking = false; }
+      spawnImpactRing(target.cx, target.cy, color, { maxRadius:175, lineWidth:12, life:.52 });
+      spawnParticles(target.cx, target.cy, color, 38); spawnParticles(target.cx, target.cy, '#ffffff', 16);
+      spawnPopup(target.cx, target.cy-95, clean ? 'THUNDERSTRUCK · 2s' : 'LIGHTNING BLOCKED', { color, size:23, vy:-45, life:.85 });
+      camera.shake = Math.max(camera.shake, 16); flashScreen(.32); playSFX(90,.25,'sawtooth');
+      break;
+    }
+    case 'gravitywell': {
+      const caught = rivals.filter(f => Math.hypot(f.cx-player.cx,f.cy-player.cy) < 720);
+      if (!caught.length) { spawnPopup(player.cx, player.cy-65, 'NO RIVALS IN RANGE', { color:'#ffe777', size:18, vy:-35, life:.65 }); return false; }
+      color = '#a87bff'; spawnImpactRing(player.cx, player.cy, color, { maxRadius:310, lineWidth:13, life:.7 });
+      for (const target of caught) { target.vx = Math.sign(player.cx-target.cx || -target.facing) * 760; target.vy -= 170; target.stunTimer = Math.max(target.stunTimer,.28); spawnParticles(target.cx,target.cy,color,13); }
+      spawnParticles(player.cx,player.cy,color,36); camera.shake=Math.max(camera.shake,13); playSFX(130,.22,'sawtooth');
+      break;
+    }
+    case 'riftstep': {
+      const target = rangeTarget(760);
+      if (!target) { spawnPopup(player.cx, player.cy-65, 'NO RIVAL IN RANGE', { color:'#ffe777', size:18, vy:-35, life:.65 }); return false; }
+      color = '#69efff'; spawnParticles(player.cx,player.cy,color,24);
+      player.x = Math.max(0,Math.min(STAGE_W-player.w,target.cx-target.facing*(target.w+player.w*.5+18)-player.w*.5));
+      player.y = Math.max(20,target.y); player.facing = Math.sign(target.cx-player.cx) || 1;
+      spawnImpactRing(player.cx,player.cy,color,{maxRadius:115,lineWidth:8,life:.35}); spawnParticles(player.cx,player.cy,'#ffffff',20);
+      const clean=landSpecial(target,true);
+      spawnPopup(target.cx,target.cy-95,clean?'RIFT AMBUSH!':'RIFT BLOCKED',{color,size:24,vy:-45,life:.8});
+      camera.shake=Math.max(camera.shake,12); playSFX(260,.18,'triangle');
+      break;
+    }
+    case 'timesnare': {
+      const target = rangeTarget(820);
+      if (!target) { spawnPopup(player.cx, player.cy-65, 'NO RIVAL IN RANGE', { color:'#ffe777', size:18, vy:-35, life:.65 }); return false; }
+      color = '#bd8aff'; target.timeSnared = Math.max(target.timeSnared,2.5);
+      spawnImpactRing(target.cx,target.cy,color,{maxRadius:145,lineWidth:10,life:.58}); spawnParticles(target.cx,target.cy,color,26);
+      spawnPopup(target.cx,target.cy-90,'TIME SNARED!',{color,size:24,vy:-45,life:.8}); showAnnouncer('TIME SNARE!',color); playSFX(330,.2,'sine');
+      break;
+    }
+    case 'mirrorguard': {
+      color = '#8ffcff'; player.powerShieldHits=2; player.powerShieldTimer=4;
+      spawnImpactRing(player.cx,player.cy,color,{maxRadius:155,lineWidth:11,life:.62}); spawnParticles(player.cx,player.cy,color,30);
+      spawnPopup(player.cx,player.cy-82,'MIRROR GUARD · 2 HITS',{color,size:22,vy:-40,life:.8}); playSFX(740,.15,'triangle');
+      break;
+    }
+    case 'meteor': {
+      const target = rangeTarget(900);
+      if (!target) { spawnPopup(player.cx, player.cy-65, 'NO RIVAL IN RANGE', { color:'#ffe777', size:18, vy:-35, life:.65 }); return false; }
+      color = '#ff8b35'; target.meteorTimer=.65; target.meteorOwner=player;
+      spawnImpactRing(target.cx,target.cy,color,{maxRadius:95,lineWidth:7,life:.6}); spawnPopup(target.cx,target.cy-110,'METEOR LOCKED',{color,size:22,vy:-28,life:.7});
+      spawnParticles(target.cx,target.cy-130,color,18); camera.shake=Math.max(camera.shake,9); playSFX(180,.16,'sawtooth');
+      break;
+    }
+    case 'shockwave': {
+      const caught = rivals.filter(f => Math.hypot(f.cx-player.cx,f.cy-player.cy) < 255);
+      if (!caught.length) { spawnPopup(player.cx, player.cy-65, 'GET CLOSER TO USE THIS', { color:'#ffe777', size:18, vy:-35, life:.65 }); return false; }
+      color = '#ff9b55'; spawnImpactRing(player.cx,player.cy,color,{maxRadius:300,lineWidth:15,life:.62}); spawnParticles(player.cx,player.cy,color,40); spawnParticles(player.cx,player.cy,'#ffffff',15);
+      for (const target of caught) { const clean=cleanHit(target); target.hit('punch',player); if(clean){const away=Math.sign(target.cx-player.cx)||player.facing;target.vx=away*900;target.vy=-520;target.stunTimer=Math.max(target.stunTimer,.62);} }
+      camera.shake=Math.max(camera.shake,18); flashScreen(.2); playSFX(100,.24,'sawtooth');
+      break;
+    }
+    case 'secondwind': {
+      color = '#63ffad'; const healed=Math.min(24,player.damage); player.damage=Math.max(0,player.damage-24);
+      player.invincible=true; player.invincibleTimer=Math.max(player.invincibleTimer,.55);
+      spawnImpactRing(player.cx,player.cy,color,{maxRadius:185,lineWidth:12,life:.7}); spawnParticles(player.cx,player.cy,color,38);
+      spawnPopup(player.cx,player.cy-92,'RECOVERED '+Math.round(healed)+'%',{color,size:25,vy:-44,life:.85}); showAnnouncer('SECOND WIND!',color); playSFX(660,.2,'sine');
+      break;
+    }
+    case 'swapburst': {
+      const target = rangeTarget(700);
+      if (!target) { spawnPopup(player.cx, player.cy-65, 'NO RIVAL IN RANGE', { color:'#ffe777', size:18, vy:-35, life:.65 }); return false; }
+      color = '#ff79dc'; const px=player.x,py=player.y,tx=target.x,ty=target.y;
+      player.x=Math.max(0,Math.min(STAGE_W-player.w,tx)); player.y=ty; target.x=Math.max(0,Math.min(STAGE_W-target.w,px)); target.y=py;
+      player.facing=Math.sign(target.cx-player.cx)||player.facing; spawnParticles(player.cx,player.cy,color,24); spawnParticles(target.cx,target.cy,'#ffffff',24);
+      const clean=landSpecial(target,true); spawnImpactRing(target.cx,target.cy,color,{maxRadius:160,lineWidth:11,life:.48});
+      spawnPopup(target.cx,target.cy-95,clean?'POSITION SWAPPED!':'SWAP BLOCKED!',{color,size:22,vy:-42,life:.8});
+      camera.shake=Math.max(camera.shake,14); playSFX(220,.2,'triangle');
+      break;
+    }
+    case 'shadowbind': {
+      const target=rangeTarget(760);
+      if(!target){spawnPopup(player.cx,player.cy-65,'NO RIVAL IN RANGE',{color:'#ffe777',size:18,vy:-35,life:.65});return false;}
+      color='#a98aff';
+      if(!target.invincible&&!target.airDodging){target.stunTimer=Math.max(target.stunTimer,1);target.vx*=.3;target.blocking=false;}
+      spawnImpactRing(target.cx,target.cy,color,{maxRadius:135,lineWidth:10,life:.55});spawnParticles(target.cx,target.cy,color,25);
+      spawnPopup(target.cx,target.cy-90,target.invincible?'BIND REPELLED':'SHADOW BOUND!',{color,size:22,vy:-40,life:.75});playSFX(190,.17,'sawtooth');
+      break;
+    }
+    case 'flamedash': {
+      color='#ff713d';
+      if(nearest)player.facing=Math.sign(nearest.cx-player.cx)||player.facing;
+      player.dashPunchTimer=.48;player.dashPunchHits=0;player.attackType='special';player.attackTimer=.48;player.attackDuration=.48;player.vx=player.facing*1080;
+      if(player.grounded){player.vy=-110;player.grounded=false;}
+      spawnImpactRing(player.cx,player.feet,color,{maxRadius:130,lineWidth:10,life:.5});spawnParticles(player.cx,player.cy,color,32);
+      spawnPopup(player.cx,player.cy-82,'FLAME DASH!',{color,size:23,vy:-40,life:.7});camera.shake=Math.max(camera.shake,10);playSFX(210,.2,'square');
+      break;
+    }
+    case 'starfall': {
+      const caught=rivals.filter(f=>Math.hypot(f.cx-player.cx,f.cy-player.cy)<570);
+      if(!caught.length){spawnPopup(player.cx,player.cy-65,'NO RIVALS IN RANGE',{color:'#ffe777',size:18,vy:-35,life:.65});return false;}
+      color='#bdeaff';spawnImpactRing(player.cx,player.cy,color,{maxRadius:330,lineWidth:13,life:.62});
+      for(const target of caught){const clean=cleanHit(target);target.hit('punch',player);if(clean){target.vy=-1040;target.vx=(Math.sign(target.cx-player.cx)||player.facing)*360;target.stunTimer=Math.max(target.stunTimer,.35);}spawnImpactRing(target.cx,target.cy,'#d9f6ff',{maxRadius:115,lineWidth:8,life:.4});spawnParticles(target.cx,target.cy-85,'#d9f6ff',18);}
+      spawnParticles(player.cx,player.cy,color,35);camera.shake=Math.max(camera.shake,16);flashScreen(.18);playSFX(150,.22,'triangle');
+      break;
+    }
+    case 'phaseveil': {
+      color='#c6a0ff';player.invincible=true;player.invincibleTimer=Math.max(player.invincibleTimer,.85);
+      spawnImpactRing(player.cx,player.cy,color,{maxRadius:175,lineWidth:12,life:.62});spawnParticles(player.cx,player.cy,color,34);
+      spawnPopup(player.cx,player.cy-85,'PHASE VEIL!',{color,size:23,vy:-40,life:.75});playSFX(560,.18,'sine');
+      break;
+    }
+    case 'chainlightning': {
+      const caught=rivals.filter(f=>Math.hypot(f.cx-player.cx,f.cy-player.cy)<860);
+      if(!caught.length){spawnPopup(player.cx,player.cy-65,'NO RIVALS IN RANGE',{color:'#ffe777',size:18,vy:-35,life:.65});return false;}
+      color='#7eeeff';let fromX=player.cx,fromY=player.cy;
+      for(const target of caught){for(let arc=1;arc<=5;arc++){const t=arc/6;spawnParticles(fromX+(target.cx-fromX)*t,fromY+(target.cy-fromY)*t,color,2);}const clean=cleanHit(target);target.hit('punch',player);if(clean){target.stunTimer=Math.max(target.stunTimer,.2);}spawnImpactRing(target.cx,target.cy,color,{maxRadius:88,lineWidth:7,life:.38});spawnParticles(target.cx,target.cy,color,17);fromX=target.cx;fromY=target.cy;}
+      spawnImpactRing(player.cx,player.cy,color,{maxRadius:110,lineWidth:8,life:.4});spawnParticles(player.cx,player.cy,color,22);camera.shake=Math.max(camera.shake,12);playSFX(125,.22,'sawtooth');
+      break;
+    }
+    case 'bubbletrap': {
+      const target=rangeTarget(650);
+      if(!target){spawnPopup(player.cx,player.cy-65,'NO RIVAL IN RANGE',{color:'#ffe777',size:18,vy:-35,life:.65});return false;}
+      color='#87f4ff';
+      if(!target.invincible&&!target.airDodging){target.stunTimer=Math.max(target.stunTimer,.82);target.vx*=.15;target.blocking=false;}
+      spawnImpactRing(target.cx,target.cy,color,{maxRadius:115,lineWidth:9,life:.52});spawnParticles(target.cx,target.cy,color,28);
+      spawnPopup(target.cx,target.cy-88,target.invincible?'BUBBLE POPPED!':'BUBBLE TRAP!',{color,size:22,vy:-42,life:.75});playSFX(510,.16,'sine');
+      break;
+    }
+    default: return false;
+  }
+  player.powerCooldown = power.cooldown;
+  if (!['thunderbolt','riftstep','timesnare','meteor'].includes(power.id)) showAnnouncer(power.name.toUpperCase()+'!', color);
+  return true;
+}
+
 function drawStickLimb(ctx, baseX, baseY, upperAngle, lowerAngle, upperLen, lowerLen, thickness, color, showFist) {
   ctx.save();
   ctx.strokeStyle = color;
@@ -4846,16 +5181,31 @@ let gunsModEnabled = loadGunsModSetting();
 const MOD_DEFS = [
   { key: 'noUltCooldown', label: 'No Ultimate Cooldown', desc: 'Specials have zero cooldown — spam your ultimate freely.', def: false },
   { key: 'noBlocking',    label: 'Disable Blocking',      desc: 'Blocking is completely disabled for everyone (player & CPU).', def: false },
+  { key: 'lowGravity',    label: 'Moon Gravity',          desc: 'Everyone falls slower and can stay airborne longer.', def: false },
+  { key: 'superJump',     label: 'Super Jump',             desc: 'Player and CPU jumps reach about 32% higher.', def: false },
+  { key: 'turboFeet',     label: 'Turbo Feet',             desc: 'Player and CPU run faster across the stage.', def: false },
+  { key: 'doubleDamage',  label: 'Double Damage',          desc: 'Every landed attack hits much harder.', def: false },
+  { key: 'giantMode',     label: 'Giant Fighters',         desc: 'Everyone becomes larger, with matching larger hitboxes.', def: false },
+];
+const MOD_VALUE_DEFS = [
+  { key:'gravityPct', label:'Gravity', min:55, max:145, step:5, def:100, unit:'%' },
+  { key:'speedPct', label:'Run Speed', min:70, max:145, step:5, def:100, unit:'%' },
+  { key:'jumpPct', label:'Jump Height', min:70, max:170, step:5, def:100, unit:'%' },
+  { key:'damagePct', label:'Damage', min:50, max:200, step:5, def:100, unit:'%' },
+  { key:'stocks', label:'Stocks', min:1, max:5, step:1, def:3, unit:'' },
+  { key:'fighterPct', label:'Fighter Size', min:75, max:140, step:5, def:100, unit:'%' },
 ];
 function loadMods() {
   try {
     const saved = JSON.parse(localStorage.getItem('tkwMods') || '{}');
     const out = {};
     MOD_DEFS.forEach(m => { out[m.key] = typeof saved[m.key] === 'boolean' ? saved[m.key] : m.def; });
+    MOD_VALUE_DEFS.forEach(m => { const n=Number(saved[m.key]); out[m.key]=Number.isFinite(n)?Math.max(m.min,Math.min(m.max,n)):m.def; });
     return out;
   } catch(e) {
     const out = {};
     MOD_DEFS.forEach(m => { out[m.key] = m.def; });
+    MOD_VALUE_DEFS.forEach(m => { out[m.key]=m.def; });
     return out;
   }
 }
@@ -4863,6 +5213,16 @@ function saveMods() {
   try { localStorage.setItem('tkwMods', JSON.stringify(MODS)); } catch(e) {}
 }
 let MODS = loadMods();
+function modRulesAllowed() { return !window.swOnline && !(typeof rankedActive !== 'undefined' && rankedActive); }
+function isModActive(key) {
+  return !!(MODS && MODS[key]) && modRulesAllowed();
+}
+function getModValue(key) {
+  const def=MOD_VALUE_DEFS.find(m=>m.key===key);
+  if(!def)return 1;
+  const value=MODS&&Number(MODS[key]);
+  return modRulesAllowed()&&Number.isFinite(value)?Math.max(def.min,Math.min(def.max,value)):def.def;
+}
 
 
 let guns = [];
@@ -4991,7 +5351,8 @@ const TRAIL_HIT_COLORS = {
 };
 function getTrailColors(fighter) {
   if (fighter && fighter.isPlayer) {
-    const cols = TRAIL_HIT_COLORS[equipped.trail];
+    const trail = TRAILS.find(t => t.id === equipped.trail);
+    const cols = TRAIL_HIT_COLORS[equipped.trail] || (trail && trail.colors);
     if (cols) return cols[Math.floor(Math.random()*cols.length)];
   }
   return fighter ? fighter.color : '#fff';
@@ -5199,6 +5560,21 @@ function drawStage() {
       ctx.restore();
     }
     ctx.shadowBlur = 0;
+  }
+
+  for (const h of (stage.hazards||[])) {
+    const hx=sx(h.x),hy=sy(h.y),hw=sw(h.w),hh=sh(h.h),pulse=.72+.28*Math.sin(hazardTimer*6);
+    ctx.save();ctx.globalAlpha=pulse;
+    if(h.type==='spikes'){
+      const count=Math.max(2,Math.floor(hw/(18*s)));ctx.fillStyle='#ff5368';ctx.shadowColor='#ff3154';ctx.shadowBlur=12*s;ctx.beginPath();ctx.moveTo(hx,hy+hh);
+      for(let i=0;i<count;i++){const left=hx+hw*i/count,right=hx+hw*(i+1)/count;ctx.lineTo((left+right)/2,hy);ctx.lineTo(right,hy+hh);}ctx.closePath();ctx.fill();
+    }else if(h.type==='bumper'){
+      ctx.fillStyle='#45f0a2';ctx.shadowColor='#45f0a2';ctx.shadowBlur=18*s;ctx.beginPath();ctx.roundRect(hx,hy,hw,hh,hh*.42);ctx.fill();ctx.fillStyle='#eafff4';ctx.font=`900 ${Math.max(10,hh*.55)}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('↟',hx+hw/2,hy+hh/2);
+    }else{
+      ctx.fillStyle='#c84bff';ctx.shadowColor='#ff54dc';ctx.shadowBlur=18*s;ctx.beginPath();ctx.ellipse(hx+hw/2,hy+hh/2,hw*.34,hh*.38,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffd6ff';ctx.lineWidth=2*s;
+      for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(hx+hw/2+Math.cos(a)*hw*.28,hy+hh/2+Math.sin(a)*hh*.3);ctx.lineTo(hx+hw/2+Math.cos(a)*hw*.48,hy+hh/2+Math.sin(a)*hh*.48);ctx.stroke();}
+    }
+    ctx.restore();
   }
 
   for (const p of stage.platforms) {
@@ -5459,6 +5835,21 @@ let poisonTickTimer = 0;
 let meteorTickTimer = 0;
 function applyStageHazards(dt) {
   const stage = getStage();
+  for(const h of (stage.hazards||[])){
+    h._cooldown=Math.max(0,(h._cooldown||0)-dt);
+    if(h._cooldown>0)continue;
+    const box={x:h.x,y:h.y,w:h.w,h:h.h};
+    for(const f of fighters){
+      if(f.dead||!f.visible||!rectsOverlap(f,box)||(h.type==='bumper'&&f.vy<=20))continue;
+      if(h.type==='bumper'){
+        f.vy=-680;f.grounded=false;spawnParticles(f.cx,f.feet,'#65ffc0',9);playSFX(520,0.09,'sine');h._cooldown=.28;
+      }else{
+        const mine=h.type==='mine';f.damage=Math.min(999,f.damage+(mine?6:3));f.vy=mine?-500:-380;f.vx+=(f.cx<box.x+box.w/2?-1:1)*(mine?280:180);f.grounded=false;
+        spawnParticles(f.cx,f.cy,mine?'#e45cff':'#ff5368',mine?14:8);playSFX(mine?130:210,.1,mine?'sawtooth':'square');h._cooldown=mine?1.1:.55;
+      }
+      break;
+    }
+  }
   if (!stage.hazard) return;
   if (stage.hazard === 'lava') {
     lavaTickTimer -= dt;
@@ -5610,7 +6001,7 @@ function updateHUD() {
 // ─── SHOP DATA & CURRENCY ──────────────────────────────────────────────────────
 let coins = 0;
 let ownedItems = { skins: ['default'], trails: ['none'], powerups: [] };
-let equipped = { skin: 'default', trail: 'none' };
+let equipped = { skin: 'default', trail: 'none', power: 'none' };
 
 // ─── TITLES ──────────────────────────────────────────────────────────────────
 const TITLES = [
@@ -5628,6 +6019,20 @@ const TITLES = [
   { id:'paytowin',    name:'Pay To Win',          icon:'💳', color:'#00ff88', desc:'Maxed the Premium Pass. Wallet: empty. Ego: full.', rarity:'legendary', price:0, source:'pass_premium' },
   { id:'brokeboi',    name:"Doesn't Have Money",  icon:'🥲', color:'#aaaaaa', desc:'Grinded the Free Pass to the very end. Respect.', rarity:'legendary', price:0, source:'pass_free' },
 ];
+const EXTRA_SHOP_TITLE_NAMES = [
+  'Arc Captain','Neon Ronin','Frost Monarch','Thunder Ace','Comet Drifter','Void Walker','Sky Breaker','Crystal Bruiser','Solar Champion','Lunar Duelist',
+  'Abyss Knight','Iron Tempest','Plasma Punk','Phantom Guard','Wildfire','Storm Chaser','Rift Runner','Meteor Marshal','Cosmic Brawler','Glacier Ghost',
+  'Voltage Hero','Echo Fighter','Dragon Pulse','Star Striker','Nova Sentinel','Quartz Crusher','Midnight Fang','Cobalt Legend','Inferno Ace','Tidal Titan',
+  'Prism Warrior','Jade Vanguard','Scarlet Cyclone','Silver Specter','Golden Orbit','Ashen Champion','Hypernova','Dawn Reaper','Dusk Monarch','Astral Boxer',
+  'Chrome Phantom','Orbital Ace','Thunder Crown','Gale Guardian','Ember Lord','Aurora Knight','Deep Space','Solar Flare','Lunar Rush','Void Admiral',
+  'Time Breaker','Spirit Shogun','Radiant Rumble','Cosmic Clasher','Dark Matter','Sky Emperor','Iron Comet','Mystic Voltage','Rift Sovereign','Starlight Champion'
+];
+const EXTRA_TITLE_ICONS = ['⚡','🌙','❄️','☄️','🌀','🌟','🐉','💎','🔥','👑','🛡️','🌌'];
+EXTRA_SHOP_TITLE_NAMES.forEach((name,i)=>TITLES.push({
+  id:'shop_title_'+String(i+1).padStart(2,'0'), name, icon:EXTRA_TITLE_ICONS[i%EXTRA_TITLE_ICONS.length],
+  color:`hsl(${(i*37+18)%360}, 92%, 64%)`, desc:`A rare ${name.toLowerCase()} title for your fighter.`,
+  rarity:i%10===9?'legendary':i%4===3?'epic':i%4===1?'rare':'common', price:350+(i%5)*150, source:'shop'
+}));
 let ownedTitles = ['none'];
 let equippedTitle = 'none';
 
@@ -5797,6 +6202,13 @@ const SKINS = [
   { id:'frost',    name:'Frost',     price:500,  color:'#88ddff', desc:'Icy cool tone', rarity:'epic' },
   { id:'mythic_phoenix', name:'Phoenix', price:900, color:'#ff3388', desc:'Rare mythic flame aura', rarity:'legendary' },
 ];
+const EXTRA_SKIN_NAMES = ['Sapphire Pulse','Lava Glass','Arctic Neon','Toxic Lime','Rose Quartz','Solar Gold','Deep Nebula','Mint Comet','Ruby Static','Electric Violet','Glacier Blue','Ember Glow','Moonstone','Plasma Teal','Cobalt Wave','Sunset Chrome','Phantom Silver','Orchid Storm','Neon Tangerine','Cosmic Pearl'];
+const EXTRA_SKIN_COLORS = ['#2188ff','#c84cff','#ff4d6d','#14d3a3','#ff9f1c','#7928ca','#3a6e8c','#ff70a6','#a3d900','#df21d7','#26a69a','#f4511e','#5c6bc0','#26c6da','#8d6e63','#ec407a','#43a047','#7e57c2','#ff7043','#00acc1'];
+EXTRA_SKIN_NAMES.forEach((name,i)=>SKINS.push({
+  id:'shop_skin_'+String(i+1).padStart(2,'0'), name, price:280+(i%5)*110,
+  color:EXTRA_SKIN_COLORS[i], desc:`A vivid ${name.toLowerCase()} fighter color.`,
+  rarity:i%10===9?'legendary':i%4===3?'epic':i%4===1?'rare':'common'
+}));
 
 const CAPES = [
   { id:'none',     name:'No Cape',       price:0,   icon:'🧣', color:'transparent', desc:'Classic fighter look with no cape equipped.', rarity:'common' },
@@ -5815,11 +6227,36 @@ const TRAILS = [
   { id:'rainbow', name:'Rainbow',   price:450, grad:'linear-gradient(90deg,#f00,#ff8800,#0f0,#00f,#ee82ee)', rarity:'legendary' },
   { id:'void',    name:'Void',      price:400, grad:'linear-gradient(90deg,#1a0030,#6600aa)', rarity:'epic' },
 ];
+const EXTRA_TRAIL_NAMES = ['Prism Rush','Solar Wind','Moon Dust','Toxic Spark','Berry Burst','Arctic Flare','Lava Ribbon','Mint Flash','Galaxy Drift','Rose Comet','Cobalt Streak','Golden Pulse','Jade Current','Pink Nova','Storm Glass','Phantom Mist','Crystal Wave','Sunset Dash','Aurora Thread','Meteor Tail'];
+EXTRA_TRAIL_NAMES.forEach((name,i)=>{
+  const hue=(i*19+7)%360, hue2=(hue+54)%360;
+  const c1=`hsl(${hue}, 95%, 62%)`, c2=`hsl(${hue2}, 95%, 58%)`;
+  TRAILS.push({id:'shop_trail_'+String(i+1).padStart(2,'0'),name,price:240+(i%5)*90,grad:`linear-gradient(90deg,${c1},${c2})`,colors:[c1,c2],rarity:i%10===9?'legendary':i%4===3?'epic':i%4===1?'rare':'common'});
+});
 
 const POWERUPS = [
   { id:'coinboost',  name:'Coin Boost',   price:600,  icon:'🪙', desc:'+25% coins earned per match, forever', max:1 },
   { id:'ragestart',  name:'Rage Starter', price:800,  icon:'🔥', desc:'Start every match with +20% rage', max:1 },
   { id:'extralife',  name:'Extra Stock',  price:1000, icon:'❤️', desc:'Start with 4 stocks instead of 3', max:1 },
+];
+
+const POWERS = [
+  { id:'none', name:'No Power', price:0, icon:'🚫', rarity:'common', desc:'Unequip your battle power.', cooldown:0 },
+  { id:'thunderbolt', name:'Thunderbolt', price:1800, icon:'⚡', rarity:'epic', desc:'Call a lightning strike on the nearest rival. A clean hit stuns them for 2 seconds.', cooldown:12 },
+  { id:'gravitywell', name:'Gravity Well', price:1600, icon:'🌀', rarity:'rare', desc:'Drag every rival toward you, then launch them into a brief stumble.', cooldown:10 },
+  { id:'riftstep', name:'Rift Step', price:2200, icon:'🪞', rarity:'epic', desc:'Blink behind the nearest rival and slam them with a surprise strike.', cooldown:9 },
+  { id:'timesnare', name:'Time Snare', price:2100, icon:'⏳', rarity:'epic', desc:'Warp a rival’s movement into slow motion for 2.5 seconds.', cooldown:12 },
+  { id:'mirrorguard', name:'Mirror Guard', price:1700, icon:'🔮', rarity:'rare', desc:'Create a mirror shield that absorbs the next 2 normal hits for 4 seconds.', cooldown:10 },
+  { id:'meteor', name:'Meteor Crash', price:2400, icon:'☄️', rarity:'legendary', desc:'Mark the nearest rival, then drop a meteor that blasts them upward.', cooldown:12 },
+  { id:'shockwave', name:'Shockwave', price:1500, icon:'💥', rarity:'rare', desc:'Burst outward to blast nearby rivals away and briefly interrupt them.', cooldown:8 },
+  { id:'secondwind', name:'Second Wind', price:1900, icon:'💚', rarity:'epic', desc:'Recover 24 damage and gain a short flash of protection.', cooldown:14 },
+  { id:'swapburst', name:'Swap Burst', price:2000, icon:'🔀', rarity:'epic', desc:'Swap places with the nearest rival and knock them off balance.', cooldown:10 },
+  { id:'shadowbind', name:'Shadow Bind', price:1450, icon:'🌑', rarity:'rare', desc:'Pin the nearest rival in place for 1 second without dealing damage.', cooldown:8 },
+  { id:'flamedash', name:'Flame Dash', price:1650, icon:'🔥', rarity:'rare', desc:'Rocket forward in a fiery dash that can catch a rival in your path.', cooldown:8 },
+  { id:'starfall', name:'Starfall', price:2300, icon:'🌠', rarity:'legendary', desc:'A burst of falling stars pops every nearby rival into the air.', cooldown:11 },
+  { id:'phaseveil', name:'Phase Veil', price:1850, icon:'👻', rarity:'epic', desc:'Slip out of phase and ignore hits for a short moment.', cooldown:12 },
+  { id:'chainlightning', name:'Chain Lightning', price:2150, icon:'🌩️', rarity:'epic', desc:'Zap every rival in range with a quick, low-damage lightning chain.', cooldown:10 },
+  { id:'bubbletrap', name:'Bubble Trap', price:1550, icon:'🫧', rarity:'rare', desc:'Catch the nearest rival in a pop-bubble stun for a quick opening.', cooldown:7 },
 ];
 
 const BOXES = [
@@ -5846,6 +6283,9 @@ function loadShopSave() {
     ownedItems = s.ownedItems || { skins:['default'], trails:['none'], capes:['none'], powerups:[] };
     if (!ownedItems.capes) ownedItems.capes = ['none'];
     equipped = s.equipped || { skin:'default', trail:'none', cape:'none' };
+    if (!Array.isArray(ownedItems.powers)) ownedItems.powers = ['none'];
+    if (!ownedItems.powers.includes('none')) ownedItems.powers.push('none');
+    if (!equipped.power || !ownedItems.powers.includes(equipped.power)) equipped.power = 'none';
     if (!equipped.cape) equipped.cape = 'none';
     boxCooldowns = s.boxCooldowns || {};
     passXp = s.passXp || 0;
@@ -6119,6 +6559,31 @@ function renderShop() {
         if (owned) return;
         if (coins >= item.price) { coins -= item.price; ownedItems.powerups.push(item.id); saveShop(); updateCoinsUI(); renderShop(); showReward(item.icon, item.name + ' unlocked!'); }
         else showReward('❌', 'Need ' + (item.price - coins) + ' more coins!');
+      };
+      grid.appendChild(card);
+    });
+  } else if (activeShopTab === 'powers') {
+    body.innerHTML = '<div class="shop-section-label">BETA · OFFLINE ONLY · CPU / LOCAL BATTLES · EQUIP ONE POWER · PRESS I / TAP POWER</div><div class="shop-grid" id="shopGrid"></div>';
+    const grid = document.getElementById('shopGrid');
+    POWERS.forEach(item => {
+      const owned = (ownedItems.powers || []).includes(item.id);
+      const isEq = equipped.power === item.id;
+      const card = document.createElement('div');
+      card.className = 'shop-card rarity-' + (item.rarity || 'common') + (owned ? ' owned' : '') + (isEq ? ' equipped' : '');
+      card.innerHTML = `<div class="shop-card-icon">${item.icon}</div><div class="shop-rarity-tag rarity-${item.rarity || 'common'}">${item.rarity || 'common'}</div><div class="shop-card-name">${item.name}</div><div class="shop-card-desc">${item.desc}</div>${item.cooldown ? `<div class="shop-card-meta">⏱ ${item.cooldown}s cooldown</div>` : ''}${isEq ? '<div class="shop-card-badge badge-equipped">EQUIPPED</div>' : owned ? '<div class="shop-card-badge badge-owned">OWNED</div>' : ''}<button class="shop-card-btn ${owned ? 'equip-btn' : ''}">${isEq ? 'Equipped' : owned ? 'Equip' : '🪙 ' + item.price}</button>`;
+      card.querySelector('button').onclick = () => {
+        if (owned) {
+          equipped.power = item.id;
+          saveShop(); renderShop();
+          showReward(item.icon, item.id === 'none' ? 'Battle power unequipped.' : item.name + ' equipped! Press I in a match.');
+        } else if (coins >= item.price) {
+          coins -= item.price;
+          if (!ownedItems.powers) ownedItems.powers = ['none'];
+          ownedItems.powers.push(item.id);
+          equipped.power = item.id;
+          saveShop(); updateCoinsUI(); renderShop();
+          showReward(item.icon, item.name + ' unlocked and equipped!');
+        } else showReward('❌', 'Need ' + (item.price - coins) + ' more coins!');
       };
       grid.appendChild(card);
     });
@@ -7079,7 +7544,7 @@ function startGame() {
     fighters[0].color = getEquippedSkinColor();
   }
   fighters[0].equippedCape = (fighters[0].char && fighters[0].char.id === 'overlord') ? 'crimson' : (equipped.cape || 'none');
-  if (ownedItems.powerups.includes('extralife')) { fighters[0].stocks = MAX_STOCKS + 1; fighters[0].startStocks = MAX_STOCKS + 1; }
+  if (ownedItems.powerups.includes('extralife') && modRulesAllowed()) { fighters[0].stocks = Math.min(5,fighters[0].stocks+1); fighters[0].startStocks = fighters[0].stocks; }
   if (ownedItems.powerups.includes('ragestart')) fighters[0].damage = 40;
 
   document.getElementById('menu').style.display = 'none';
@@ -7363,9 +7828,151 @@ function buildStageSelect() {
     });
     wrap.appendChild(card);
   });
-  document.getElementById('stageDescText').textContent = STAGES[currentStageIdx].desc;
+  document.getElementById('stageDescText').textContent = (STAGES[currentStageIdx] || STAGES[0]).desc;
 }
 buildStageSelect();
+
+// Custom map editor: saved maps are device-local and only enter offline matches.
+const mapMakerState={name:'My Map',theme:'night',hazard:'',platforms:[
+  {x:120,y:620,w:1040,h:80,main:true},{x:250,y:440,w:220,h:20,main:false},{x:810,y:440,w:220,h:20,main:false}
+],hazards:[],selected:1,selectedHazard:-1,selectedKind:'platform',drag:null};
+const mapMakerById=id=>document.getElementById(id);
+const mapMakerSnapValue=value=>mapMakerById('mapMakerSnap')?.checked?Math.round(value/20)*20:value;
+function mapMakerStatus(message,ok=true){const el=mapMakerById('mapMakerStatus');if(el){el.textContent=message;el.style.color=ok?'#98f5b3':'#ff9cac';}}
+function mapMakerApplyLook(){
+  const theme=MAP_THEMES[mapMakerState.theme]||MAP_THEMES.night,board=mapMakerById('mapMakerBoard');
+  board.style.background=`linear-gradient(180deg,${theme.bgTop},${theme.bgMid} 62%,${theme.bgBot})`;
+  board.style.setProperty('--map-accent',theme.accent);
+  mapMakerById('mapMakerName').value=mapMakerState.name;
+  mapMakerById('mapMakerTheme').value=mapMakerState.theme;
+  mapMakerById('mapMakerHazard').value=mapMakerState.hazard;
+  drawMapMakerBoard();
+}
+function drawMapMakerBoard(){
+  const board=mapMakerById('mapMakerBoard');
+  board.querySelectorAll('.map-maker-platform,.map-maker-hazard-item').forEach(el=>el.remove());
+  mapMakerState.platforms.forEach((p,index)=>{
+    const el=document.createElement('button');el.type='button';el.className='map-maker-platform'+(p.main?' main':'')+(mapMakerState.selectedKind==='platform'&&index===mapMakerState.selected?' selected':'');
+    el.setAttribute('aria-label',(p.main?'Ground':'Platform')+' '+(index+1));
+    el.style.left=(p.x/1280*100)+'%';el.style.top=(p.y/720*100)+'%';el.style.width=(p.w/1280*100)+'%';el.style.height=(p.h/720*100)+'%';
+     if(index===mapMakerState.selected){const handle=document.createElement('span');handle.className='map-maker-resize-handle';handle.setAttribute('role','presentation');handle.setAttribute('aria-label','Resize platform');handle.textContent='↘';el.appendChild(handle);}
+     el.addEventListener('pointerdown',e=>{
+       e.preventDefault();e.stopPropagation();mapMakerState.selected=index;
+      mapMakerState.selectedKind='platform';mapMakerState.selectedHazard=-1;
+       const resizing=!!e.target.closest('.map-maker-resize-handle');
+       mapMakerState.drag={mode:resizing?'resize':'move',x:e.clientX,y:e.clientY,startX:p.x,startY:p.y,startW:p.w,startH:p.h,index,el};
+        board.querySelectorAll('.map-maker-platform').forEach((node,n)=>node.classList.toggle('selected',n===index));board.querySelectorAll('.map-maker-hazard-item').forEach(node=>node.classList.remove('selected'));
+       try{board.setPointerCapture(e.pointerId);}catch(_e){}drawMapMakerFields();
+    });
+    el.addEventListener('click',e=>e.stopPropagation());board.appendChild(el);
+  });
+  mapMakerState.hazards.forEach((h,index)=>{
+    const el=document.createElement('button');el.type='button';el.className='map-maker-hazard-item'+(mapMakerState.selectedKind==='hazard'&&index===mapMakerState.selectedHazard?' selected':'');el.dataset.hazardType=h.type;
+    el.style.left=(h.x/1280*100)+'%';el.style.top=(h.y/720*100)+'%';el.style.width=(h.w/1280*100)+'%';el.style.height=(h.h/720*100)+'%';
+    const label=document.createElement('span');label.className='map-maker-hazard-label';label.textContent=({spikes:'▲ SPIKES',bumper:'↟ BOUNCE',mine:'✹ MINE'})[h.type]||'HAZARD';el.appendChild(label);
+    el.setAttribute('aria-label',label.textContent+' hazard '+(index+1));
+    el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();mapMakerState.selectedKind='hazard';mapMakerState.selectedHazard=index;mapMakerState.drag={mode:'moveHazard',x:e.clientX,y:e.clientY,startX:h.x,startY:h.y,index,el};board.querySelectorAll('.map-maker-platform').forEach(node=>node.classList.remove('selected'));board.querySelectorAll('.map-maker-hazard-item').forEach((node,n)=>node.classList.toggle('selected',n===index));try{board.setPointerCapture(e.pointerId);}catch(_e){}drawMapMakerFields();});
+    el.addEventListener('click',e=>e.stopPropagation());board.appendChild(el);
+  });
+  drawMapMakerFields();
+}
+function drawMapMakerFields(){
+  const wrap=mapMakerById('mapMakerFields'),p=mapMakerState.platforms[mapMakerState.selected];
+  if(mapMakerState.selectedKind!=='platform'||!p){wrap.innerHTML='<span>Select a platform to edit its position and size.</span>';}
+  else {
+  wrap.innerHTML=`<label>X <input type="number" min="0" max="1279" data-mapfield="x" value="${Math.round(p.x)}"></label><label>Y <input type="number" min="30" max="719" data-mapfield="y" value="${Math.round(p.y)}"></label><label>Width <input type="number" min="50" max="1280" data-mapfield="w" value="${Math.round(p.w)}"></label><label>Height <input type="number" min="12" max="140" data-mapfield="h" value="${Math.round(p.h)}"></label><label>Ground <input type="checkbox" data-mapfield="main" ${p.main?'checked':''}></label>`;
+  wrap.querySelectorAll('[data-mapfield]').forEach(input=>input.addEventListener('change',()=>{
+    const key=input.dataset.mapfield;
+    if(key==='main'){
+      if(!input.checked&&p.main&&mapMakerState.platforms.filter(q=>q.main).length===1){input.checked=true;mapMakerStatus('Keep at least one platform marked as ground.',false);return;}
+      p.main=input.checked;
+    }else{
+      const ranges={x:[0,1280-p.w],y:[30,720-p.h],w:[50,1280-p.x],h:[12,Math.min(140,720-p.y)]},[min,max]=ranges[key];p[key]=Math.max(min,Math.min(max,Number(input.value)||min));
+      if(key==='w')p.x=Math.min(p.x,1280-p.w);if(key==='h')p.y=Math.min(p.y,720-p.h);
+      input.value=Math.round(p[key]);
+    }
+    drawMapMakerBoard();
+  }));
+  }
+  const hazardWrap=mapMakerById('mapMakerHazardFields'),h=mapMakerState.hazards[mapMakerState.selectedHazard];
+  if(mapMakerState.selectedKind!=='hazard'||!h){hazardWrap.innerHTML='<span>Select a placed hazard to adjust it. Hazards can be dragged around the arena.</span>';return;}
+  hazardWrap.innerHTML=`<strong>${({spikes:'🔻 SPIKE STRIP',bumper:'🟢 BOUNCE PAD',mine:'💣 BLAST MINE'})[h.type]}</strong><label>X <input type="number" min="0" max="${1280-h.w}" data-hazardfield="x" value="${Math.round(h.x)}"></label><label>Y <input type="number" min="30" max="${720-h.h}" data-hazardfield="y" value="${Math.round(h.y)}"></label><label>Width <input type="number" min="36" max="240" data-hazardfield="w" value="${Math.round(h.w)}"></label><label>Height <input type="number" min="28" max="120" data-hazardfield="h" value="${Math.round(h.h)}"></label>`;
+  hazardWrap.querySelectorAll('[data-hazardfield]').forEach(input=>input.addEventListener('change',()=>{const key=input.dataset.hazardfield;const ranges={x:[0,1280-h.w],y:[30,720-h.h],w:[36,Math.min(240,1280-h.x)],h:[28,Math.min(120,720-h.y)]},[min,max]=ranges[key];h[key]=Math.max(min,Math.min(max,Number(input.value)||min));input.value=Math.round(h[key]);drawMapMakerBoard();}));
+}
+function startNewMap(){mapMakerState.editingId=null;mapMakerState.name='My Map';mapMakerState.theme='night';mapMakerState.hazard='';mapMakerState.hazards=[];mapMakerState.platforms=[{x:120,y:620,w:1040,h:80,main:true},{x:250,y:440,w:220,h:20,main:false},{x:810,y:440,w:220,h:20,main:false}];mapMakerState.selected=1;mapMakerState.selectedHazard=-1;mapMakerState.selectedKind='platform';mapMakerApplyLook();mapMakerStatus('New map ready. Place hazards from the hazard picker, then drag them into position.');}
+function loadCustomMap(index){const stage=CUSTOM_MAPS[index];if(!stage)return;mapMakerState.editingId=stage.id;mapMakerState.name=stage.name;mapMakerState.theme=stage.theme||'night';mapMakerState.hazard=stage.hazard||'';mapMakerState.platforms=stage.platforms.map(p=>({x:p.x,y:p.y,w:p.w,h:p.h,main:!!p.main}));mapMakerState.hazards=(stage.hazards||[]).map(h=>({...h}));mapMakerState.selected=0;mapMakerState.selectedHazard=-1;mapMakerState.selectedKind='platform';mapMakerApplyLook();mapMakerStatus('Editing “'+stage.name+'”. Save Map to update this saved build.');}
+function saveCustomMaps(){try{localStorage.setItem(CUSTOM_MAPS_KEY,JSON.stringify(CUSTOM_MAPS.map(m=>({id:m.id,name:m.name,theme:m.theme,hazard:m.hazard,platforms:m.platforms.map(({x,y,w,h,main})=>({x,y,w,h,main})),hazards:(m.hazards||[]).map(({type,x,y,w,h})=>({type,x,y,w,h}))}))));return true;}catch(e){mapMakerStatus('Could not save. Your browser storage may be full.',false);return false;}}
+function refreshCustomStages(){STAGES.length=BUILTIN_STAGE_COUNT;STAGES.push(...CUSTOM_MAPS);if(currentStageIdx>=STAGES.length)currentStageIdx=0;buildStageSelect();drawSavedCustomMaps();}
+function drawSavedCustomMaps(){
+  const wrap=mapMakerById('mapMakerSaved');if(!wrap)return;wrap.innerHTML='';
+  if(!CUSTOM_MAPS.length){wrap.innerHTML='<span class="map-maker-note">No saved maps yet. Save a build to see it here.</span>';return;}
+  CUSTOM_MAPS.forEach((stage,index)=>{
+    const item=document.createElement('div');item.className='map-maker-saved-item';
+    const label=document.createElement('span');label.textContent='🧩 '+stage.name;
+    const use=document.createElement('button');use.type='button';use.textContent='USE MAP';use.addEventListener('click',()=>{currentStageIdx=BUILTIN_STAGE_COUNT+index;buildStageSelect();mapMakerStatus(stage.name+' selected for the next offline match.');});
+    const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='EDIT';edit.addEventListener('click',()=>loadCustomMap(index));
+    const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='DELETE';del.addEventListener('click',()=>{
+      const removeAt=BUILTIN_STAGE_COUNT+index;CUSTOM_MAPS.splice(index,1);if(currentStageIdx===removeAt)currentStageIdx=0;else if(currentStageIdx>removeAt)currentStageIdx--;
+      saveCustomMaps();refreshCustomStages();mapMakerStatus('Saved map deleted.');
+    });item.append(label,use,edit,del);wrap.appendChild(item);
+  });
+}
+function initMapMaker(){
+  const board=mapMakerById('mapMakerBoard');if(!board)return;
+  mapMakerById('mapMakerName').addEventListener('input',e=>mapMakerState.name=e.target.value);
+  mapMakerById('mapMakerTheme').addEventListener('change',e=>{mapMakerState.theme=e.target.value;mapMakerApplyLook();});
+  mapMakerById('mapMakerHazard').addEventListener('change',e=>mapMakerState.hazard=e.target.value);
+  board.addEventListener('click',e=>{
+    if(e.target.closest('.map-maker-platform,.map-maker-hazard-item'))return;if(mapMakerState.platforms.length>=32){mapMakerStatus('This map already has 32 platforms.',false);return;}
+    const rect=board.getBoundingClientRect(),x=mapMakerSnapValue((e.clientX-rect.left)/rect.width*1280),y=mapMakerSnapValue((e.clientY-rect.top)/rect.height*720);
+    mapMakerState.platforms.push({x:Math.max(0,Math.min(1100,x-90)),y:Math.max(30,Math.min(680,y-10)),w:180,h:20,main:false});mapMakerState.selected=mapMakerState.platforms.length-1;mapMakerState.selectedKind='platform';mapMakerState.selectedHazard=-1;drawMapMakerBoard();
+  });
+  board.addEventListener('pointermove',e=>{
+    const d=mapMakerState.drag;if(!d)return;const rect=board.getBoundingClientRect();
+    const dx=(e.clientX-d.x)*1280/rect.width,dy=(e.clientY-d.y)*720/rect.height;
+    if(d.mode==='moveHazard'){
+      const h=mapMakerState.hazards[d.index];h.x=Math.max(0,Math.min(1280-h.w,mapMakerSnapValue(d.startX+dx)));h.y=Math.max(30,Math.min(720-h.h,mapMakerSnapValue(d.startY+dy)));
+      d.el.style.left=(h.x/1280*100)+'%';d.el.style.top=(h.y/720*100)+'%';
+    }else{
+    const p=mapMakerState.platforms[d.index];
+    if(d.mode==='resize'){
+      p.w=Math.max(50,Math.min(1280-p.x,mapMakerSnapValue(d.startW+dx)));
+      p.h=Math.max(12,Math.min(Math.min(140,720-p.y),mapMakerSnapValue(d.startH+dy)));
+      d.el.style.width=(p.w/1280*100)+'%';d.el.style.height=(p.h/720*100)+'%';
+    }else{
+      p.x=Math.max(0,Math.min(1280-p.w,mapMakerSnapValue(d.startX+dx)));p.y=Math.max(30,Math.min(720-p.h,mapMakerSnapValue(d.startY+dy)));
+      d.el.style.left=(p.x/1280*100)+'%';d.el.style.top=(p.y/720*100)+'%';
+    }
+    }
+  });
+  const finishDrag=()=>{if(mapMakerState.drag){mapMakerState.drag=null;drawMapMakerBoard();}};board.addEventListener('pointerup',finishDrag);board.addEventListener('pointercancel',finishDrag);
+  mapMakerById('mapMakerAddPlatform').addEventListener('click',()=>{if(mapMakerState.platforms.length>=32){mapMakerStatus('This map already has 32 platforms.',false);return;}mapMakerState.platforms.push({x:550,y:350,w:180,h:20,main:false});mapMakerState.selected=mapMakerState.platforms.length-1;mapMakerState.selectedKind='platform';mapMakerState.selectedHazard=-1;drawMapMakerBoard();mapMakerStatus('Platform added. Drag it into place or edit its size.');});
+  mapMakerById('mapMakerAddHazard').addEventListener('click',()=>{if(mapMakerState.hazards.length>=24){mapMakerStatus('This map already has 24 placed hazards.',false);return;}const type=mapMakerById('mapMakerHazardType').value;mapMakerState.hazards.push({type,x:560,y:340,w:type==='bumper'?120:100,h:48});mapMakerState.selectedHazard=mapMakerState.hazards.length-1;mapMakerState.selectedKind='hazard';drawMapMakerBoard();mapMakerStatus('Hazard placed. Drag it into position and adjust its size below.');});
+  mapMakerById('mapMakerDeletePlatform').addEventListener('click',()=>{if(mapMakerState.selectedKind==='hazard'){if(mapMakerState.selectedHazard<0){mapMakerStatus('Choose a placed hazard first.',false);return;}mapMakerState.hazards.splice(mapMakerState.selectedHazard,1);mapMakerState.selectedHazard=Math.min(mapMakerState.selectedHazard,mapMakerState.hazards.length-1);drawMapMakerBoard();mapMakerStatus('Placed hazard deleted.');return;}const p=mapMakerState.platforms[mapMakerState.selected];if(!p){mapMakerStatus('Choose a platform first.',false);return;}if(p.main&&mapMakerState.platforms.filter(q=>q.main).length===1){mapMakerStatus('You need at least one ground platform.',false);return;}mapMakerState.platforms.splice(mapMakerState.selected,1);mapMakerState.selected=Math.max(0,mapMakerState.selected-1);drawMapMakerBoard();mapMakerStatus('Platform deleted.');});
+  mapMakerById('mapMakerDuplicate').addEventListener('click',()=>{if(mapMakerState.selectedKind==='hazard'){const h=mapMakerState.hazards[mapMakerState.selectedHazard];if(!h){mapMakerStatus('Select a platform or hazard to duplicate.',false);return;}if(mapMakerState.hazards.length>=24){mapMakerStatus('This map already has 24 placed hazards.',false);return;}mapMakerState.hazards.push({...h,x:Math.min(1280-h.w,h.x+40),y:Math.min(720-h.h,h.y+40),_cooldown:0});mapMakerState.selectedHazard=mapMakerState.hazards.length-1;drawMapMakerBoard();mapMakerStatus('Hazard duplicated.');return;}const p=mapMakerState.platforms[mapMakerState.selected];if(!p){mapMakerStatus('Select a platform or hazard to duplicate.',false);return;}if(mapMakerState.platforms.length>=32){mapMakerStatus('This map already has 32 platforms.',false);return;}mapMakerState.platforms.push({...p,x:Math.min(1280-p.w,p.x+40),y:Math.min(720-p.h,p.y+40),main:false});mapMakerState.selected=mapMakerState.platforms.length-1;drawMapMakerBoard();mapMakerStatus('Platform duplicated.');});
+  mapMakerById('mapMakerNew').addEventListener('click',startNewMap);
+  const layouts={
+    islands:[{x:70,y:630,w:330,h:70,main:true},{x:470,y:540,w:260,h:24,main:false},{x:850,y:630,w:360,h:70,main:true},{x:170,y:390,w:220,h:22,main:false},{x:560,y:350,w:190,h:22,main:false},{x:930,y:405,w:220,h:22,main:false}],
+    stairs:[{x:80,y:640,w:1120,h:60,main:true},{x:140,y:510,w:210,h:22,main:false},{x:390,y:405,w:210,h:22,main:false},{x:640,y:300,w:210,h:22,main:false},{x:890,y:195,w:250,h:22,main:false}],
+    tower:[{x:90,y:640,w:1100,h:60,main:true},{x:500,y:520,w:280,h:24,main:false},{x:300,y:390,w:280,h:24,main:false},{x:700,y:260,w:280,h:24,main:false},{x:500,y:130,w:280,h:24,main:false}]
+  };
+  document.querySelectorAll('[data-map-preset]').forEach(button=>button.addEventListener('click',()=>{
+    const layout=layouts[button.dataset.mapPreset];if(!layout)return;
+    mapMakerState.editingId=null;mapMakerState.platforms=layout.map(p=>({...p}));mapMakerState.hazards=[];mapMakerState.selected=1;mapMakerState.selectedHazard=-1;mapMakerState.selectedKind='platform';drawMapMakerBoard();
+    const label=button.textContent.replace(/^\S+\s*/, '').trim();mapMakerStatus(label+' layout loaded. Customize it, then save your map.');
+  }));
+  mapMakerById('mapMakerSave').addEventListener('click',()=>{
+    const name=String(mapMakerState.name||'').replace(/[<>]/g,'').trim().slice(0,24);if(!name){mapMakerStatus('Give your map a name before saving.',false);return;}
+    if(!mapMakerState.platforms.some(p=>p.main)){mapMakerStatus('Mark at least one platform as ground.',false);return;}
+    const existing=CUSTOM_MAPS.findIndex(m=>m.id===mapMakerState.editingId);if(existing<0&&CUSTOM_MAPS.length>=12){mapMakerStatus('You can save up to 12 maps. Delete one to make space.',false);return;}
+    const raw={id:mapMakerState.editingId||('custom_'+Date.now().toString(36)),name,theme:mapMakerState.theme,hazard:mapMakerState.hazard,platforms:mapMakerState.platforms,hazards:mapMakerState.hazards};
+    const cleaned=cleanCustomMap(raw,existing<0?CUSTOM_MAPS.length:existing);if(existing>=0)CUSTOM_MAPS[existing]=cleaned;else CUSTOM_MAPS.push(cleaned);mapMakerState.editingId=cleaned.id;
+    if(saveCustomMaps()){refreshCustomStages();currentStageIdx=STAGES.findIndex(s=>s.id===cleaned.id);buildStageSelect();mapMakerStatus('“'+cleaned.name+'” saved and selected for an offline match.');}
+  });
+  drawSavedCustomMaps();mapMakerApplyLook();
+  document.querySelector('.menu-tab[data-menutab="mapmaker"]')?.addEventListener('click',()=>{drawMapMakerBoard();drawSavedCustomMaps();});
+}
+initMapMaker();
 
 function buildCharSelect() {
   const wrap = document.getElementById('charSelectRow');
@@ -7505,6 +8112,118 @@ if (extraModsContainer) {
   });
 }
 
+const MOD_PRESET_KEY = 'stickman_wars_mod_presets_v1';
+const modPresetNameEl = document.getElementById('modPresetName');
+const modPresetSelectEl = document.getElementById('modPresetSelect');
+const modMakerStatusEl = document.getElementById('modMakerStatus');
+const modMakerValuesEl = document.getElementById('modMakerValues');
+const modModeSearchEl = document.getElementById('modModeSearch');
+const modModeGridEl = document.getElementById('modModeGrid');
+const modModeCountEl = document.getElementById('modModeCount');
+MOD_VALUE_DEFS.forEach(def => {
+  if (!modMakerValuesEl) return;
+  const card=document.createElement('div'); card.className='mod-value-control';
+  const label=document.createElement('label'); label.htmlFor='mod_value_'+def.key; label.textContent=def.label;
+  const output=document.createElement('output'); output.id='mod_value_'+def.key+'_out'; output.htmlFor='mod_value_'+def.key;
+  const input=document.createElement('input'); input.type='range'; input.id='mod_value_'+def.key; input.min=String(def.min); input.max=String(def.max); input.step=String(def.step); input.value=String(MODS[def.key]??def.def);
+  label.append(output); card.append(label,input); modMakerValuesEl.append(card);
+  input.addEventListener('input',()=>{MODS[def.key]=Number(input.value);output.textContent=input.value+def.unit;saveMods();});
+});
+function readModPresets() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(MOD_PRESET_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed.filter(p => p && typeof p.name === 'string' && p.mods && typeof p.mods === 'object') : [];
+  } catch(e) { return []; }
+}
+function syncModMakerToggles() {
+  MOD_DEFS.forEach(m => { const input=document.getElementById('mod_'+m.key); if(input) input.checked=!!MODS[m.key]; });
+  MOD_VALUE_DEFS.forEach(m=>{const input=document.getElementById('mod_value_'+m.key),out=document.getElementById('mod_value_'+m.key+'_out');if(input){input.value=String(MODS[m.key]??m.def);if(out)out.textContent=input.value+m.unit;}});
+}
+function refreshModPresetList(selectName='') {
+  if (!modPresetSelectEl) return;
+  const presets=readModPresets(); modPresetSelectEl.replaceChildren();
+  if (!presets.length) { const empty=document.createElement('option'); empty.value=''; empty.textContent='No saved presets'; modPresetSelectEl.append(empty); modPresetSelectEl.disabled=true; return; }
+  modPresetSelectEl.disabled=false;
+  for (const preset of presets) { const option=document.createElement('option'); option.value=preset.name; option.textContent=preset.name; modPresetSelectEl.append(option); }
+  if (selectName && presets.some(p=>p.name===selectName)) modPresetSelectEl.value=selectName;
+}
+function setModMakerStatus(message, error=false) {
+  if (!modMakerStatusEl) return;
+  modMakerStatusEl.textContent=message;
+  modMakerStatusEl.style.color=error?'#ff9ba9':'#85f2b5';
+}
+document.getElementById('saveModPreset')?.addEventListener('click', () => {
+  const name=(modPresetNameEl?.value||'').trim().slice(0,24);
+  if (!name) { setModMakerStatus('Type a name for this build first.',true); modPresetNameEl?.focus(); return; }
+  const presets=readModPresets();
+  const existing=presets.findIndex(p=>p.name.toLowerCase()===name.toLowerCase());
+  if (existing<0 && presets.length>=20) { setModMakerStatus('You can save up to 20 presets on this device.',true); return; }
+  const build={}; MOD_DEFS.forEach(m=>build[m.key]=!!MODS[m.key]);
+  const values={}; MOD_VALUE_DEFS.forEach(m=>values[m.key]=Number(MODS[m.key]??m.def));
+  const preset={name,mods:build,values};
+  if (existing>=0) presets[existing]=preset; else presets.push(preset);
+  try { localStorage.setItem(MOD_PRESET_KEY,JSON.stringify(presets)); } catch(e) { setModMakerStatus('Could not save this preset on this device.',true); return; }
+  refreshModPresetList(name); setModMakerStatus('Saved “'+name+'”.');
+});
+document.getElementById('applyModPreset')?.addEventListener('click', () => {
+  const preset=readModPresets().find(p=>p.name===modPresetSelectEl?.value);
+  if (!preset) { setModMakerStatus('Choose a saved preset first.',true); return; }
+  MODS={}; MOD_DEFS.forEach(m=>MODS[m.key]=typeof preset.mods[m.key]==='boolean'?preset.mods[m.key]:m.def);
+  MOD_VALUE_DEFS.forEach(m=>{const n=Number(preset.values&&preset.values[m.key]);MODS[m.key]=Number.isFinite(n)?Math.max(m.min,Math.min(m.max,n)):m.def;});
+  saveMods(); syncModMakerToggles(); setModMakerStatus('Applied “'+preset.name+'”. It will be used in your next local match.');
+});
+document.getElementById('deleteModPreset')?.addEventListener('click', () => {
+  const name=modPresetSelectEl?.value;
+  if (!name) { setModMakerStatus('Choose a preset to delete.',true); return; }
+  const presets=readModPresets().filter(p=>p.name!==name);
+  try { localStorage.setItem(MOD_PRESET_KEY,JSON.stringify(presets)); } catch(e) { setModMakerStatus('Could not update saved presets.',true); return; }
+  refreshModPresetList(); setModMakerStatus('Deleted “'+name+'”.');
+});
+document.getElementById('resetMods')?.addEventListener('click', () => {
+  MODS={}; MOD_DEFS.forEach(m=>MODS[m.key]=m.def);
+  MOD_VALUE_DEFS.forEach(m=>MODS[m.key]=m.def);
+  saveMods(); syncModMakerToggles(); setModMakerStatus('All mod rules reset to their defaults.');
+});
+
+const MODE_NAME_STARTS=['Arcade','Cosmic','Neon','Chaos','Sky','Titan','Phantom','Turbo','Moon','Wild'];
+const MODE_NAME_ENDS=['Clash','Rush','Rumble','Showdown','Brawl','Mayhem','Duel','Frenzy','Arena','Gauntlet'];
+const MODE_VALUE_SETS={
+  gravityPct:[65,85,100,120,140],speedPct:[75,90,100,115,140],jumpPct:[75,95,110,130,165],
+  damagePct:[60,80,100,125,160,200],stocks:[1,2,3,4,5],fighterPct:[75,90,100,115,140]
+};
+const MOD_MODE_LIBRARY=Array.from({length:100},(_,index)=>{
+  const mask=index+1, mods={};
+  MOD_DEFS.forEach((def,bit)=>mods[def.key]=!!(mask&(1<<bit)));
+  const values={}; MOD_VALUE_DEFS.forEach((def,i)=>{const choices=MODE_VALUE_SETS[def.key]||[def.def];values[def.key]=choices[(index*(i+2)+Math.floor(index/3))%choices.length];});
+  const name=MODE_NAME_STARTS[Math.floor(index/10)]+' '+MODE_NAME_ENDS[index%10];
+  const active=MOD_DEFS.filter(def=>mods[def.key]).map(def=>def.label);
+  const desc=(active.length?active.join(' · '):'No switch rules')+' · '+values.gravityPct+'% gravity · '+values.speedPct+'% speed · '+values.jumpPct+'% jump · '+values.damagePct+'% damage · '+values.stocks+' stocks · '+values.fighterPct+'% size';
+  return {id:'built_mode_'+String(index+1).padStart(3,'0'),name,mods,values,desc};
+});
+function applyModBuild(build,label){
+  MODS={}; MOD_DEFS.forEach(def=>MODS[def.key]=typeof build.mods[def.key]==='boolean'?build.mods[def.key]:def.def);
+  MOD_VALUE_DEFS.forEach(def=>{const n=Number(build.values&&build.values[def.key]);MODS[def.key]=Number.isFinite(n)?Math.max(def.min,Math.min(def.max,n)):def.def;});
+  saveMods();syncModMakerToggles();setModMakerStatus('Applied “'+label+'”. Press FIGHT to play it locally.');
+}
+function renderModModeLibrary(query=''){
+  if(!modModeGridEl)return;
+  const q=String(query||'').trim().toLowerCase();
+  const matches=MOD_MODE_LIBRARY.filter(mode=>!q||(mode.name+' '+mode.desc).toLowerCase().includes(q));
+  modModeGridEl.replaceChildren();
+  for(const mode of matches){
+    const card=document.createElement('article');card.className='mod-mode-card';
+    const title=document.createElement('strong');title.textContent=mode.name;
+    const detail=document.createElement('small');detail.textContent=mode.desc;
+    const button=document.createElement('button');button.type='button';button.textContent='APPLY MODE';
+    button.addEventListener('click',()=>applyModBuild(mode,mode.name));
+    card.append(title,detail,button);modModeGridEl.append(card);
+  }
+  if(modModeCountEl)modModeCountEl.textContent=matches.length+' / 100 modes';
+}
+modModeSearchEl?.addEventListener('input',()=>renderModModeLibrary(modModeSearchEl.value));
+renderModModeLibrary();
+refreshModPresetList();
+
 
 document.querySelectorAll('.cpu-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -7603,6 +8322,7 @@ bindTouchButton('tc-block', 'ShiftLeft');
 bindTouchButton('tc-punch', 'KeyJ', 10);
 bindTouchButton('tc-kick', 'KeyK', 10);
 bindTouchButton('tc-special', 'KeyL', 22);
+bindTouchButton('tc-power', 'KeyI', 22);
 
 const touchPauseButton = document.getElementById('tcPauseBtn');
 if (touchPauseButton) {
@@ -7721,6 +8441,7 @@ if (isTouchDevice) {
     <button class="tc-btn" id="tc-punch"><span class="tc-icon">👊</span><span class="tc-label">PUNCH</span></button>
     <button class="tc-btn" id="tc-kick"><span class="tc-icon">🦵</span><span class="tc-label">KICK</span></button>
     <button class="tc-btn" id="tc-special"><span class="tc-icon">✨</span><span class="tc-label">SPECIAL</span></button>
+    <button class="tc-btn" id="tc-power"><span class="tc-icon">⚡</span><span class="tc-label">POWER</span></button>
   </div>
 </div>
 <button class="tc-pause-btn" id="tcPauseBtn">⏸</button>
@@ -7899,7 +8620,7 @@ function meleeAttack(f, power) {
   f.meleePower = power;
 
   if (power) {
-    f.specialCooldown = (typeof MODS !== 'undefined' && MODS.noUltCooldown) ? 0 : 3.4;
+    f.specialCooldown = isModActive('noUltCooldown') ? 0 : 3.4;
     spawnPopup(f.cx, f.cy - 90, w.power.toUpperCase() + '!', { color: w.color, size: 26 });
     spawnImpactRing(f.cx, f.cy, w.color, { maxRadius: f.melee === 'axe' ? 240 : 160, lineWidth: 8, life: 0.5 });
     camera.shake = Math.max(camera.shake, f.melee === 'hammer' ? 22 : 10);
@@ -8230,7 +8951,7 @@ function startRankedMatch() {
   const {tier}=getCurrentRankTier(rankedPoints);
   difficulty=tier.diff;
   cpuCount=1;
-  currentStageIdx=Math.floor(Math.random()*STAGES.length);
+  currentStageIdx=Math.floor(Math.random()*BUILTIN_STAGE_COUNT);
   rankedActive=true;
   rankedLastMatch=true;
   startGame();
@@ -9487,7 +10208,7 @@ wrap.addEventListener('click',e=>{
 /* starting a level */
 function stageFor(lvl){
   if(lvl%5===0)return 0;
-  const nb=STAGES.length>1?STAGES.length-1:STAGES.length;let i=1+((lvl-1)%nb);return i>=STAGES.length?0:i;
+  const nb=BUILTIN_STAGE_COUNT>1?BUILTIN_STAGE_COUNT-1:BUILTIN_STAGE_COUNT;let i=1+((lvl-1)%nb);return i>=BUILTIN_STAGE_COUNT?0:i;
 }
 function mul(f,k){f.char=Object.assign({},f.char,{dmgMult:((f.char&&f.char.dmgMult)||1)*k});}
 const banner=document.getElementById('campBanner');
@@ -9582,7 +10303,6 @@ executeDeleteAccount=function(){
 renderCareerMap();
 })();
 </script>
-
 
 <style>
 #pass-screen{background:radial-gradient(ellipse at 15% 0%,#203758,transparent 45%),#0b1020;color:#eef5ff;overflow-y:auto}#pass-screen .pass-hero{background:transparent;padding-top:60px}#pass-screen .pass-title{color:#fff;letter-spacing:4px}#pass-screen .pass-xp-bar{background:linear-gradient(90deg,#24b7cf,#87f5cb)}.pass-actions{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:20px;color:#b8cbe0}.pass-actions button{margin:4px;padding:12px;border:1px solid #44617f;border-radius:10px;background:#1b2c45;color:#fff;cursor:pointer}.pass-actions #passClaimAllBtn{background:#72eed0;color:#08231e}.pass-actions button:disabled{opacity:.4}.pass-how{text-align:center;font-size:12px;color:#8ea5c2;padding:0 15px}#pass-screen .pass-upgrade-banner{background:linear-gradient(110deg,#30264c,#17283c);border:1px solid #c3a26455;border-radius:16px;margin:18px;padding:18px;flex-wrap:wrap;gap:12px}#pass-screen .pass-upgrade-btn{background:#f5d288;color:#29200c;border-radius:10px}#pass-screen .pass-giveaway-banner{background:#111c2c;border:1px solid #ffffff15;border-radius:12px;margin:18px;padding:14px}#pass-screen .pass-track{gap:12px;padding:14px 0 24px}#pass-screen .pass-tier-col{min-width:140px;width:140px;flex:0 0 140px}#pass-screen .pass-reward-card{background:linear-gradient(160deg,#20334e,#121d30);border:1px solid #3b506e;border-radius:16px;min-height:170px;box-sizing:border-box;padding:16px 10px}#pass-screen .pass-reward-card.claimable{border:2px solid #72eed0;animation:none}
@@ -9797,7 +10517,7 @@ const loadRoster=()=>{try{const d=JSON.parse(localStorage.getItem(ROSTER_KEY)||'
 const saveRoster=l=>{try{localStorage.setItem(ROSTER_KEY,JSON.stringify(l));}catch(e){}};
 let deviceId=localStorage.getItem('sw_device_id');if(!deviceId){deviceId='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);try{localStorage.setItem('sw_device_id',deviceId);}catch(e){}}
 let banned=false;
-function showBan(reason){try{if(((window.SWAccount&&SWAccount.getActiveName&&SWAccount.getActiveName())||'')==='VortexxOwner'){try{localStorage.removeItem('sw_banned');}catch(e){}return;}}catch(e){}banned=true;try{localStorage.setItem('sw_banned','1');}catch(e){}by('banScreen').classList.add('on');const r=by('banReason');if(reason){r.textContent='Reason: '+reason;r.hidden=false;}try{cancelAnimationFrame(rafId);rafId=null;gameState='menu';}catch(e){}try{document.getElementById('hud').style.display='none';}catch(e){}}
+function showBan(reason){banned=true;try{localStorage.setItem('sw_banned','1');}catch(e){}by('banScreen').classList.add('on');const r=by('banReason');if(reason){r.textContent='Reason: '+reason;r.hidden=false;}try{cancelAnimationFrame(rafId);rafId=null;gameState='menu';}catch(e){}try{document.getElementById('hud').style.display='none';}catch(e){}}
 ['keydown','keyup','keypress'].forEach(ev=>window.addEventListener(ev,e=>{if(banned){e.stopImmediatePropagation();e.preventDefault();}},true));
 try{if(localStorage.getItem('sw_banned')==='1')showBan('');}catch(e){}
 let bcastTimer=null;
@@ -9881,7 +10601,7 @@ function unlockBanActions(){
   setStatus('Ban actions unlocked on this browser.');
   return true;
 }
-async function econBan(on){if(!econSel){setStatus('Select a player first.');return;}if(on&&/^vortexxowner$/i.test(String(econSel.name||''))){setStatus('You really tried to ban the owner?');return;}if(on&&!unlockBanActions())return;if(on&&!confirm('Ban '+econSel.name+'?'))return;const r=await adminCall('set_ban',{p_device:econSel.device_id,p_banned:on,p_reason:on?by('econBanReason').value.trim().slice(0,80):''});setStatus(r.ok?(on?'Banned ':'Unbanned ')+econSel.name+'.':(/really tried to ban/i.test(r.msg||'')?'You really tried to ban the owner?':'Failed: '+r.msg));if(r.ok)econSearch();}
+async function econBan(on){if(!econSel){setStatus('Select a player first.');return;}if(on&&!unlockBanActions())return;if(on&&!confirm('Ban '+econSel.name+'?'))return;const r=await adminCall('set_ban',{p_device:econSel.device_id,p_banned:on,p_reason:on?by('econBanReason').value.trim().slice(0,80):''});setStatus(r.ok?(on?'Banned ':'Unbanned ')+econSel.name+'.':'Failed: '+r.msg);if(r.ok)econSearch();}
 by('econBan')?.addEventListener('click',()=>econBan(true));by('econUnban')?.addEventListener('click',()=>econBan(false));
 async function massCoins(amount,word,confirmWord){const skip=by('massSkipAdmins').checked;const typed=prompt('This affects EVERY account'+(skip?' (except admins)':'')+'.\nType '+confirmWord+' to confirm:');if(typed!==confirmWord){setStatus('Cancelled.');return;}const r=await adminCall('mass_coins',{p_amount:amount,p_skip_admins:skip});setStatus(r.ok?word+' queued for '+Number(r.data).toLocaleString()+' players.':'Failed: '+r.msg);}
 function massAmt(){const n=Math.floor(Number(by('massAmount').value));if(!(n>=1&&n<=1000000000)){setStatus('Enter 1 to 1,000,000,000 coins.');return null;}return n;}
@@ -9969,7 +10689,7 @@ if(m.t==='answer'&&o.role==='host'){await o.pc.setRemoteDescription(m.d);o.remot
 if(m.t==='ice'){if(o.pc&&o.remoteSet)await o.pc.addIceCandidate(m.c).catch(()=>{});else o.iceQ.push(m.c);}
 }catch(e){console.warn('signal error',e);}}
 function startHandshake(){const o=online;if(!o||o.hsTimer)return;o.t0=performance.now();
-const hello=()=>{let ch=null,col=null;try{ch=getChar().id;}catch(e){}try{col=getEquippedSkinColor();}catch(e){}return {t:'hello',host:o.role==='host',name:myName(),char:ch,color:col,cape:(equipped&&equipped.cape)||'none',stage:currentStageIdx};};
+const hello=()=>{let ch=null,col=null;try{ch=getChar().id;}catch(e){}try{col=getEquippedSkinColor();}catch(e){}return {t:'hello',host:o.role==='host',name:myName(),char:ch,color:col,cape:(equipped&&equipped.cape)||'none',stage:currentStageIdx<BUILTIN_STAGE_COUNT?currentStageIdx:0};};
 o.hsTimer=setInterval(()=>{if(online!==o||o.gotState||o.over){clearInterval(o.hsTimer);return;}if(performance.now()-o.t0>20000){clearInterval(o.hsTimer);endSession('Could not connect to '+o.opp.name+'.');return;}sendCtl(hello());},600);}
 function onGame(m){const o=online;if(!o||!m)return;o.lastRx=performance.now();
 if(m.t==='hello'){o.oppInfo=m;if(!o.started&&(o.role==='host'||m.host))startOnlineMatch();}
@@ -9981,7 +10701,7 @@ function applyNet(pu){const o=online;if(!o||!o.fresh||!o.pkt)return;o.fresh=fals
 const snap=Math.abs(p.x-pu.x)>220||Math.abs(p.y-pu.y)>220||p.visible!==pu.visible||p.respawnTimer>0;
 for(const k of NET_FIELDS){if(k==='x'||k==='y')continue;if(p[k]!==undefined)pu[k]=p[k];}
 if(snap){pu.x=p.x;pu.y=p.y;}else{pu.x+=(p.x-pu.x)*0.6;pu.y+=(p.y-pu.y)*0.6;}}
-function startOnlineMatch(){const o=online;if(!o||o.started)return;o.started=true;showOverlay('',false);window.swOnline=true;
+function startOnlineMatch(){const o=online;if(!o||o.started)return;o.started=true;currentStageIdx=currentStageIdx<BUILTIN_STAGE_COUNT?currentStageIdx:0;showOverlay('',false);window.swOnline=true;
 const oi=o.oppInfo||{};const savedCpu=cpuCount;currentStageIdx=(o.role==='host')?currentStageIdx:((typeof oi.stage==='number')?oi.stage:currentStageIdx);cpuCount=1;
 try{startGame();}finally{cpuCount=savedCpu;}
 const me=fighters[0],old=fighters[1];const oc=CHARACTERS.find(c=>c.id===oi.char)||CHARACTERS[0];
@@ -10205,13 +10925,13 @@ const phone=()=>document.body.classList.contains('is-phone');
 const pcSteps=[
  {title:'Move and jump',copy:'Learn to move around the arena and get above your opponent.',rows:[['A / D','Move left and right'],['W or SPACE','Jump; press again in the air for a double jump'],['S / ↓','Fast-fall while airborne']],tip:'Stay on the platforms and watch your position near the edge.'},
  {title:'Attack and defend',copy:'Use a mix of attacks, and block when your opponent swings.',rows:[['J','Punch'],['K','Kick'],['SHIFT','Hold to block on the ground; tap in the air to dodge']],tip:'Face your opponent before attacking so your hits go the right way.'},
- {title:'Use your powers',copy:'Every fighter has a unique special move. Build your ultimate meter by fighting.',rows:[['L','Use your fighter’s special move; use your ultimate when it is ready'],['Q','Activate Awakening when available']],tip:'Try different fighters to discover their special moves.'},
+  {title:'Use your powers',copy:'Every fighter has a unique special move. Build your ultimate meter by fighting, and equip a battle power in the shop.',rows:[['L','Use your fighter’s special move; use your ultimate when it is ready'],['Q','Activate Awakening when available'],['I','Use your equipped battle power']],tip:'Battle powers recharge after use. Try different fighters to discover their special moves.'},
  {title:'Ready to fight?',copy:'Pick a fighter and stage, then choose Match for a CPU battle or Career to play through the campaign.',rows:[['TIP','Start on Easy if you are new. You can change the difficulty any time.']],tip:'You can open the controls again from the menu’s How to Play button.'}
 ];
 const phoneSteps=[
  {title:'Move and jump',copy:'Use the on-screen controls to move around and reach higher platforms.',rows:[['JOYSTICK','Move left and right'],['JUMP','Tap to jump; tap again in the air for a double jump']],tip:'Hold the joystick toward the arena to stay on the platforms.'},
  {title:'Attack and defend',copy:'The action buttons sit on the right side of your screen.',rows:[['PUNCH','Quick close-range attack'],['KICK','A stronger kick'],['BLOCK','Defend against attacks']],tip:'Face your opponent before attacking so your hits go the right way.'},
- {title:'Use your powers',copy:'Each fighter has a unique special. Build your ultimate meter while fighting.',rows:[['SPECIAL','Use your fighter’s special move; use your ultimate when ready'],['AWAKEN','Tap the purple button when Awakening is available']],tip:'Try different fighters to discover their special moves.'},
+  {title:'Use your powers',copy:'Each fighter has a unique special. Build your ultimate meter and equip a battle power in the shop.',rows:[['SPECIAL','Use your fighter’s special move; use your ultimate when ready'],['AWAKEN','Tap the purple button when Awakening is available'],['POWER','Tap the ⚡ Power button for your equipped power']],tip:'Battle powers recharge after use. Try different fighters to discover their special moves.'},
  {title:'Ready to fight?',copy:'Pick a fighter and stage, then choose Match for a CPU battle or Career to play through the campaign.',rows:[['TIP','Start on Easy if you are new. You can change the difficulty any time.']],tip:'Hold the joystick and tap attack buttons together for moving attacks.'}
 ];
 let step=0,steps=pcSteps;
@@ -10226,6 +10946,63 @@ window.openGameTutorial=()=>openIfFirst(true);
 ['choosePC','choosePhone'].forEach(id=>document.getElementById(id)?.addEventListener('click',()=>setTimeout(()=>openIfFirst(false),40)));
 document.getElementById('howToPlayBtn')?.addEventListener('click',()=>openIfFirst(true));
 })();
-</script></body>
+</script>
+<style id="campaign-handmade-style">
+/* Campaign route: warm field-journal paper and ink, with small hand-set offsets. */
+#menu .menu-panel[data-panel="career"]{padding:8px 10px 24px!important;background:radial-gradient(ellipse at 50% 0%,#55402733,transparent 48%),linear-gradient(180deg,#17131a,#100e14 76%)!important}
+#menu .menu-panel[data-panel="career"] .cp-wrap{max-width:930px;gap:18px;padding:14px 8px 28px;background-image:radial-gradient(#f0dfbd09 .7px,transparent .8px);background-size:5px 5px}
+#menu .cp-head{position:relative;padding:12px 10px 16px;border-bottom:1px dashed #d8c5a455}
+#menu .cp-head h2{margin:0;color:#f1e4c8!important;font:800 clamp(30px,5vw,44px) Georgia,serif!important;letter-spacing:2px!important;text-shadow:2px 3px 0 #171016!important;transform:rotate(-1deg)}
+#menu .cp-sub{margin-top:7px;color:#c3b39a;font:700 .7rem Rajdhani,sans-serif;letter-spacing:2px}
+#menu .cp-total{gap:8px;color:#eee0c3;font-family:Georgia,serif;letter-spacing:.2px}
+#menu .cp-total span{padding:6px 11px;border:1px solid #d8c5a455;border-radius:5px 8px 6px 9px;background:#e6d7bb0c}
+#menu .cp-bar{height:7px;margin-top:12px;border:1px solid #d6c4a34a;border-radius:8px;background:#08080c;transform:rotate(-.35deg)}
+#menu .cp-bar i{background:linear-gradient(90deg,#78917b,#c0a66e);border-radius:8px;box-shadow:none}
+#menu .cp-ch{overflow:hidden;border:1px solid #d3c2a055;border-radius:13px 17px 12px 16px;background:linear-gradient(140deg,#e9dfc9,#d8c9ae 78%,#cbbda4);box-shadow:2px 5px 0 #08070a66,0 10px 20px #0003;color:#28251f;transform:rotate(-.22deg);transition:transform .2s,box-shadow .2s}
+#menu .cp-ch:nth-of-type(even){transform:rotate(.24deg)}
+#menu .cp-ch.current{border-color:#d6c28e;box-shadow:3px 6px 0 #08070a70,0 0 0 2px #c9ad70aa,0 11px 24px #0004}
+#menu .cp-ch.locked{opacity:.64;filter:grayscale(.55)}
+#menu .cp-ch-head{position:relative;padding:13px 16px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 20%,#d9ceb8),#d9ceb8 80%);border-bottom:1px solid #6b5e493b}
+#menu .cp-ch-head::after{content:"";position:absolute;left:15px;right:15px;bottom:-2px;border-bottom:1px dashed #665d4b55}
+#menu .cp-ch-ico{font-size:1.8rem;filter:none}
+#menu .cp-ch-title small{color:#706657;font-size:.62rem;letter-spacing:1.5px}
+#menu .cp-ch-title h3{color:color-mix(in srgb,var(--c) 55%,#29251f);font:700 1.45rem Georgia,serif;letter-spacing:.3px;text-shadow:none}
+#menu .cp-ch-stat{color:#554b3b;font:700 .75rem Georgia,serif;letter-spacing:.2px}
+#menu .cp-nodes{position:relative;gap:clamp(7px,1.6vw,14px);padding:18px 12px 16px}
+#menu .cp-nodes::before{content:"";position:absolute;z-index:0;left:8%;right:8%;top:49%;border-top:2px dashed #9d8d6d;transform:rotate(-1deg);opacity:.8}
+#menu .cp-node{z-index:1;width:64px;height:70px;border:2px solid #978a70;border-radius:13px 10px 14px 11px;background:#f2ead8;color:#38352e;box-shadow:1px 3px 0 #897d6655;transform:rotate(-1.5deg);transition:transform .16s,background .16s,box-shadow .16s}
+#menu .cp-node:nth-child(even){transform:rotate(1.2deg)}
+#menu .cp-node:hover:not(:disabled){transform:translateY(-3px) rotate(0);border-color:#596b59;box-shadow:2px 5px 0 #897d6655}
+#menu .cp-node b{font:700 1.08rem Georgia,serif;letter-spacing:0}
+#menu .cp-node em{font-size:.94rem}
+#menu .cp-node .st{color:#b4a98f;text-shadow:none}
+#menu .cp-node .st.on{color:#b58a3e;text-shadow:none}
+#menu .cp-node.done{border-color:#637b64;background:#dce3d2;color:#27372a;box-shadow:1px 3px 0 #66715b55}
+#menu .cp-node.boss{border:2px solid #a45e4e;background:#f2d8c8;color:#5b3028;box-shadow:1px 3px 0 #79504366}
+#menu .cp-node.cur{animation:journalCurrent 2.8s ease-in-out infinite;border-color:#53715d}
+#menu .cp-node.sel{border-color:#526d59;background:#e3ebd9;box-shadow:0 0 0 2px #7d9775,2px 5px 0 #69765b55;transform:translateY(-3px) rotate(0)}
+#menu .cp-node:disabled{background:#d1c8b8;color:#777166;box-shadow:none}
+#menu .cp-drawer{margin:0 13px 14px;padding:15px;border:1px solid #92856b;border-radius:9px 13px 10px 15px;background:#f0e7d5;box-shadow:inset 0 0 0 4px #e6dbc4;color:#28251f}
+#menu .cp-d-title{color:#28251f;font:700 1.3rem Georgia,serif;letter-spacing:.2px}
+#menu .cp-d-title span{color:color-mix(in srgb,var(--c) 56%,#29251f)}
+#menu .cp-d-desc{color:#645b4d;font-size:.86rem;line-height:1.5}
+#menu .cp-tag{padding:4px 9px;border:1px solid #92856b66;border-radius:5px 8px;background:#dcd0b9;color:#50483a;font-size:.66rem;letter-spacing:.7px}
+#menu .cp-obj li{padding:7px 9px;border-radius:5px;background:#e4dac7;color:#4d473c;font-family:Georgia,serif;font-size:.8rem}
+#menu .cp-obj li.got{background:#d9e2d2;color:#304c35}
+#menu .cp-obj li .ck{border-color:#94886f;border-radius:50%;color:#395d3c}
+#menu .cp-obj li.got .ck{background:#7b9975;border-color:#7b9975;color:#fff}
+#menu .cp-obj li .rw{color:#856a37;font-family:Rajdhani,sans-serif;font-weight:800}
+#menu .cp-fight{padding:12px;border:1px solid #4a624d;border-radius:7px 10px 8px 11px;background:#59745c;color:#fff6df;font:800 1.05rem Georgia,serif;letter-spacing:1px;box-shadow:0 4px 0 #384c3b,0 8px 14px #392e1e22}
+#menu .cp-fight:active{transform:translateY(3px);box-shadow:0 1px 0 #384c3b}
+#menu .cp-lockmsg{color:#726958;font:700 .8rem Georgia,serif;letter-spacing:.3px}
+#campBanner{border:1px solid #d4c29b;background:#211b18e8;color:#f4e8ca;text-shadow:1px 2px #000;font-size:.9rem}
+#campResult{border-color:#9e8e6e;border-radius:8px 12px;background:#e9dfcc;color:#302c24;box-shadow:0 4px 12px #0004}
+#campResult h4,#campResult .tot{color:#745c34}
+#campResult li{color:#5c5447}#campResult li.got{color:#3d6945}
+@keyframes journalCurrent{50%{box-shadow:2px 4px 0 #897d6655,0 0 0 3px #79927a55}}
+@media(max-width:520px){#menu .cp-ch{transform:none!important}#menu .cp-nodes{padding:14px 8px}#menu .cp-node{width:54px;height:63px;border-radius:10px}#menu .cp-nodes::before{left:6%;right:6%}#menu .cp-ch-head{padding:11px 12px}}
+@media(prefers-reduced-motion:reduce){#menu .cp-node.cur{animation:none}}
+</style>
+</body>
 
 </html>
