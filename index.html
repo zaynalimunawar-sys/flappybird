@@ -6509,6 +6509,7 @@ const DAILY_BOX_TAPS = 3;
 const DAILY_BOX_ART = `
   <span class="daily-box-crate" aria-hidden="true">
     <span class="daily-box-rim"></span>
+    <span class="daily-box-light"></span>
     <i class="daily-box-lid"></i>
     <b class="daily-box-emblem"><span>✦</span></b>
   </span>`;
@@ -11878,6 +11879,12 @@ document.getElementById('howToPlayBtn')?.addEventListener('click',()=>openIfFirs
 .daily-box-emblem::before{inset:4px;background:linear-gradient(135deg,#fff0b3,#ffd171 41%,#a96534 77%,#ffe39c)}
 .daily-box-emblem::after{inset:10px;background:radial-gradient(circle at 37% 20%,var(--box-light),var(--box-mid) 46%,#211643 80%)}
 .daily-box-emblem span{z-index:1;color:#fff4ca;font:900 31px/1 Arial,sans-serif;text-shadow:0 2px #302045,0 0 9px var(--drop-color)}
+.daily-box-light{
+  position:absolute;inset:auto 9px calc(100% - 5px);height:105px;opacity:0;
+  background:linear-gradient(to top,var(--drop-color),transparent);
+  clip-path:polygon(0 0,100% 0,74% 100%,26% 100%);transform-origin:bottom;
+  pointer-events:none;
+}
 .daily-box-dialog{
   position:fixed;inset:0;box-sizing:border-box;margin:0;
   width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;
@@ -11909,11 +11916,14 @@ document.getElementById('howToPlayBtn')?.addEventListener('click',()=>openIfFirs
 .daily-box-dialog.upgraded h2{color:var(--drop-color);animation:dailyBoxTitle .4s ease-out both}
 .daily-box-dialog.upgraded .daily-box-stage::before{animation:dailyBoxBloom .62s ease-out both}
 .daily-box-dialog.upgraded .daily-box-rays{animation:dailyBoxUpgradeRays .48s ease-out both}
+.daily-box-dialog.hit .daily-box-emblem span{animation:dailyBoxSeal .36s ease-out both}
+.daily-box-dialog.upgraded .daily-box-emblem span{animation-duration:.48s}
 .daily-box-dialog.revealed h2{color:var(--drop-color);animation:dailyBoxTitle .4s .17s ease-out both}
 .daily-box-dialog.revealed .daily-box-stage::before{animation:dailyBoxBloom .74s .13s ease-out both}
 .daily-box-dialog.revealed .daily-box-rays{animation:dailyBoxRevealRays 1.05s .13s ease-out both}
 .daily-box-dialog.revealed .daily-box-crate{animation:dailyBoxImpact .58s ease-out both}
 .daily-box-dialog.revealed .daily-box-rim{background:linear-gradient(var(--drop-color),#21102f);box-shadow:0 0 14px var(--drop-color)}
+.daily-box-dialog.revealed .daily-box-light{animation:dailyBoxLight .85s .14s ease-out both}
 .daily-box-dialog.revealed .daily-box-crate i{animation:dailyBoxLid .46s .12s cubic-bezier(.15,.8,.25,1) both}
 .daily-box-dialog.revealed .daily-box-crate b{animation:dailyBoxLatch .38s .12s ease-out both}
 .daily-box-wave{position:absolute;top:50%;left:50%;width:110px;height:110px;translate:-50% -50%;border:3px solid var(--drop-color);border-radius:50%;opacity:0;pointer-events:none}
@@ -11934,9 +11944,12 @@ document.getElementById('howToPlayBtn')?.addEventListener('click',()=>openIfFirs
 #dailyBoxPrize{display:flex;justify-content:center;gap:10px;width:min(100%,520px);margin:0 0 14px}
 #dailyBoxPrize:empty{display:none}
 .daily-box-prize-card{box-sizing:border-box;display:grid;place-content:center;gap:3px;width:min(44%,170px);min-height:94px;padding:8px;border:1px solid var(--drop-color);border-radius:12px;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--prize-tint,var(--drop-color)) 24%,#211535),#161023);color:#fff;animation:dailyBoxPrize .45s .24s ease-out both}
-.daily-box-prize-card + .daily-box-prize-card{animation-delay:.36s}
+.daily-box-prize-card + .daily-box-prize-card{animation-delay:.42s}
 .daily-box-prize-card span{font-size:1.85rem;line-height:1}
+.daily-box-prize-card[style] span{justify-self:center;padding:5px 10px;border:1px solid var(--prize-tint);border-radius:9px;background:color-mix(in srgb,var(--prize-tint) 30%,#181123)}
 .daily-box-prize-card small{color:#d8bae9}
+@keyframes dailyBoxSeal{35%{transform:scale(1.32) rotate(11deg);color:#fff;text-shadow:0 0 13px var(--drop-color)}70%{transform:scale(.91) rotate(-4deg)}}
+@keyframes dailyBoxLight{0%{opacity:0;transform:scaleY(.12)}25%{opacity:.8;transform:scaleY(1.08)}100%{opacity:.28;transform:scaleY(.92)}}
 @keyframes dailyBoxTap{24%{transform:translateY(9px) rotate(-5deg) scale(1.14,.84)}54%{transform:translateY(-10px) rotate(4deg) scale(.93,1.1)}78%{transform:translateY(2px) rotate(-2deg) scale(1.03,.98)}}
 @keyframes dailyBoxPip{35%{transform:scale(1.3,1.55);filter:brightness(1.45)}}
 @keyframes dailyBoxContactRing{from{opacity:.78;transform:scale(.55)}to{opacity:0;transform:scale(2.6)}}
@@ -11953,7 +11966,7 @@ document.getElementById('howToPlayBtn')?.addEventListener('click',()=>openIfFirs
 @keyframes dailyBoxWave{0%{opacity:.8;transform:scale(.4)}100%{opacity:0;transform:scale(2.7)}}
 @keyframes dailyBoxOpenWave{0%{opacity:.9;transform:scale(.38)}100%{opacity:0;transform:scale(3.25)}}
 @keyframes dailyBoxBurst{0%{opacity:0;transform:rotate(var(--turn)) translateX(24px)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--turn)) translateX(var(--travel)) rotate(65deg)}}
-@keyframes dailyBoxPrize{0%{opacity:0;transform:translateY(18px) scale(.81)}62%{opacity:1;transform:translateY(-3px) scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes dailyBoxPrize{0%{opacity:0;transform:translateY(22px) scale(.8)}65%{opacity:1;transform:translateY(-5px) scale(1.06);box-shadow:0 0 18px color-mix(in srgb,var(--drop-color) 57%,transparent)}100%{opacity:1;transform:none}}
 @media(max-width:550px){.daily-box-panel{grid-template-columns:1fr;gap:6px}.daily-box-panel .daily-box-stage{min-height:135px}}
 @media(min-width:600px) and (min-height:620px){.daily-box-dialog .daily-box-crate{scale:1.45}.daily-box-dialog .daily-box-wave{width:150px;height:150px}}
 @media(prefers-reduced-motion:reduce){.daily-box-dialog *,.daily-box-dialog .daily-box-stage::before,.daily-box-dialog .daily-box-contact::before{animation:none!important}.daily-box-dialog.revealed .daily-box-crate i{transform:translateY(-24px)}}
@@ -12001,50 +12014,6 @@ document.getElementById('howToPlayBtn')?.addEventListener('click',()=>openIfFirs
 #masteryFeedback{color:#f9dfa1;font-weight:800;min-height:1.15em}
 @media(max-width:600px){.mastery-dashboard{grid-template-columns:1fr}#mastery-screen .mastery-box{gap:10px}}
 @media(prefers-reduced-motion:reduce){#mastery-screen .mastery-box{animation:none}#mastery-screen .mastery-xp-bar,#mastery-screen .mastery-prestige-btn{transition:none}}
-</style>
-<style id="phone-landscape-menu">
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
-  body.is-phone #menu .menu-topbar {
-    padding: max(4px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 4px max(10px, env(safe-area-inset-left));
-  }
-  body.is-phone #menu .profile-open-btn { width: 36px; height: 36px; }
-  body.is-phone #menu .menu-topbar-stats { gap: 6px; }
-  body.is-phone #menu .menu-scroll {
-    width: 100% !important;
-    max-width: 880px !important;
-    padding: calc(49px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
-  }
-  body.is-phone #menu .menu-header { margin: 0 0 8px !important; padding: 0; }
-  body.is-phone #menu .menu-header h1 {
-    font-size: clamp(1.7rem, 4.8vw, 2.45rem) !important;
-    line-height: 1.05; letter-spacing: 2px !important; animation: none !important;
-  }
-  body.is-phone #menu .menu-header .subtitle { display: none; }
-  body.is-phone #menu .menu-tabs { margin: 0 0 8px !important; padding: 4px !important; }
-  body.is-phone #menu .menu-tab {
-    min-width: 0 !important; min-height: 38px !important;
-    padding: 6px 10px !important; font-size: .84rem !important;
-  }
-  body.is-phone #menu .menu-panel {
-    min-height: 0;
-    padding: 10px !important;
-    border-radius: 14px !important;
-  }
-  body.is-phone #menu .menu-panel[data-panel="fighter"] .char-select-row { gap: 7px !important; }
-  body.is-phone #menu .menu-panel[data-panel="fighter"] .char-card {
-    width: 91px !important; padding: 6px 4px !important; gap: 3px !important;
-  }
-  body.is-phone #menu .menu-panel[data-panel="fighter"] .char-card-icon { font-size: 1.65rem !important; }
-  body.is-phone #menu .menu-panel[data-panel="fighter"] .char-desc { margin-top: 6px; }
-  body.is-phone #menu .menu-panel[data-panel="fighter"] .mastery-open-btn { margin-top: 7px; }
-  body.is-phone #menu #startBtn {
-    min-height: 42px; margin: 9px auto !important; padding: 6px 14px !important; font-size: 1.45rem !important;
-  }
-  body.is-phone #menu .menu-btn-row { flex-direction: row; flex-wrap: wrap; width: min(100%, 560px) !important; gap: 6px !important; }
-  body.is-phone #menu .menu-btn-row > button {
-    flex: 1 1 100px !important; width: auto; min-height: 40px; padding: 6px 8px !important; font-size: .94rem !important;
-  }
-}
 </style>
 </body>
 
