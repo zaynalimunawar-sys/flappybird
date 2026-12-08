@@ -2799,7 +2799,7 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
       <button class="menu-tab" data-menutab="career">🏆 Career</button>
       <button class="menu-tab" data-menutab="ranked">⭐ Ranked</button>
       <button class="menu-tab" data-menutab="weapons">⚔️ Weapons</button>
-      <button class="menu-tab" data-menutab="gacha">🎲 Gacha</button>
+      <button class="menu-tab" type="button" data-menutab="boxes">📦 Boxes</button>
       <button class="menu-tab" data-menutab="mods">🧰 Mod Maker</button>
       <button class="menu-tab" data-menutab="online">🌐 Multiplayer</button>
       </div>
@@ -2944,43 +2944,10 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
     </div>
 
 
-    <!-- GACHA AND COLLECTION ARE NORMAL MENU TABS, NOT SCREEN-COVERING POPUPS. -->
-    <section class="menu-panel loot-tab-panel" data-panel="gacha" aria-label="Gacha rewards">
-      <div class="loot-head loot-head-gacha">
-        <div>
-          <div class="loot-kicker">STICKMAN WARS · REWARDS</div>
-          <h2>🎲 MYSTERY GACHA</h2>
-          <p>Spend coins for a random drop: coins, Fight Pass XP or cosmetics.</p>
-        </div>
-        <div class="loot-head-chip"><span>🪙</span><b id="gachaTicketCount">0 COINS</b></div>
-      </div>
-      <div class="loot-gacha-body">
-        <div class="loot-dealer">
-          <div class="loot-dealer-avatar">🧙</div>
-          <div><span class="loot-eyebrow">MYSTERY REWARD DEALER</span><strong>THE DROP ARENA</strong><small>1,500 coins → coins, XP or cosmetics</small></div>
-          <div id="gachaOwnedCount" class="loot-dealer-count" style="display:none">0/0</div>
-        </div>
-        <div class="loot-reel-label"><span>◈ REWARD REVEAL</span><span>▼ CENTER POINTER</span></div>
-        <div class="gachaReelWindow" id="gachaReelWindow" aria-label="Reward reveal">
-          <div id="gachaTrack" class="gachaTrack"></div>
-          <div class="gachaNeedle" aria-hidden="true"></div>
-        </div>
-        <div class="loot-result" id="gachaResult" role="status" aria-live="polite">YOUR NEXT REWARD IS A MYSTERY</div>
-        <div class="gachaButtons">
-          <button class="gachaRoll" id="gachaRoll" type="button">🪙 ROLL FOR 1,500 COINS</button>
-          <button class="gachaSkip" id="gachaSkip" type="button">SKIP REVEAL</button>
-        </div>
-        <div class="loot-odds-section">
-          <div class="loot-odds-head"><h3>REWARD ODDS</h3><span>ACTUAL CHANCE OF YOUR NEXT ROLL</span></div>
-          <div id="gachaOdds" class="gachaOdds"></div>
-          <p class="loot-fine">Rolls give coins, Fight Pass XP or cosmetics. Odds update when a reward category is exhausted. The reel always lands on the reward actually selected.</p>
-        </div>
-        <p class="loot-fine loot-bottom-note">🪙 Earn coins through matches and other in-game rewards. Each roll costs 1,500 coins. Cosmetic unlocks are permanent.</p>
-      </div>
-    </section>
 
     
 
+    <section class="menu-panel" data-panel="boxes" id="menuBoxesPanel" aria-label="Boxes"></section>
     <button class="start-btn" id="startBtn">FIGHT!</button>
     <div class="menu-btn-row">
       <button class="shop-open-btn" id="shopOpenBtn">🛒 SHOP</button>
@@ -3015,18 +2982,31 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
 
 <!-- MASTERY -->
 <div id="mastery-screen">
-  <div class="mastery-box">
-    <button class="mastery-close-x" id="masteryCloseBtn">✕</button>
-    <div class="mastery-char-icon" id="masteryCharIcon">🥋</div>
-    <div class="mastery-char-name" id="masteryCharName">Striker</div>
-    <div class="mastery-prestige-tag" id="masteryPrestigeTag" style="display:none;"></div>
-    <div class="mastery-level-row">
-      <div class="mastery-level-num" id="masteryLevelNum">Lv 1</div>
-      <div class="mastery-xp-bar-wrap"><div class="mastery-xp-bar" id="masteryXpBar" style="width:0%"></div></div>
+  <div class="mastery-box" role="dialog" aria-modal="true" aria-labelledby="masteryHeading">
+    <header class="mastery-header"><h2 id="masteryHeading">Fighter Mastery</h2><button type="button" class="mastery-close-x" id="masteryCloseBtn" aria-label="Close mastery">✕</button></header>
+    <nav id="masteryRoster" aria-label="Fighters"></nav>
+    <div class="mastery-dashboard">
+      <section class="mastery-fighter">
+        <div class="mastery-char-icon" id="masteryCharIcon" aria-hidden="true"></div>
+        <div><h3 class="mastery-char-name" id="masteryCharName"></h3><span id="masteryPrestigeTag"></span></div>
+        <div class="mastery-level-row">
+          <span class="mastery-level-num" id="masteryLevelNum"></span>
+          <div class="mastery-xp-bar-wrap" id="masteryXpMeter" role="progressbar" aria-label="Mastery XP"><div class="mastery-xp-bar" id="masteryXpBar"></div></div>
+        </div>
+        <div class="mastery-xp-label" id="masteryXpLabel"></div>
+        <ol id="masteryLevels" aria-label="Mastery levels"></ol>
+        <small id="masteryXpSources"></small>
+      </section>
+      <section class="mastery-reward-panel">
+        <h3>Milestone rewards</h3>
+        <div id="masteryRewards"></div>
+        <h3>Prestige</h3>
+        <div class="mastery-prestige-track" id="masteryPrestigeTrack"></div>
+        <p id="masteryPrestigeHint"></p>
+        <button type="button" class="mastery-prestige-btn" id="masteryPrestigeBtn" disabled>Prestige</button>
+      </section>
     </div>
-    <div class="mastery-xp-label" id="masteryXpLabel">0 / 120 XP</div>
-    <div class="mastery-prestige-track" id="masteryPrestigeTrack"></div>
-    <button class="mastery-prestige-btn" id="masteryPrestigeBtn" disabled>Reach Lv 10 to Prestige</button>
+    <div id="masteryFeedback" role="status"></div>
   </div>
 </div>
 
@@ -3168,8 +3148,20 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
   <header class="new-pass-bar"><div class="np-tabs"><button id="npPass" class="np-tab active" type="button">♛ Pass</button><button id="npCodes" class="np-tab" type="button">🎁 Codes</button><button id="npShop" class="np-tab" type="button">🛒 Shop</button></div><div class="np-actions"><button id="passNextBtn" type="button">Next Reward ▸</button><button id="passClaimAllBtn" type="button">Claim All</button><button id="passCloseBtn" type="button" aria-label="Close Pass">✕</button></div></header>
 <div id="npPage"><div class="new-pass-hero"><section class="np-offer"><div class="npCrown" aria-hidden="true">♛</div><div class="np-offer-copy"><small class="np-season-tag">SEASON 01 <span>NEON CLASH</span></small><h1>Fight <em>Pass</em></h1><p>Win fights, earn XP, and unlock rare fighters through 40 tiers. Every match moves your season forward.</p><div class="np-season-state"><i></i> SEASON LIVE <b>·</b> 4 FIGHTERS TO UNLOCK</div><div id="passUpgradeBanner"></div></div></section>
 <section class="npBenefits"><h2>SEASON <em>REWARDS</em></h2><div class="np-ben-grid"><div class="np-ben-card"><b>40</b><span>Reward tiers</span></div><div class="np-ben-card"><b>⚔</b><span>4 fighter unlocks</span></div><div class="np-ben-card"><b>♛</b><span>Premium track</span></div></div></section></div>
-<div class="npProgress"><div class="np-progress-level"><span class="np-tier-badge">TIER <b id="passTierCurrentNum">0</b> / 40</span><span id="passTierLabel"></span></div><div class="np-progress-meter"><div class="pass-xp-bar-wrap"><div class="pass-xp-bar" id="passXpBar"></div></div><span id="passSummary"></span></div><div class="np-next-reward" id="passNextReward"></div></div>
-<h2 class="npTrackTitle">YOUR REWARD TRACK <small>SCROLL TO EXPLORE · CLAIM WHEN READY</small></h2><div class="npTracks"><div class="npLabels"><b class="np-lbl-prem">♛ Premium</b><b class="np-lbl-free">◇ Free</b></div><div id="npScroll" tabindex="0" aria-label="Scroll through reward tiers"><div id="passTrackPremium"></div><div id="passTrackFree"></div></div></div></div>
+<div class="npProgress">
+  <div class="np-progress-level"><span class="np-tier-badge">TIER <b id="passTierCurrentNum">0</b> / 40</span></div>
+  <div class="np-progress-meter"><span id="passTierLabel"></span><div class="pass-xp-bar-wrap"><div class="pass-xp-bar" id="passXpBar"></div></div><span id="passSummary" role="status"></span></div>
+  <div class="np-next-reward"><div id="passNextReward"></div><button id="passClaimNext" type="button" hidden>Claim</button></div>
+</div>
+<div class="np-track-heading">
+  <h2 class="npTrackTitle">Reward track</h2>
+  <div class="np-track-controls">
+    <button id="passMyTier" type="button" aria-controls="npScroll">My Tier</button>
+    <button id="passPrevPage" type="button" aria-label="Earlier tiers" aria-controls="npScroll">‹</button>
+    <button id="passNextPage" type="button" aria-label="Later tiers" aria-controls="npScroll">›</button>
+  </div>
+</div>
+<div class="npTracks"><div class="npLabels"><b class="np-lbl-prem">♛ Premium</b><b class="np-lbl-free">◇ Free</b></div><div id="npScroll" tabindex="0" aria-label="Scroll through reward tiers"><div id="passTrackPremium"></div><div id="passTrackFree"></div></div></div></div>
   <div class="pass-giveaway-banner" id="passGiveawayBanner">
     <div class="pass-giveaway-label">🎁 GIVEAWAY!!!</div>
     <div class="pass-giveaway-sub">Got a code? Redeem it here for a free Premium Pass!</div>
@@ -3178,12 +3170,6 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
       <button class="pass-giveaway-btn" id="passGiveawayBtn">Redeem</button>
     </div>
     <div class="pass-giveaway-msg" id="passGiveawayMsg"></div>
-  </div>
-  <div class="pass-track-scroll">
-    <div class="pass-track-title">FREE TRACK</div>
-    <div class="pass-track" id="passTrackFree"></div>
-    <div class="pass-track-title premium">⭐ PREMIUM TRACK</div>
-    <div class="pass-track" id="passTrackPremium"></div>
   </div>
 </div>
 
@@ -6226,7 +6212,20 @@ function getTrophyRank(t) {
   }
   return 0;
 }
-function trophiesForWin() { return 15 + Math.floor(Math.random()*10); }
+const WIN_TROPHY_RANGES = {
+  easy: [5, 9],
+  medium: [15, 24],
+  hard: [25, 34],
+  insane: [35, 44],
+  nightmare: [45, 54],
+  godlike: [55, 64],
+  impossible: [65, 74],
+  pro: [75, 84],
+};
+function trophiesForWin(matchDifficulty) {
+  const [min, max] = WIN_TROPHY_RANGES[matchDifficulty] || WIN_TROPHY_RANGES.medium;
+  return min + Math.floor(Math.random() * (max - min + 1));
+}
 function trophiesForLoss() { return -(8 + Math.floor(Math.random()*6)); }
 const DAILY_REWARDS = [
   { day:1, type:'coins', amount:50,  icon:'🪙' },
@@ -6443,70 +6442,8 @@ function updateCoinsUI() {
   document.getElementById('coinsVal').textContent = coins.toLocaleString();
   document.getElementById('shopCoinsVal').textContent = coins.toLocaleString();
   ['menuGemsVal','shopGemsVal','adminCurrentGems'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=gems.toLocaleString();});
+  updateDailyBoxStatus();
   updateTrophyUI();
-
-// ─── MASTERY UI ──────────────────────────────────────────────────────────────
-function openMastery() {
-  document.getElementById('mastery-screen').classList.add('active');
-  renderMastery();
-}
-function closeMastery() {
-  document.getElementById('mastery-screen').classList.remove('active');
-}
-
-function renderMastery() {
-  const char = getChar();
-  const m = getMastery(char.id);
-  document.getElementById('masteryCharIcon').textContent = char.icon;
-  document.getElementById('masteryCharName').textContent = char.name;
-
-  const prestigeTag = document.getElementById('masteryPrestigeTag');
-  if (m.prestige > 0) {
-    prestigeTag.style.display = 'inline-block';
-    prestigeTag.style.color = PRESTIGE_COLORS[m.prestige];
-    prestigeTag.textContent = PRESTIGE_NAMES[m.prestige];
-  } else {
-    prestigeTag.style.display = 'none';
-  }
-
-  const maxedOut = m.level >= MASTERY_MAX_LEVEL && m.prestige >= 3;
-  document.getElementById('masteryLevelNum').textContent = 'Lv ' + m.level;
-  document.getElementById('masteryXpBar').style.width = maxedOut ? '100%' : Math.min(100, (m.xp / MASTERY_XP_PER_LEVEL) * 100) + '%';
-  document.getElementById('masteryXpLabel').textContent = maxedOut ? 'MAX MASTERY REACHED' : (m.xp + ' / ' + MASTERY_XP_PER_LEVEL + ' XP');
-
-  const track = document.getElementById('masteryPrestigeTrack');
-  track.innerHTML = '';
-  for (let p = 1; p <= 3; p++) {
-    const pip = document.createElement('div');
-    const done = m.prestige >= p;
-    pip.className = 'mastery-prestige-pip' + (done ? ' done' : '');
-    pip.style.color = PRESTIGE_COLORS[p];
-    pip.textContent = done ? '★' : p;
-    track.appendChild(pip);
-  }
-
-  const prestigeBtn = document.getElementById('masteryPrestigeBtn');
-  if (m.prestige >= 3) {
-    prestigeBtn.textContent = 'MAX PRESTIGE REACHED';
-    prestigeBtn.disabled = true;
-  } else if (canPrestige(char.id)) {
-    prestigeBtn.textContent = 'Prestige to ' + PRESTIGE_NAMES[m.prestige+1] + '!';
-    prestigeBtn.disabled = false;
-  } else {
-    prestigeBtn.textContent = 'Reach Lv 10 to Prestige';
-    prestigeBtn.disabled = true;
-  }
-}
-
-document.getElementById('masteryOpenBtn').addEventListener('click', openMastery);
-document.getElementById('masteryCloseBtn').addEventListener('click', closeMastery);
-document.getElementById('masteryPrestigeBtn').addEventListener('click', () => {
-  const char = getChar();
-  if (canPrestige(char.id)) {
-    doPrestige(char.id);
-    renderMastery();
-  }
-});
 }
 
 function getEquippedSkinColor() {
@@ -6566,6 +6503,212 @@ function updateFeaturedTimer() {
   el.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
 }
 setInterval(updateFeaturedTimer, 1000);
+
+const DAILY_BOX_PRICE = 500;
+const DAILY_BOX_TAPS = 3;
+const DAILY_BOX_ART = `
+  <span class="daily-box-crate" aria-hidden="true">
+    <span class="daily-box-rim"></span>
+    <i class="daily-box-lid"></i>
+    <b class="daily-box-emblem"><span>✦</span></b>
+  </span>`;
+const DAILY_BOX_TIERS = [
+  {name:'Rare', upgradeChance:18, color:'#65c7ff', coins:200, rarity:'rare'},
+  {name:'Legendary', upgradeChance:8, color:'#ffc760', coins:550, rarity:'legendary'},
+  {name:'Mythical', upgradeChance:0, color:'#ec91ff', coins:1000, skin:'mythic_phoenix'},
+];
+
+function availableDailyBoxSkins(tier) {
+  return SKINS.filter(skin => !ownedItems.skins.includes(skin.id) &&
+    (tier.skin ? skin.id === tier.skin :
+      skin.rarity === tier.rarity && skin.price > 0 && !skin.gemOnly && !skin.limitedEdition && skin.id !== 'mythic_phoenix'));
+}
+
+function renderDailyBox(body) {
+  body.innerHTML = `
+    <section class="daily-box-panel">
+      <div class="daily-box-stage" aria-hidden="true">
+        ${DAILY_BOX_ART}
+      </div>
+      <div class="daily-box-copy">
+        <h2>Boxes</h2>
+        <p>Every box starts at Rare. Tap it ${DAILY_BOX_TAPS} times for a chance to upgrade before revealing your reward.</p>
+        <button type="button" class="daily-box-button" id="dailyBoxOpen">Open box · 🪙 ${DAILY_BOX_PRICE}</button>
+        <p id="dailyBoxStatus"></p>
+      </div>
+      <section class="daily-box-pool" aria-label="Possible rewards">
+        <h3>Possible rewards</h3>
+        <div id="dailyBoxPool"></div>
+      </section>
+    </section>
+    <dialog class="daily-box-dialog" id="dailyBoxReveal" aria-labelledby="dailyBoxRevealTitle">
+      <h2 id="dailyBoxRevealTitle">Rare</h2>
+      <button type="button" class="daily-box-stage daily-box-tap" aria-label="Tap box" aria-describedby="dailyBoxTapStatus">
+        <span class="daily-box-rays" aria-hidden="true"></span>
+        ${DAILY_BOX_ART}
+        <span class="daily-box-wave" aria-hidden="true"></span>
+        <span class="daily-box-contact" aria-hidden="true">${Array.from({length:8}, (_, i) => `<i style="--spark-angle:${i * 45}deg"></i>`).join('')}</span>
+        <span class="daily-box-burst" aria-hidden="true">${Array.from({length:24}, (_, i) => `<span style="--turn:${i * 15}deg;--travel:${96 + (i % 4) * 23}px"></span>`).join('')}</span>
+      </button>
+      <div class="daily-box-taps" aria-hidden="true">${'<span></span>'.repeat(DAILY_BOX_TAPS)}</div>
+      <p id="dailyBoxTapStatus" role="status" aria-atomic="true"></p>
+      <div id="dailyBoxPrize" role="status" aria-atomic="true"></div>
+      <form method="dialog"><button type="submit" class="daily-box-button">Done</button></form>
+    </dialog>`;
+  body.querySelector('#dailyBoxOpen').onclick = openDailyShopBox;
+  updateDailyBoxPool();
+  updateDailyBoxStatus();
+}
+
+function updateDailyBoxPool() {
+  const pool = document.getElementById('dailyBoxPool');
+  pool.replaceChildren();
+  for (const tier of DAILY_BOX_TIERS) {
+    const group = document.createElement('details');
+    group.style.setProperty('--drop-color', tier.color);
+    const summary = document.createElement('summary');
+    const label = document.createElement('b');
+    label.textContent = tier.name;
+    const contents = document.createElement('span');
+    const skins = availableDailyBoxSkins(tier);
+    contents.textContent = '🪙 ' + tier.coins.toLocaleString() + ' coins' + (skins.length ? ' + 1 skin' : '');
+    summary.append(label, contents);
+    const names = document.createElement('p');
+    const nextTier = DAILY_BOX_TIERS[DAILY_BOX_TIERS.indexOf(tier) + 1];
+    names.textContent = (nextTier ? tier.upgradeChance + '% chance per tap to reach ' + nextTier.name + '. ' : 'Highest rarity. ') +
+      (skins.length ? 'Skin pool: ' + skins.map(skin => skin.name).join(' · ') : 'You own every skin in this pool.');
+    group.append(summary, names);
+    pool.append(group);
+  }
+}
+
+function updateDailyBoxStatus() {
+  const button = document.getElementById('dailyBoxOpen');
+  if (!button) return;
+  const lastBox = boxCooldowns.dailyShopBox;
+  const missing = Math.max(0, Math.ceil(DAILY_BOX_PRICE - coins));
+  button.disabled = missing > 0;
+  const balance = missing ? 'You need ' + missing.toLocaleString() + ' more coins.'
+    : 'Balance: ' + Math.floor(coins).toLocaleString() + ' coins';
+  document.getElementById('dailyBoxStatus').textContent = balance +
+    (lastBox?.reward ? ' · Last drop: ' + lastBox.reward : '');
+}
+
+function openDailyShopBox() {
+  const dialog = document.getElementById('dailyBoxReveal');
+  if (!dialog || dialog.open || coins < DAILY_BOX_PRICE) return;
+  // Save the full purchase immediately so leaving the reveal keeps the earned reward.
+  const tapResults = [];
+  let rarityIndex = 0;
+  for (let i = 0; i < DAILY_BOX_TAPS; i++) {
+    if (Math.random() * 100 < DAILY_BOX_TIERS[rarityIndex].upgradeChance) rarityIndex++;
+    tapResults.push(DAILY_BOX_TIERS[rarityIndex]);
+  }
+  const tier = tapResults[tapResults.length - 1];
+  const availableSkins = availableDailyBoxSkins(tier);
+  const skin = availableSkins[Math.floor(Math.random() * availableSkins.length)];
+  const reward = '+' + tier.coins.toLocaleString() + ' coins' + (skin ? ' · ' + skin.name + ' skin' : '');
+  coins = coins - DAILY_BOX_PRICE + tier.coins;
+  if (skin) ownedItems.skins.push(skin.id);
+  boxCooldowns.dailyShopBox = {reward: tier.name + ' · ' + reward};
+  saveShop();
+  updateCoinsUI();
+  updateDailyBoxPool();
+
+  dialog.classList.remove('revealed', 'tapped', 'upgraded', 'hit', 'taps-complete');
+  const title = dialog.querySelector('h2');
+  const tap = dialog.querySelector('.daily-box-tap');
+  const contact = tap.querySelector('.daily-box-contact');
+  const tapStatus = dialog.querySelector('#dailyBoxTapStatus');
+  const dots = dialog.querySelectorAll('.daily-box-taps span');
+  const prize = dialog.querySelector('#dailyBoxPrize');
+  const done = dialog.querySelector('form button');
+  let shownTier = DAILY_BOX_TIERS[0];
+  let tapsTaken = 0;
+  prize.replaceChildren();
+  tap.disabled = false;
+  done.textContent = 'Skip reveal';
+
+  const updateTapDisplay = (message = '') => {
+    title.textContent = shownTier.name;
+    dialog.style.setProperty('--drop-color', shownTier.color);
+    dots.forEach((dot, i) => dot.classList.toggle('used', i < tapsTaken));
+    const remaining = DAILY_BOX_TAPS - tapsTaken;
+    const chance = shownTier.upgradeChance ? shownTier.upgradeChance + '% chance to upgrade' : 'Highest rarity';
+    tapStatus.textContent = (message || 'Tap the box · ') + remaining + (remaining === 1 ? ' tap left' : ' taps left') + ' · ' + chance;
+  };
+  const reveal = () => {
+    if (dialog.classList.contains('revealed')) return;
+    dialog.classList.remove('tapped', 'upgraded');
+    dialog.style.setProperty('--drop-color', tier.color);
+    dialog.classList.add('revealed');
+    title.textContent = tier.name + ' box';
+    tapStatus.textContent = '';
+    tap.disabled = true;
+    const coinsCard = buildDailyBoxPrize('🪙', '+' + tier.coins.toLocaleString() + ' coins', 'Currency');
+    prize.append(coinsCard);
+    if (skin) prize.append(buildDailyBoxPrize('🥋', skin.name, 'New skin', skin.color));
+    done.textContent = 'Done';
+    done.focus();
+    const rootNote = 440 + rarityIndex * 80;
+    playSFX(130, .12, 'triangle');
+    [1, 1.25, 1.5].forEach((interval, i) => {
+      setTimeout(() => {
+        if (dialog.isConnected && dialog.open && prize.firstChild === coinsCard) {
+          playSFX(rootNote * interval, .17, 'sine');
+        }
+      }, 85 + i * 85);
+    });
+  };
+  tap.onclick = event => {
+    if (tap.disabled) return;
+    const bounds = tap.getBoundingClientRect();
+    const x = event.detail ? event.clientX - bounds.left : bounds.width / 2;
+    const y = event.detail ? event.clientY - bounds.top : bounds.height / 2;
+    contact.style.left = x + 'px';
+    contact.style.top = y + 'px';
+    const nextTier = tapResults[tapsTaken++];
+    dialog.classList.remove('upgraded', 'tapped', 'hit');
+    void contact.offsetWidth;
+    dialog.classList.add('hit');
+    dots[tapsTaken - 1].classList.add('used');
+    if (tapsTaken === DAILY_BOX_TAPS) {
+      dialog.classList.add('taps-complete');
+      reveal();
+      return;
+    }
+    const upgraded = nextTier !== shownTier;
+    shownTier = nextTier;
+    updateTapDisplay(upgraded ? 'Upgraded to ' + shownTier.name + '! ' : '');
+    dialog.classList.add(upgraded ? 'upgraded' : 'tapped');
+    playSFX(150 + tapsTaken * 35, .07, 'triangle');
+    if (upgraded) playSFX(690 + tapsTaken * 65, .16, 'sine');
+  };
+  done.onclick = event => {
+    if (dialog.classList.contains('revealed')) return;
+    event.preventDefault();
+    reveal();
+  };
+  updateTapDisplay();
+  try { initAudio(); } catch (error) { /* The reveal can play without sound. */ }
+  dialog.showModal();
+  tap.focus();
+}
+
+function buildDailyBoxPrize(icon, name, type, tint) {
+  const card = document.createElement('div');
+  card.className = 'daily-box-prize-card';
+  if (tint) card.style.setProperty('--prize-tint', tint);
+  const art = document.createElement('span');
+  art.setAttribute('aria-hidden', 'true');
+  art.textContent = icon;
+  const title = document.createElement('b');
+  title.textContent = name;
+  const caption = document.createElement('small');
+  caption.textContent = type;
+  card.append(art, title, caption);
+  return card;
+}
 
 function renderShop() {
   renderFeaturedBanner();
@@ -7002,8 +7145,6 @@ function updatePassUI() {
   if (badgeNum) badgeNum.textContent = passTier;
   if (label) label.textContent = (passTier >= PASS_MAX_TIER ? 'MAX TIER REACHED' : (passXp + ' / ' + XP_PER_TIER + ' XP to Tier ' + (passTier+1)));
   if (bar) bar.style.width = (passTier >= PASS_MAX_TIER ? 100 : (passXp / XP_PER_TIER) * 100) + '%';
-  const nextReward=document.getElementById('passNextReward');
-  if(nextReward){const unclaimed=PASS_FREE_REWARDS.find(r=>r.tier<=passTier&&!passClaimedFree.includes(r.tier));const next=unclaimed||PASS_FREE_REWARDS.find(r=>r.tier>passTier);nextReward.innerHTML=next?'<small>'+(unclaimed?'READY TO CLAIM':'UP NEXT · TIER '+next.tier)+'</small><b>'+next.icon+' '+next.name+'</b>':'<small>SEASON COMPLETE</small><b>All rewards reached</b>';}
 
   const banner = document.getElementById('passUpgradeBanner');
   if (banner) {
@@ -7566,65 +7707,163 @@ document.getElementById('profileNameInput').addEventListener('change', (e) => {
 updateTrophyUI();
 
 // ─── MASTERY UI ──────────────────────────────────────────────────────────────
+const masteryScreen = document.getElementById('mastery-screen');
+const masteryRoster = document.getElementById('masteryRoster');
+const masteryCloseButton = document.getElementById('masteryCloseBtn');
+const masteryPrestigeButton = document.getElementById('masteryPrestigeBtn');
+const masteryFeedback = document.getElementById('masteryFeedback');
+const masteryMilestones = [{level:3, coins:75}, {level:6, coins:175}, {level:10, coins:350}];
+let masteryFighterId;
+let masteryReturnFocus;
+
+function masteryLockReason(fighter) {
+  if (fighter.adminOnly && !adminUnlocked) return 'Admin exclusive';
+  if (fighter.collectible && !collectionOwned(fighter.id)) return 'Unlock this fighter first';
+  if (passTier < fighter.passTierRequired) return 'Fight Pass tier ' + fighter.passTierRequired;
+  return '';
+}
+
 function openMastery() {
-  document.getElementById('mastery-screen').classList.add('active');
+  if (masteryScreen.classList.contains('active')) return;
+  masteryReturnFocus = document.activeElement;
+  masteryFighterId = getChar().id;
+  masteryFeedback.textContent = '';
   renderMastery();
+  masteryScreen.classList.add('active');
+  masteryCloseButton.focus();
 }
+
 function closeMastery() {
-  document.getElementById('mastery-screen').classList.remove('active');
+  masteryScreen.classList.remove('active');
+  masteryReturnFocus?.focus();
 }
 
-function renderMastery() {
-  const char = getChar();
-  const m = getMastery(char.id);
-  document.getElementById('masteryCharIcon').textContent = char.icon;
-  document.getElementById('masteryCharName').textContent = char.name;
+function renderMastery(focusFighter = false) {
+  const roster = customCharacterOwned ? [...CHARACTERS, getCustomCharacterCharData()] : CHARACTERS;
+  const fighter = roster.find(entry => entry.id === masteryFighterId) || getChar();
+  const m = getMastery(fighter.id);
+  const locked = masteryLockReason(fighter);
+  masteryScreen.style.setProperty('--fighter-accent', fighter.color);
+  masteryRoster.replaceChildren();
+  for (const entry of roster) {
+    const button = document.createElement('button');
+    const progress = getMastery(entry.id);
+    const name = document.createElement('b');
+    const status = document.createElement('small');
+    button.type = 'button';
+    button.setAttribute('aria-pressed', String(entry.id === fighter.id));
+    name.textContent = entry.icon + ' ' + entry.name;
+    status.textContent = masteryLockReason(entry) || 'Lv ' + progress.level +
+      (progress.prestige ? ' · ' + PRESTIGE_NAMES[progress.prestige] : '');
+    button.append(name, status);
+    button.onclick = () => {
+      masteryFighterId = entry.id;
+      masteryFeedback.textContent = '';
+      renderMastery(true);
+    };
+    masteryRoster.append(button);
+  }
+  if (focusFighter) masteryRoster.querySelector('[aria-pressed="true"]')?.focus();
 
-  const prestigeTag = document.getElementById('masteryPrestigeTag');
-  if (m.prestige > 0) {
-    prestigeTag.style.display = 'inline-block';
-    prestigeTag.style.color = PRESTIGE_COLORS[m.prestige];
-    prestigeTag.textContent = PRESTIGE_NAMES[m.prestige];
-  } else {
-    prestigeTag.style.display = 'none';
+  document.getElementById('masteryCharIcon').textContent = fighter.icon;
+  document.getElementById('masteryCharName').textContent = fighter.name;
+  document.getElementById('masteryPrestigeTag').textContent = locked || PRESTIGE_NAMES[m.prestige] || 'Unprestiged';
+  const atCap = m.level >= MASTERY_MAX_LEVEL;
+  const maxed = atCap && m.prestige >= PRESTIGE_NAMES.length - 1;
+  const displayedXP = atCap ? MASTERY_XP_PER_LEVEL : m.xp;
+  document.getElementById('masteryLevelNum').textContent = 'Lv ' + m.level;
+  const meter = document.getElementById('masteryXpMeter');
+  meter.setAttribute('aria-valuemax', MASTERY_XP_PER_LEVEL);
+  meter.setAttribute('aria-valuenow', displayedXP);
+  document.getElementById('masteryXpBar').style.width = displayedXP / MASTERY_XP_PER_LEVEL * 100 + '%';
+  document.getElementById('masteryXpLabel').textContent = locked ||
+    (maxed ? 'Mastery complete' : atCap ? 'Ready to prestige' : m.xp + ' / ' + MASTERY_XP_PER_LEVEL + ' XP to Level ' + (m.level + 1));
+  document.getElementById('masteryXpSources').textContent = 'Win +' + masteryXpForWin() +
+    ' XP · Loss +' + masteryXpForLoss() + ' XP · Combo up to +' + masteryXpForCombo(99) + ' XP';
+  const levels = document.getElementById('masteryLevels');
+  levels.replaceChildren();
+  for (let level = 1; level <= MASTERY_MAX_LEVEL; level++) {
+    const step = document.createElement('li');
+    step.textContent = level;
+    step.classList.toggle('reached', level <= m.level);
+    if (level === m.level) step.setAttribute('aria-current', 'step');
+    levels.append(step);
   }
 
-  const maxedOut = m.level >= MASTERY_MAX_LEVEL && m.prestige >= 3;
-  document.getElementById('masteryLevelNum').textContent = 'Lv ' + m.level;
-  document.getElementById('masteryXpBar').style.width = maxedOut ? '100%' : Math.min(100, (m.xp / MASTERY_XP_PER_LEVEL) * 100) + '%';
-  document.getElementById('masteryXpLabel').textContent = maxedOut ? 'MAX MASTERY REACHED' : (m.xp + ' / ' + MASTERY_XP_PER_LEVEL + ' XP');
+  const rewards = document.getElementById('masteryRewards');
+  rewards.replaceChildren();
+  for (const milestone of masteryMilestones) {
+    const claimed = m.claimedMilestones?.includes(milestone.level);
+    const earned = m.prestige > 0 || m.level >= milestone.level;
+    const button = document.createElement('button');
+    const label = document.createElement('b');
+    const amount = document.createElement('span');
+    const state = document.createElement('small');
+    button.type = 'button';
+    button.disabled = Boolean(locked || claimed || !earned);
+    label.textContent = 'Level ' + milestone.level;
+    amount.textContent = '🪙 ' + milestone.coins;
+    state.textContent = claimed ? 'Claimed' : locked || !earned ? 'Locked' : 'Claim';
+    button.append(label, amount, state);
+    button.onclick = () => {
+      if (masteryLockReason(fighter) || (!m.prestige && m.level < milestone.level) ||
+          m.claimedMilestones?.includes(milestone.level)) return;
+      (m.claimedMilestones ||= []).push(milestone.level);
+      coins += milestone.coins;
+      saveShop();
+      updateCoinsUI();
+      renderMastery();
+      masteryFeedback.textContent = fighter.name + ' earned ' + milestone.coins + ' coins.';
+      (rewards.querySelector('button:not(:disabled)') || masteryCloseButton).focus();
+    };
+    rewards.append(button);
+  }
 
   const track = document.getElementById('masteryPrestigeTrack');
-  track.innerHTML = '';
-  for (let p = 1; p <= 3; p++) {
-    const pip = document.createElement('div');
-    const done = m.prestige >= p;
-    pip.className = 'mastery-prestige-pip' + (done ? ' done' : '');
-    pip.style.color = PRESTIGE_COLORS[p];
-    pip.textContent = done ? '★' : p;
-    track.appendChild(pip);
-  }
-
-  const prestigeBtn = document.getElementById('masteryPrestigeBtn');
-  if (m.prestige >= 3) {
-    prestigeBtn.textContent = 'MAX PRESTIGE REACHED';
-    prestigeBtn.disabled = true;
-  } else if (canPrestige(char.id)) {
-    prestigeBtn.textContent = 'Prestige to ' + PRESTIGE_NAMES[m.prestige+1] + '!';
-    prestigeBtn.disabled = false;
-  } else {
-    prestigeBtn.textContent = 'Reach Lv 10 to Prestige';
-    prestigeBtn.disabled = true;
-  }
+  track.replaceChildren();
+  PRESTIGE_NAMES.slice(1).forEach((name, index) => {
+    const reached = m.prestige > index;
+    const tier = document.createElement('span');
+    tier.classList.toggle('done', reached);
+    tier.style.setProperty('--prestige-accent', PRESTIGE_COLORS[index + 1]);
+    tier.textContent = (reached ? '✓ ' : '') + name;
+    track.append(tier);
+  });
+  const nextPrestige = PRESTIGE_NAMES[m.prestige + 1];
+  masteryPrestigeButton.disabled = Boolean(locked || !canPrestige(fighter.id));
+  masteryPrestigeButton.textContent = nextPrestige || 'Max prestige';
+  document.getElementById('masteryPrestigeHint').textContent = locked ||
+    (maxed ? 'All three prestige ranks completed.' : !nextPrestige ? 'Reach Level 10 to complete Mastery.' :
+      'At Level 10 you can prestige and start this fighter’s level track again.');
 }
 
 document.getElementById('masteryOpenBtn').addEventListener('click', openMastery);
-document.getElementById('masteryCloseBtn').addEventListener('click', closeMastery);
-document.getElementById('masteryPrestigeBtn').addEventListener('click', () => {
-  const char = getChar();
-  if (canPrestige(char.id)) {
-    doPrestige(char.id);
-    renderMastery();
+masteryCloseButton.addEventListener('click', closeMastery);
+masteryPrestigeButton.addEventListener('click', () => {
+  const fighter = masteryFighterId === 'custom' && customCharacterOwned ?
+    getCustomCharacterCharData() : CHARACTERS.find(entry => entry.id === masteryFighterId);
+  if (!fighter || masteryLockReason(fighter) || !canPrestige(fighter.id)) return;
+  doPrestige(fighter.id);
+  renderMastery();
+  masteryFeedback.textContent = fighter.name + ' reached ' + PRESTIGE_NAMES[getMastery(fighter.id).prestige] + '!';
+  masteryCloseButton.focus();
+});
+document.addEventListener('keydown', event => {
+  if (!masteryScreen.classList.contains('active')) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeMastery();
+  } else if (event.key === 'Tab') {
+    const buttons = [...masteryScreen.querySelectorAll('button:not(:disabled)')];
+    const first = buttons[0];
+    const last = buttons[buttons.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 });
 
@@ -7689,8 +7928,9 @@ function startGame() {
   const spawnRightX = rightMain.x + rightMain.w*0.78 - 58;
   fighters.push(new Fighter(0, spawnLeftX, true, difficulty, getChar()));
   fighters[0].customData = (customCharacterOwned && selectedCharIdx === CHARACTERS.length) ? JSON.parse(JSON.stringify(customCharacter)) : null;
+  const npcRoster = CHARACTERS.filter(fighter => !fighter.adminOnly);
   for (let i = 0; i < cpuCount; i++) {
-    const cpuChar = CHARACTERS[Math.floor(Math.random()*CHARACTERS.length)];
+    const cpuChar = npcRoster[Math.floor(Math.random() * npcRoster.length)];
     fighters.push(new Fighter(i+1, spawnRightX - i*90, false, difficulty, cpuChar));
   }
   if (fighters[0].customData) {
@@ -7790,11 +8030,12 @@ function checkGameOver() {
     addPassXp(playerWon ? passXpForWin() : passXpForLoss());
     matchesPlayed++;
     if (playerWon) matchesWon++;
+    const matchDifficulty = difficulty;
     onCareerLevelComplete(playerWon);
     const p1 = fighters.find(f => f.isPlayer);
     if (p1) addMasteryXp(p1.char.id, playerWon ? masteryXpForWin() : masteryXpForLoss());
     if (p1 && p1.bestCombo) bestComboEver = Math.max(bestComboEver, p1.bestCombo);
-    let trophyChange = playerWon ? trophiesForWin() : (isDraw ? 0 : trophiesForLoss());
+    let trophyChange = playerWon ? trophiesForWin(matchDifficulty) : (isDraw ? 0 : trophiesForLoss());
     if (trophyChange > 0 && window.swEventMult) trophyChange = Math.floor(trophyChange * window.swEventMult());
     trophies = Math.max(0, trophies + trophyChange);
     highestTrophies = Math.max(highestTrophies, trophies);
@@ -8162,7 +8403,7 @@ function buildCharSelect() {
         return;
       }
       if (isLockedCollectible) {
-        showAnnouncer('UNLOCK AT '+ch.requiredWins+' WINS OR IN GACHA!', '#ffdc75');
+        showAnnouncer('UNLOCK AT '+ch.requiredWins+' WINS!', '#ffdc75');
         return;
       }
       if (isLockedAdmin) {
@@ -8194,6 +8435,7 @@ if (quickProfileBtn) {
 }
 
 document.querySelectorAll('.menu-tab').forEach(tab => {
+  if (!tab.dataset.menutab) return;
   tab.addEventListener('click', () => {
     document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
@@ -8202,6 +8444,7 @@ document.querySelectorAll('.menu-tab').forEach(tab => {
     const startBtn = document.getElementById('startBtn');
     if (startBtn) startBtn.textContent = 'FIGHT!';
     if (tab.dataset.menutab === 'career') renderCareerMap();
+    if (tab.dataset.menutab === 'boxes') renderDailyBox(document.getElementById('menuBoxesPanel'));
   });
 });
 
@@ -9610,215 +9853,6 @@ function collectionRender(){}
 function collectionCurrentEvent(){return {name:'',desc:'',badge:''};}
 </script>
 
-<script>
-(function(){
-  'use strict';
-  const ROLL_COST = 1500;
-  // Category weights when every reward category is still available.
-  const CATEGORY_WEIGHTS = { COINS:35, PASS_XP:20, COSMETIC:35, FIGHTER:10 };
-  const FIGHTER_RARITY_WEIGHTS = { RARE:7, EPIC:2, LEGENDARY:0.8, MYTHIC:0.2 };
-  const COSMETIC_RARITY_WEIGHTS = { common:55, rare:30, epic:12, legendary:3, mythic:1 };
-  const RARITY_COLORS={COMMON:'#b9c8df',RARE:'#6ac9ff',EPIC:'#d6a0ff',LEGENDARY:'#ffe29a',MYTHIC:'#ff8dd8'};
-  const tabBtn=document.querySelector('.menu-tab[data-menutab="gacha"]');
-  const rollBtn=document.getElementById('gachaRoll');
-  const skipBtn=document.getElementById('gachaSkip');
-  const track=document.getElementById('gachaTrack');
-  const windowEl=document.getElementById('gachaReelWindow');
-  const resultEl=document.getElementById('gachaResult');
-  const oddsEl=document.getElementById('gachaOdds');
-  let busy=false, completionTimer=null, pendingPrize=null;
-  function randomFloat(){
-    if(window.crypto && window.crypto.getRandomValues){
-      const n=new Uint32Array(1);window.crypto.getRandomValues(n);return n[0]/4294967296;
-    }
-    return Math.random();
-  }
-  function randIndex(length){return Math.min(length-1,Math.floor(randomFloat()*length));}
-  function weightedPick(items,weightFn){
-    const total=items.reduce((sum,item)=>sum+Math.max(0,weightFn(item)),0);
-    if(!items.length)return null;
-    if(total<=0)return items[randIndex(items.length)];
-    let r=randomFloat()*total;
-    for(const item of items){r-=Math.max(0,weightFn(item));if(r<0)return item;}
-    return items[items.length-1];
-  }
-  function availableFighters(){return CHARACTERS.filter(ch=>ch.collectible&&!collectionOwned(ch.id));}
-  function availableCosmetics(){
-    const items=[];
-    (SKINS||[]).filter(x=>x.id!=='default'&&!ownedItems.skins.includes(x.id)).forEach(x=>items.push({type:'skin',id:x.id,name:x.name+' Skin',icon:'🥋',rarity:String(x.rarity||'common').toUpperCase(),item:x}));
-    (TRAILS||[]).filter(x=>x.id!=='none'&&!ownedItems.trails.includes(x.id)).forEach(x=>items.push({type:'trail',id:x.id,name:x.name+' Trail',icon:'✨',rarity:String(x.rarity||'common').toUpperCase(),item:x}));
-    (CAPES||[]).filter(x=>x.id!=='none'&&!(ownedItems.capes||[]).includes(x.id)).forEach(x=>items.push({type:'cape',id:x.id,name:x.name,icon:x.icon||'🧥',rarity:String(x.rarity||'common').toUpperCase(),item:x}));
-    (TITLES||[]).filter(x=>x.id!=='none'&&x.price>0&&x.source==='shop'&&!ownedTitles.includes(x.id)).forEach(x=>items.push({type:'title',id:x.id,name:x.name+' Title',icon:x.icon||'🏅',rarity:String(x.rarity||'common').toUpperCase(),item:x}));
-    (POWERUPS||[]).filter(x=>!(ownedItems.powerups||[]).includes(x.id)).forEach(x=>items.push({type:'powerup',id:x.id,name:x.name,icon:x.icon||'⚡',rarity:'EPIC',item:x}));
-    return items;
-  }
-  function getActiveCategories(){
-    const cats=[];
-    cats.push({id:'COINS',weight:CATEGORY_WEIGHTS.COINS});
-    if(passTier<PASS_MAX_TIER)cats.push({id:'PASS_XP',weight:CATEGORY_WEIGHTS.PASS_XP});
-    if(availableCosmetics().length)cats.push({id:'COSMETIC',weight:CATEGORY_WEIGHTS.COSMETIC});
-    if(availableFighters().length)cats.push({id:'FIGHTER',weight:CATEGORY_WEIGHTS.FIGHTER});
-    return cats;
-  }
-  function categoryOdds(){
-    const cats=getActiveCategories();
-    const total=cats.reduce((sum,c)=>sum+c.weight,0)||1;
-    return Object.fromEntries(cats.map(c=>[c.id,c.weight/total]));
-  }
-  function fighterTierOdds(pool){
-    const active=Object.keys(FIGHTER_RARITY_WEIGHTS).filter(t=>pool.some(c=>String(c.rarity).toUpperCase()===t));
-    const total=active.reduce((sum,t)=>sum+FIGHTER_RARITY_WEIGHTS[t],0)||1;
-    return Object.fromEntries(Object.keys(FIGHTER_RARITY_WEIGHTS).map(t=>[t,active.includes(t)?FIGHTER_RARITY_WEIGHTS[t]/total:0]));
-  }
-  function allOdds(){
-    const cat=categoryOdds(),fighters=availableFighters(),tiers=fighterTierOdds(fighters);
-    return [
-      {label:'COINS',chance:cat.COINS||0,color:'#ffd66b'},
-      {label:'PASS XP',chance:cat.PASS_XP||0,color:'#91c8ff'},
-      {label:'COSMETICS',chance:cat.COSMETIC||0,color:'#b7f59c'},
-      {label:'RARE FIGHTER',chance:(cat.FIGHTER||0)*(tiers.RARE||0),color:RARITY_COLORS.RARE},
-      {label:'EPIC FIGHTER',chance:(cat.FIGHTER||0)*(tiers.EPIC||0),color:RARITY_COLORS.EPIC},
-      {label:'LEGENDARY',chance:(cat.FIGHTER||0)*(tiers.LEGENDARY||0),color:RARITY_COLORS.LEGENDARY},
-      {label:'MYTHIC',chance:(cat.FIGHTER||0)*(tiers.MYTHIC||0),color:RARITY_COLORS.MYTHIC}
-    ];
-  }
-  function pickFighter(pool){
-    const tiers=fighterTierOdds(pool);
-    const tier=weightedPick(Object.keys(FIGHTER_RARITY_WEIGHTS).filter(t=>pool.some(c=>String(c.rarity).toUpperCase()===t)),t=>tiers[t]);
-    const choices=pool.filter(c=>String(c.rarity).toUpperCase()===tier);
-    const ch=choices[randIndex(choices.length)];
-    return {type:'fighter',id:ch.id,name:ch.name,icon:ch.icon,rarity:String(ch.rarity).toUpperCase(),category:'FIGHTER'};
-  }
-  function pickCosmetic(items){
-    const item=weightedPick(items,x=>COSMETIC_RARITY_WEIGHTS[String(x.rarity).toLowerCase()]||5);
-    return item?Object.assign({},item,{category:'COSMETIC'}):null;
-  }
-  function pickPrize(){
-    const cats=getActiveCategories();
-    const category=weightedPick(cats,c=>c.weight);
-    if(!category)return {type:'coins',name:'500 Coins',icon:'🪙',amount:500,rarity:'COMMON',category:'COINS'};
-    if(category.id==='COINS'){
-      const p=weightedPick([{amount:250,w:25},{amount:500,w:35},{amount:900,w:23},{amount:1500,w:12},{amount:3000,w:5}],x=>x.w);
-      return {type:'coins',name:p.amount.toLocaleString()+' Coins',icon:'🪙',amount:p.amount,rarity:'COMMON',category:'COINS'};
-    }
-    if(category.id==='PASS_XP'){
-      const p=weightedPick([{amount:25,w:45},{amount:50,w:30},{amount:100,w:20},{amount:200,w:5}],x=>x.w);
-      return {type:'xp',name:p.amount+' Fight Pass XP',icon:'⭐',amount:p.amount,rarity:p.amount>=200?'LEGENDARY':p.amount>=100?'EPIC':'RARE',category:'PASS XP'};
-    }
-    if(category.id==='COSMETIC')return pickCosmetic(availableCosmetics());
-    return pickFighter(availableFighters());
-  }
-  function createTile(item){
-    const el=document.createElement('div');el.className='gachaTile';el.dataset.rarity=String(item.rarity||'COMMON').toUpperCase();
-    const emoji=document.createElement('span');emoji.className='gachaEmoji';emoji.textContent=item.icon||'🎁';
-    const title=document.createElement('b');title.textContent=item.name;
-    const rarity=document.createElement('small');rarity.textContent=item.rarity||item.category||'REWARD';rarity.style.color=RARITY_COLORS[String(item.rarity||'COMMON').toUpperCase()]||'#d8e5ff';
-    el.append(emoji,title,rarity);return el;
-  }
-  function makePreviewPool(){
-    const fighters=availableFighters().slice(0,5).map(ch=>({type:'fighter',id:ch.id,name:ch.name,icon:ch.icon,rarity:String(ch.rarity).toUpperCase(),category:'FIGHTER'}));
-    const cosmetics=availableCosmetics().slice(0,4).map(x=>Object.assign({},x,{category:'COSMETIC'}));
-    return [
-      {type:'coins',name:'500 Coins',icon:'🪙',amount:500,rarity:'COMMON',category:'COINS'},
-      {type:'xp',name:'50 Fight Pass XP',icon:'⭐',amount:50,rarity:'RARE',category:'PASS XP'},
-      ...cosmetics,...fighters
-    ];
-  }
-  function updateUI(){
-    const pool=availableFighters(),total=CHARACTERS.filter(c=>c.collectible).length;
-    const owned=total-pool.length,coinBalance=Math.max(0,Math.floor(coins));
-    document.getElementById('gachaTicketCount').textContent=coinBalance.toLocaleString()+' COINS';
-    document.getElementById('gachaOwnedCount').textContent=owned+'/'+total+' FIGHTERS';
-    rollBtn.disabled=busy||coinBalance<ROLL_COST;
-    rollBtn.textContent=coinBalance<ROLL_COST?'🪙 NEED '+(ROLL_COST-coinBalance).toLocaleString()+' MORE COINS':'🪙 ROLL FOR 1,500 COINS';
-    oddsEl.replaceChildren(...allOdds().filter(o=>/^(COINS|PASS XP|COSMETICS)$/.test(o.label)||availableFighters().length).map(o=>{
-      const cell=document.createElement('div');
-      const name=document.createElement('b');name.textContent=o.label;name.style.color=o.color;
-      const chance=document.createElement('span');chance.textContent=(o.chance*100).toFixed(o.chance>0&&o.chance<.01?2:1)+'%';
-      const bar=document.createElement('span');bar.className='loot-chance-track';const fill=document.createElement('i');fill.style.width=(o.chance*100)+'%';fill.style.background=o.color;bar.appendChild(fill);
-      cell.append(name,chance,bar);return cell;
-    }));
-    if(!busy && !getActiveCategories().some(c=>c.id==='FIGHTER'))resultEl.textContent='🎁 Rolls award coins, Fight Pass XP and cosmetics.';
-  }
-  function applyPrize(prize){
-    if(!prize)return;
-    if(prize.type==='fighter'){
-      if(!Array.isArray(collectionData.rolls))collectionData.rolls=[];
-      if(!collectionData.rolls.includes(prize.id))collectionData.rolls.push(prize.id);
-      collectionSave();
-      if(typeof buildCharSelect==='function')buildCharSelect();
-    }else if(prize.type==='coins'){
-      coins+=prize.amount;
-    }else if(prize.type==='xp'){
-      addPassXp(prize.amount);
-    }else if(prize.type==='skin'){
-      if(!ownedItems.skins.includes(prize.id))ownedItems.skins.push(prize.id);
-    }else if(prize.type==='trail'){
-      if(!ownedItems.trails.includes(prize.id))ownedItems.trails.push(prize.id);
-    }else if(prize.type==='cape'){
-      if(!ownedItems.capes)ownedItems.capes=['none'];
-      if(!ownedItems.capes.includes(prize.id))ownedItems.capes.push(prize.id);
-    }else if(prize.type==='title'){
-      if(!ownedTitles.includes(prize.id))ownedTitles.push(prize.id);
-    }else if(prize.type==='powerup'){
-      if(!ownedItems.powerups)ownedItems.powerups=[];
-      if(!ownedItems.powerups.includes(prize.id))ownedItems.powerups.push(prize.id);
-    }
-    saveShop();updateCoinsUI();
-    if(typeof renderShop==='function')renderShop();
-    if(typeof collectionRender==='function')collectionRender();
-  }
-  function finishRoll(){
-    if(!busy)return;
-    if(completionTimer!==null){clearTimeout(completionTimer);completionTimer=null;}
-    track.style.transition='none';
-    const card=track.children[35];
-    if(card){const left=(windowEl.clientWidth-card.offsetWidth)/2-card.offsetLeft;track.style.transform='translateX('+left+'px)';}
-    busy=false;skipBtn.style.display='none';
-    if(pendingPrize){
-      const prize=pendingPrize;
-      resultEl.textContent='🎉 '+prize.name.toUpperCase()+' · '+(prize.rarity||prize.category||'REWARD');
-      resultEl.style.color=RARITY_COLORS[String(prize.rarity||'COMMON').toUpperCase()]||'#fff2bb';
-      pendingPrize=null;
-    }
-    updateUI();
-  }
-  function roll(){
-    if(busy)return;
-    if(coins<ROLL_COST){updateUI();return;}
-    const prize=pickPrize();
-    if(!prize){updateUI();return;}
-    coins-=ROLL_COST;
-    busy=true;pendingPrize=prize;
-    // Grant and save the real reward before the animation so closing or switching tabs cannot lose it.
-    applyPrize(prize);
-    resultEl.textContent='✨ Revealing your reward…';resultEl.style.color='#fff0bb';
-    updateUI();
-    const preview=makePreviewPool();
-    track.replaceChildren();
-    for(let i=0;i<39;i++)track.appendChild(createTile(i===35?prize:preview[randIndex(preview.length)]));
-    track.style.transition='none';track.style.transform='translateX(0px)';
-    skipBtn.style.display='inline-block';
-    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(reduced){finishRoll();return;}
-    track.getBoundingClientRect();
-    const card=track.children[35];
-    const endX=(windowEl.clientWidth-card.offsetWidth)/2-card.offsetLeft;
-    track.style.transition='transform 2300ms cubic-bezier(.10,.80,.12,1)';
-    track.style.transform='translateX('+endX+'px)';
-    completionTimer=setTimeout(finishRoll,2400);
-  }
-  function open(){
-    updateUI();
-    if(!busy&&!track.children.length)track.replaceChildren(...makePreviewPool().map(createTile));
-  }
-  tabBtn.addEventListener('click',open);
-  rollBtn.addEventListener('click',roll);
-  skipBtn.addEventListener('click',finishRoll);
-  document.querySelectorAll('.menu-tab').forEach(t=>{if(t!==tabBtn)t.addEventListener('click',()=>{if(busy)finishRoll();});});
-  window.stickmanGachaTest={availableFighters,availableCosmetics,categoryOdds,fighterTierOdds,allOdds,pickPrize,updateUI,roll,finishRoll,open,ROLL_COST};
-})();
-</script>
 
 <script>
 /* Ask whether this session is on PC or phone, then apply the matching controls. */
@@ -10818,10 +10852,59 @@ by('adminRosterRefresh')?.addEventListener('click',()=>window.renderAdminRoster(
 const ab=by('savedAdminBtn');ab.hidden=!restoreAdminUnlock();ab.onclick=()=>{if(!restoreAdminUnlock()){openAdminLogin();return;}if(by('admin-panel-screen').classList.contains('active'))closeAdminPanel();else openAdminPanel();};
 const ready=()=>[...PASS_FREE_REWARDS.filter(r=>r.tier<=passTier&&!passClaimedFree.includes(r.tier)).map(r=>[r,false]),...PASS_PREMIUM_REWARDS.filter(r=>passPremiumOwned&&r.tier<=passTier&&!passClaimedPremium.includes(r.tier)).map(r=>[r,true])];
 renderPassTrack=(id,rewards,claimed,premium)=>{const track=by(id);if(!track)return;track.replaceChildren();for(const r of rewards){const done=claimed.includes(r.tier),can=!done&&r.tier<=passTier&&(!premium||passPremiumOwned),lockedPremium=premium&&!passPremiumOwned,current=r.tier===passTier+1;const t=document.createElement('div');t.dataset.tier=r.tier;t.dataset.rewardType=r.type;t.className='npTile'+(can?' ready':'')+(done?' claimed':'')+(current?' current':'')+(lockedPremium?' premium-locked':'')+(premium&&r.tier%5===0?' gold':'')+(r.type==='fighter'?' fighter-reward':'');const tag=document.createElement('small');tag.className='np-tier-number';tag.textContent='TIER '+String(r.tier).padStart(2,'0');const b=document.createElement('button');b.type='button';b.disabled=!can;b.title=r.name;b.setAttribute('aria-label',(premium?'Premium':'Free')+' tier '+r.tier+': '+r.name+(can?', claim reward':done?', claimed':', locked'));const ic=document.createElement('span');ic.className='np-reward-icon';ic.textContent=done?'✓':lockedPremium?'🔒':r.icon;const name=document.createElement('span');name.className='np-reward-name';name.textContent=r.name;const state=document.createElement('span');state.className='np-reward-state';state.textContent=done?'CLAIMED':can?'CLAIM':lockedPremium?'PREMIUM':current?'NEXT':'LOCKED';b.append(ic,name,state);b.onclick=()=>claimPassReward(r,premium);t.append(tag,b);track.append(t);}};
-window.refreshPassRework=()=>{const n=ready().length;const xpText=passTier>=PASS_MAX_TIER?'SEASON COMPLETE':(passXp+' / '+XP_PER_TIER+' XP to next tier');by('passSummary').textContent=xpText+(n?' · '+n+' ready':'');const b=by('passClaimAllBtn');b.disabled=!n;b.textContent=n?'Claim All ('+n+')':'Claim All';};
+const firstReadyPassReward = () => ready().sort(([a], [b]) => a.tier - b.tier)[0];
+window.refreshPassRework = () => {
+  const count = ready().length;
+  const claimable = firstReadyPassReward();
+  const reward = claimable?.[0] || PASS_FREE_REWARDS.find(r => r.tier > passTier);
+  const status = document.createElement('small');
+  const name = document.createElement('b');
+  status.textContent = reward ? (claimable ? 'READY TO CLAIM' : 'UP NEXT') + ' · TIER ' + reward.tier : 'SEASON COMPLETE';
+  name.textContent = reward ? reward.icon + ' ' + reward.name : 'All rewards claimed';
+  by('passNextReward').replaceChildren(status, name);
+  by('passClaimNext').hidden = !claimable;
+  by('passSummary').textContent = count ? count + (count === 1 ? ' reward ready' : ' rewards ready') : '';
+  const claimAll = by('passClaimAllBtn');
+  claimAll.disabled = !count;
+  claimAll.textContent = count ? 'Claim All (' + count + ')' : 'Claim All';
+  if (passTier > 0) {
+    passScroll.querySelectorAll('[data-tier="' + passTier + '"]').forEach(tile => {
+      tile.classList.add('my-tier');
+      const label = tile.querySelector('.np-tier-number');
+      label.textContent = 'MY TIER ' + passTier;
+      label.setAttribute('aria-current', 'step');
+    });
+  }
+  updatePassArrows();
+};
 by('passClaimAllBtn').onclick=()=>{const j=ready();j.forEach(([r,p])=>claimPassReward(r,p));if(j.length)showRewardPopup('🎁',j.length+' rewards claimed!');};
-by('passNextBtn').onclick=()=>{by('npPass').click();const l=ready().map(([r])=>r.tier);const n=l.length?Math.min(...l):Math.min(PASS_MAX_TIER,passTier+1);const t=by('passTrackPremium').querySelector('[data-tier="'+n+'"]'),sc=by('npScroll');if(t&&sc)sc.scrollTo({left:Math.max(0,t.offsetLeft-sc.clientWidth/2+t.offsetWidth/2),behavior:'smooth'});};
-const setTab=c=>{by('npPage').hidden=c;by('passGiveawayBanner').style.display=c?'block':'none';by('npPass').classList.toggle('active',!c);by('npCodes').classList.toggle('active',c);if(c)by('passGiveawayInput').focus();};
+const passScroll = by('npScroll');
+const passScrollBehavior = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+function updatePassArrows() {
+  by('passPrevPage').disabled = passScroll.scrollLeft <= 1;
+  by('passNextPage').disabled = passScroll.scrollLeft + passScroll.clientWidth >= passScroll.scrollWidth - 1;
+}
+function jumpToPassTier(tier) {
+  setTab(false);
+  const tile = by('passTrackFree').querySelector('[data-tier="' + tier + '"]');
+  if (!tile) return;
+  const rect = tile.getBoundingClientRect();
+  const left = passScroll.scrollLeft + rect.left - passScroll.getBoundingClientRect().left;
+  passScroll.scrollTo({left: left - (passScroll.clientWidth - rect.width) / 2, behavior: passScrollBehavior()});
+}
+by('passNextBtn').onclick = () => jumpToPassTier(firstReadyPassReward()?.[0].tier ?? Math.min(PASS_MAX_TIER, passTier + 1));
+by('passMyTier').onclick = () => jumpToPassTier(Math.max(1, passTier));
+by('passClaimNext').onclick = () => {
+  const next = firstReadyPassReward();
+  if (!next) return;
+  claimPassReward(...next);
+  if (by('passClaimNext').hidden) by('passNextBtn').focus({preventScroll: true});
+};
+by('passPrevPage').onclick = () => passScroll.scrollBy({left: -passScroll.clientWidth * 0.85, behavior: passScrollBehavior()});
+by('passNextPage').onclick = () => passScroll.scrollBy({left: passScroll.clientWidth * 0.85, behavior: passScrollBehavior()});
+passScroll.addEventListener('scroll', updatePassArrows, {passive: true});
+new ResizeObserver(updatePassArrows).observe(passScroll);
+const setTab=c=>{by('npPage').hidden=c;by('passGiveawayBanner').style.display=c?'block':'none';by('npPass').classList.toggle('active',!c);by('npCodes').classList.toggle('active',c);if(c)by('passGiveawayInput').focus();else updatePassArrows();};
 by('npPass').onclick=()=>setTab(false);by('npCodes').onclick=()=>setTab(true);by('npShop').onclick=()=>{closePass();openShop();};setTab(false);updatePassUI();
 
 /* ================= ONLINE 1v1 ================= */
@@ -11024,14 +11107,31 @@ window._swTest={applyActions};
 <script id="holiday-shop-script">
 (function(){
 'use strict';
-const END_AT=new Date('2028-01-01T00:00:00');
+const END_AT = Date.parse('2027-02-01T00:00:00-05:00');
+const END_LABEL = 'January 31, 2027';
 const ITEMS=[
  {id:'holiday_frostflake',type:'skin',name:'Frostflake Fighter',icon:'❄️',color:'#9df5ff',price:650,rarity:'legendary',desc:'A shimmering winter-blue fighter skin.'},
- {id:'holiday_candytrail',type:'trail',name:'Candy Cane Trail',icon:'🍬',grad:'linear-gradient(90deg,#ff3154 0 45%,#fff1d1 45% 60%,#ff3154 60%)',price:500,rarity:'epic',desc:'Red and snowy spark streaks on every hit.'},
- {id:'holiday_northstar',type:'trail',name:'North Star Trail',icon:'🌟',grad:'linear-gradient(90deg,#fff2a1,#60dfff,#b67aff)',price:800,rarity:'legendary',desc:'A bright starburst trail for your attacks.'}
+ {id:'holiday_candytrail',type:'trail',name:'Candy Cane Trail',icon:'🍬',colors:['#ff3154','#fff1d1','#ff3154'],grad:'linear-gradient(90deg,#ff3154 0 45%,#fff1d1 45% 60%,#ff3154 60%)',price:500,rarity:'epic',desc:'Red and snowy spark streaks on every hit.'},
+ {id:'holiday_northstar',type:'trail',name:'North Star Trail',icon:'🌟',colors:['#fff2a1','#60dfff','#b67aff'],price:800,rarity:'legendary',desc:'A bright starburst trail for your attacks.'},
+ {id:'holiday_peppermint',type:'skin',name:'Peppermint Pop',icon:'🍭',color:'#ff506f',price:380,rarity:'rare',desc:'A bright candy-red fighter skin.'},
+ {id:'holiday_gingerbread',type:'skin',name:'Gingerbread Guard',icon:'🍪',color:'#d58b50',price:420,rarity:'rare',desc:'Golden gingerbread with a toasted edge.'},
+ {id:'holiday_holly',type:'skin',name:'Holly Sentinel',icon:'🌿',color:'#34d085',price:480,rarity:'epic',desc:'An evergreen fighter color for winter fights.'},
+ {id:'holiday_sugarplum',type:'skin',name:'Sugarplum Shadow',icon:'🎀',color:'#c371ea',price:560,rarity:'epic',desc:'A cool plum color with a candy-bright finish.'},
+ {id:'holiday_solstice',type:'skin',name:'Solstice Gold',icon:'🔔',color:'#ffd06a',price:900,rarity:'legendary',desc:'A warm golden fighter color for the longest night.'},
+ {id:'holiday_cookiecrumb',type:'trail',name:'Cookie Crumble Trail',icon:'🍪',colors:['#b96d3d','#ffc176','#fff1c9'],price:340,rarity:'rare',desc:'Send warm cookie-colored sparks flying on hits.'},
+ {id:'holiday_tinsel',type:'trail',name:'Tinsel Trail',icon:'🎉',colors:['#e5faff','#66ffcb','#b0b4ff'],price:420,rarity:'rare',desc:'Silver and mint sparks shimmer on impact.'},
+ {id:'holiday_mistletoe',type:'trail',name:'Mistletoe Trail',icon:'🌿',colors:['#24cb7a','#adf086','#ff526c'],price:520,rarity:'epic',desc:'Evergreen and berry-red streaks follow your hits.'},
+ {id:'holiday_giftwrap',type:'trail',name:'Gift Wrap Trail',icon:'🎁',colors:['#ff4986','#ffd470','#9f78ff'],price:600,rarity:'epic',desc:'A burst of ribbon-colored particles on impact.'},
+ {id:'holiday_aurora',type:'trail',name:'Aurora Noel Trail',icon:'🌌',colors:['#44f6c7','#5b95ff','#c68bff'],price:950,rarity:'legendary',desc:'Northern lights in mint, blue, and violet.'}
 ];
-SKINS.push({id:ITEMS[0].id,name:ITEMS[0].name,price:ITEMS[0].price,color:ITEMS[0].color,desc:ITEMS[0].desc,rarity:ITEMS[0].rarity,limitedEdition:true});
-TRAILS.push(...ITEMS.filter(x=>x.type==='trail').map(x=>({id:x.id,name:x.name,price:x.price,grad:x.grad,desc:x.desc,rarity:x.rarity,limitedEdition:true})));
+for (const item of ITEMS) {
+  item.limitedEdition = true;
+  if (item.type === 'skin') SKINS.push(item);
+  else {
+    item.grad ||= 'linear-gradient(90deg,' + item.colors.join(',') + ')';
+    TRAILS.push(item);
+  }
+}
 const originalRenderShop=renderShop;
 const tabs=document.querySelector('.shop-tabs');
 const holidayTab=document.createElement('button');holidayTab.type='button';holidayTab.className='shop-tab holiday-shop-tab';holidayTab.dataset.tab='holiday';holidayTab.textContent='🎄 Christmas Gifts';tabs.appendChild(holidayTab);
@@ -11045,13 +11145,19 @@ const questDefs=[
 let questData={matches:0,wins:0,specials:0,claimed:[]};
 try{const saved=JSON.parse(localStorage.getItem(questKey)||'null');if(saved&&typeof saved==='object')questData={...questData,...saved,claimed:Array.isArray(saved.claimed)?saved.claimed:[]};}catch(e){}
 const saveQuests=()=>{try{localStorage.setItem(questKey,JSON.stringify(questData));}catch(e){}};
-const eventOpen=()=>Date.now()<END_AT.getTime();
+const eventOpen=()=>Date.now()<END_AT;
+function holidayCountdownText() {
+  const seconds = Math.max(0, Math.ceil((END_AT - Date.now()) / 1000));
+  if (!seconds) return 'EVENT ENDED · ' + END_LABEL.toUpperCase();
+  const pad = n => String(n).padStart(2, '0');
+  return 'ENDS IN ' + Math.floor(seconds / 86400) + 'D ' + pad(Math.floor(seconds / 3600) % 24) + 'H ' +
+    pad(Math.floor(seconds / 60) % 60) + 'M ' + pad(seconds % 60) + 'S';
+}
 function renderHolidayShop(){
  const body=document.getElementById('shopBody'),featured=document.getElementById('shopFeaturedBanner');if(featured)featured.style.display='none';
- const remain=Math.max(0,END_AT-Date.now()),days=Math.floor(remain/86400000),hours=Math.floor(remain%86400000/3600000),mins=Math.floor(remain%3600000/60000),secs=Math.floor(remain%60000/1000);
  body.replaceChildren();
- const hero=document.createElement('section');hero.className='holiday-hero';hero.innerHTML='<div class="holiday-kicker">🎁 Seasonal event · limited edition</div><h2 class="holiday-title">Christmas Gifts Limited Edition</h2><div class="holiday-sub">Festive cosmetics and holiday quests. Items are available until December 31, 2027.</div><div class="holiday-countdown" id="holidayCountdown"></div>';body.appendChild(hero);
- hero.querySelector('#holidayCountdown').textContent=eventOpen()?`ENDS IN ${days}D ${String(hours).padStart(2,'0')}H ${String(mins).padStart(2,'0')}M ${String(secs).padStart(2,'0')}S`:'EVENT ENDED · DEC 31, 2027';
+ const hero=document.createElement('section');hero.className='holiday-hero';hero.innerHTML='<div class="holiday-kicker">🎁 Seasonal event · limited edition</div><h2 class="holiday-title">Christmas Gifts Limited Edition</h2><div class="holiday-sub">Festive cosmetics and holiday quests through '+END_LABEL+' (Toronto time).</div><div class="holiday-countdown" id="holidayCountdown"></div>';body.appendChild(hero);
+ hero.querySelector('#holidayCountdown').textContent=holidayCountdownText();
  if(!eventOpen()){const closed=document.createElement('div');closed.className='holiday-closed';closed.textContent='The holiday event has ended. Previously unlocked gifts stay in your collection.';body.appendChild(closed);}
  const itemTitle=document.createElement('h3');itemTitle.className='holiday-section-title';itemTitle.textContent='🎄 LIMITED EDITION GIFTS';body.appendChild(itemTitle);
  const grid=document.createElement('div');grid.className='shop-grid';body.appendChild(grid);
@@ -11076,7 +11182,13 @@ checkGameOver=function(){const wasPlaying=gameState==='playing';const result=che
 const doAttackOriginal=Fighter.prototype.doAttack;Fighter.prototype.doAttack=function(type,enemies,duration,cooldown){const result=doAttackOriginal.apply(this,arguments);if(type==='special'&&this.isPlayer&&eventOpen()){questData.specials=Math.min(questDefs[2].goal,(Number(questData.specials)||0)+1);saveQuests();if(activeShopTab==='holiday')renderHolidayShop();}return result;};
 // Remove the seasonal cosmetics from the everyday catalog; they are still equipped normally.
 let holidayWasOpen=eventOpen();
-const countdownTimer=setInterval(()=>{if(activeShopTab!=='holiday'||!document.getElementById('shop-screen').classList.contains('active'))return;const nowOpen=eventOpen();if(nowOpen!==holidayWasOpen){holidayWasOpen=nowOpen;renderHolidayShop();return;}const el=document.getElementById('holidayCountdown');if(!el)return;const left=Math.max(0,END_AT-Date.now()),d=Math.floor(left/86400000),h=Math.floor(left%86400000/3600000),m=Math.floor(left%3600000/60000),sec=Math.floor(left%60000/1000);el.textContent=nowOpen?`ENDS IN ${d}D ${String(h).padStart(2,'0')}H ${String(m).padStart(2,'0')}M ${String(sec).padStart(2,'0')}S`:'EVENT ENDED · DEC 31, 2027';},1000);
+setInterval(()=>{
+  if(activeShopTab!=='holiday'||!document.getElementById('shop-screen').classList.contains('active'))return;
+  const nowOpen=eventOpen();
+  if(nowOpen!==holidayWasOpen){holidayWasOpen=nowOpen;renderHolidayShop();return;}
+  const countdown=document.getElementById('holidayCountdown');
+  if(countdown)countdown.textContent=holidayCountdownText();
+},1000);
 })();
 </script><style id="first-run-tutorial-style">
 #firstRunTutorial{position:fixed;inset:0;z-index:11001;display:none;align-items:center;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));background:rgba(5,8,20,.84);backdrop-filter:blur(12px);}
@@ -11638,25 +11750,227 @@ document.getElementById('howToPlayBtn')?.addEventListener('click',()=>openIfFirs
 #pass-screen .npTile.fighter-reward .np-reward-name{color:#9ef5ff!important}
 @media(max-width:760px){#pass-screen .new-pass-hero{grid-template-columns:1fr!important}#pass-screen .new-pass-hero .np-offer,#pass-screen .new-pass-hero .npBenefits{min-height:110px!important;border-radius:10px!important}#pass-screen .npProgress{grid-template-columns:1fr 1.3fr!important}#pass-screen .np-next-reward{grid-column:1/-1}#pass-screen .npTracks{grid-template-columns:51px minmax(0,1fr)!important;padding:5px!important}#pass-screen .npLabels{grid-template-rows:82px 82px!important}}
 @media(max-width:460px){#pass-screen .npProgress{grid-template-columns:1fr!important}#pass-screen .npTile{width:66px!important}#pass-screen .npTile button{width:62px!important}}
-#pass-screen.active{display:block!important;min-height:100vh!important;min-height:100dvh!important;height:auto!important;box-sizing:border-box!important}
-#pass-screen{overflow-x:hidden!important;overflow-y:auto!important}
-#pass-screen #npPage{min-height:calc(100dvh - 24px);box-sizing:border-box;display:flex;flex-direction:column}
-#pass-screen .new-pass-bar{flex:0 0 auto}
-#pass-screen .new-pass-hero{flex:0 0 auto}
-#pass-screen .npProgress{flex:0 0 auto}
-#pass-screen .npTrackTitle{flex:0 0 auto;margin-top:10px!important}
-#pass-screen .npTracks{flex:1 0 auto;min-height:270px;box-sizing:border-box}
-#pass-screen .npLabels{grid-template-rows:128px 128px!important}
-#pass-screen #npScroll>div{height:128px!important;gap:9px!important}
-#pass-screen #npScroll>div:before{top:62px!important}
-#pass-screen .npTile{width:98px!important;height:120px!important;gap:4px!important}
-#pass-screen .npTile button{width:91px!important;height:105px!important;padding:7px 4px!important;gap:5px!important;border-radius:10px!important}
-#pass-screen .np-tier-number{font-size:.52rem!important}
-#pass-screen .np-reward-icon{font-size:23px!important}
-#pass-screen .np-reward-name{max-width:82px!important;font-size:.62rem!important;line-height:1.1!important}
-#pass-screen .np-reward-state{font-size:.49rem!important}
-@media(max-width:760px){#pass-screen #npPage{min-height:calc(100dvh - 24px)}#pass-screen .npTracks{min-height:240px}#pass-screen .npLabels{grid-template-rows:112px 112px!important}#pass-screen #npScroll>div{height:112px!important}#pass-screen #npScroll>div:before{top:54px!important}#pass-screen .npTile{width:86px!important;height:106px!important}#pass-screen .npTile button{width:79px!important;height:92px!important}}
-@media(max-width:460px){#pass-screen #npPage{min-height:calc(100dvh - 24px)}#pass-screen .npTracks{min-height:220px}#pass-screen .npLabels{grid-template-rows:102px 102px!important}#pass-screen #npScroll>div{height:102px!important}#pass-screen #npScroll>div:before{top:49px!important}#pass-screen .npTile{width:76px!important;height:96px!important}#pass-screen .npTile button{width:70px!important;height:82px!important}}
+#pass-screen{--pass-row:clamp(142px,20dvh,176px);overflow-x:hidden!important;overflow-y:auto!important}
+#pass-screen .new-pass-bar,#pass-screen #npPage{width:min(1240px,100%);box-sizing:border-box}
+#pass-screen [hidden]{display:none!important}
+#pass-screen .new-pass-bar button{min-height:36px}
+#pass-screen .new-pass-hero .np-offer{padding:18px clamp(12px,2vw,30px)!important;background:radial-gradient(ellipse at 12% 70%,#9140ff80,transparent 48%),repeating-linear-gradient(128deg,transparent 0 55px,#a46aff16 55px 59px,transparent 59px 77px),linear-gradient(110deg,#191032,#32145b,#190f2e)!important}
+#pass-screen .new-pass-hero h1{font-size:clamp(2rem,4vw,3.5rem)!important}
+#pass-screen .np-offer-copy p{font-size:.84rem!important;line-height:1.4!important}
+#pass-screen .np-season-state,#pass-screen .np-season-tag{font-size:.65rem!important}
+#pass-screen .np-ben-card{min-height:74px!important;justify-content:center}
+#pass-screen .np-ben-card span{font-size:.72rem!important}
+#pass-screen .npProgress{grid-template-columns:auto minmax(0,1fr) minmax(180px,.85fr)!important;padding:10px 12px!important}
+#pass-screen .npProgress::before{content:none}
+#pass-screen .np-tier-badge{padding:8px 10px!important;font-size:.75rem!important}
+#pass-screen .np-tier-badge b{font-size:1.4rem!important}
+#pass-screen #passTierLabel,#pass-screen #passSummary{font-size:.74rem!important}
+#pass-screen #passSummary:empty{display:none}
+#pass-screen .np-next-reward{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px!important;min-height:44px;padding:6px 10px!important;background:linear-gradient(120deg,#34251c,#23192e)!important}
+#pass-screen #passNextReward{min-width:0;display:grid;gap:3px}
+#pass-screen #passNextReward small{font-size:.62rem!important}
+#pass-screen #passNextReward b{color:#fff0c0!important;font-size:.82rem!important;white-space:normal}
+#pass-screen .np-track-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 7px}
+#pass-screen .npTrackTitle{margin:0!important;font-size:1rem!important;text-transform:uppercase}
+#pass-screen .np-track-controls{display:flex;gap:6px}
+#pass-screen .np-track-controls button,#pass-screen #passClaimNext{min-width:42px;min-height:38px;padding:5px 10px;border:1px solid #7651a6;border-radius:8px;background:#291a43;color:#f4eaff;font:800 .88rem Rajdhani,Arial,sans-serif;cursor:pointer}
+#pass-screen .np-track-controls button:disabled{opacity:.45;cursor:default}
+#pass-screen .np-track-controls button:focus-visible,#pass-screen #passClaimNext:focus-visible{outline:2px solid #ffe28e;outline-offset:2px}
+#pass-screen #passClaimNext{border-color:#ffe18b;background:#ffda73;color:#301b09}
+#pass-screen .npTracks{grid-template-columns:76px minmax(0,1fr)!important;padding:8px!important}
+#pass-screen .npLabels{grid-template-rows:repeat(2,var(--pass-row))!important;gap:0}
+#pass-screen .npLabels b{padding:6px 3px;font-size:.65rem!important}
+#pass-screen #npScroll{min-width:0}
+#pass-screen #npScroll>div{height:var(--pass-row)!important;gap:9px!important;box-sizing:border-box;padding:5px!important}
+#pass-screen #npScroll>div:before{top:50%!important}
+#pass-screen .npTile{width:clamp(96px,11vw,126px)!important;height:100%!important;grid-template-rows:16px minmax(0,1fr);gap:4px!important}
+#pass-screen .npTile button{box-sizing:border-box;width:100%!important;height:100%!important;padding:7px 5px!important;gap:5px!important;border-radius:10px!important}
+#pass-screen .np-tier-number{font-size:.68rem!important}
+#pass-screen .npTile.my-tier .np-tier-number{padding:1px 7px;border-radius:5px;background:#6a35ae;color:#fff!important}
+#pass-screen .np-reward-icon{font-size:26px!important}
+#pass-screen .np-reward-name{max-width:100%!important;font-size:.78rem!important;line-height:1.1!important}
+#pass-screen .np-reward-state{font-size:.62rem!important}
+#pass-screen .npTile button:disabled{opacity:.84}
+#pass-screen #npScroll .npTile.claimed button{background:#182f2e!important;border-color:#508b76!important}
+#pass-screen #npScroll .npTile.fighter-reward:not(.claimed) button{background:linear-gradient(150deg,#193850,#201642)!important;border-color:#9b83ef!important}
+@media(max-width:760px){
+  #pass-screen .npProgress{grid-template-columns:auto minmax(0,1fr)!important}
+  #pass-screen .np-next-reward{grid-column:1/-1}
+  #pass-screen .npTracks{grid-template-columns:60px minmax(0,1fr)!important;padding:5px!important}
+}
+@media(max-width:460px){
+  #pass-screen{--pass-row:128px}
+  #pass-screen .npTracks{grid-template-columns:51px minmax(0,1fr)!important}
+  #pass-screen .npLabels b{font-size:.56rem!important;letter-spacing:0!important}
+  #pass-screen .new-pass-bar button{padding:6px 9px!important}
+}
+</style>
+<style id="daily-shop-box-style">
+.daily-box-panel,.daily-box-dialog{--drop-color:#c385ff;color:#f6edff;border:1px solid #9f69d6;background:radial-gradient(ellipse at 20% 24%,#59348b,#1b1230 60%,#110b1d);border-radius:18px}
+.daily-box-panel{box-sizing:border-box;display:grid;grid-template-columns:minmax(160px,.7fr) minmax(0,1fr);align-items:center;gap:18px;width:min(860px,100%);margin:0 auto;padding:clamp(14px,4vw,34px);text-align:left}
+.daily-box-copy h2,.daily-box-dialog h2{font:400 clamp(2rem,5vw,3rem)/1 Bangers,Impact,sans-serif;letter-spacing:1.5px;margin:0 0 8px}
+.daily-box-copy p,.daily-box-dialog p{color:#e1cbf1;font-size:1rem;margin:.5rem 0}
+.daily-box-pool{grid-column:1/-1}
+.daily-box-pool h3{margin:0 0 10px;font-size:1.12rem}
+#dailyBoxPool{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;align-items:start}
+#dailyBoxPool details{background:#100b1cb8;border:1px solid #7954a4;border-top:3px solid var(--drop-color);border-radius:10px;padding:10px}
+#dailyBoxPool summary{cursor:pointer}
+#dailyBoxPool summary b{color:var(--drop-color)}
+#dailyBoxPool summary span{display:block;margin-top:4px;color:#eee4ff;font-size:.86rem;font-weight:700}
+#dailyBoxPool details p{color:#ded1ef;font-size:.88rem;line-height:1.45;margin:8px 0 0}
+.daily-box-button{cursor:pointer;min-height:44px;padding:8px 20px;border:1px solid #f2ceff;border-radius:10px;background:linear-gradient(125deg,#a656ed,#7134bc);color:white;font:900 1rem Rajdhani,Arial,sans-serif}
+.daily-box-button:disabled{opacity:.55;cursor:default}
+.daily-box-stage{position:relative;display:grid;place-items:center;min-height:190px}
+.daily-box-crate{
+  --box-light:color-mix(in srgb,var(--drop-color) 58%,#fff);
+  --box-mid:color-mix(in srgb,var(--drop-color) 55%,#252044);
+  position:relative;z-index:1;display:block;width:148px;height:94px;margin-top:27px;
+  border:4px solid #120e26;border-radius:10px 10px 22px 22px;
+  background:linear-gradient(110deg,#fff4 0 11%,transparent 11% 76%,#150e3955 77%),linear-gradient(165deg,var(--box-light),var(--box-mid) 47%,#271e4d 100%);
+  box-shadow:inset 0 -9px #160f2c88,0 10px #100b20,0 18px 23px #0008;
+}
+.daily-box-crate::before,.daily-box-crate::after{content:"";position:absolute;bottom:0;width:23px;height:27px;border:3px solid #171127;background:radial-gradient(circle at 50% 42%,#fff1b8 0 2px,#806038 3px 4px,transparent 5px),linear-gradient(135deg,#ffe7a5,#c18a4d 52%,#7b5243);box-shadow:inset 0 2px #fff5}
+.daily-box-crate::before{left:-4px;border-radius:5px 6px 5px 17px}
+.daily-box-crate::after{right:-4px;border-radius:6px 5px 17px 5px}
+.daily-box-rim{position:absolute;inset:-5px 4px auto;height:18px;border:3px solid #100d23;border-radius:46%;background:#161026;box-shadow:inset 0 3px 4px #0009}
+.daily-box-lid{
+  position:absolute;z-index:2;inset:-25px -8px auto;height:39px;border:4px solid #120e26;border-radius:21px 21px 7px 7px;
+  background:linear-gradient(115deg,transparent 17%,#ffffff62 18% 22%,#ffffff20 23% 29%,transparent 30%),linear-gradient(to bottom,var(--box-light) 0 39%,var(--box-mid) 43% 78%,#20173b 82%);
+  box-shadow:inset 0 3px #fff6,inset 0 -4px #100b2699,0 3px #100b20;
+  transform-origin:50% 4px;
+}
+.daily-box-emblem{
+  position:absolute;z-index:3;left:50%;top:3px;translate:-50%;width:61px;height:62px;
+  display:grid;place-items:center;background:#160f2b;
+  clip-path:polygon(50% 0,92% 17%,98% 69%,50% 100%,2% 69%,8% 17%);
+}
+.daily-box-emblem::before,.daily-box-emblem::after{content:"";position:absolute;clip-path:inherit}
+.daily-box-emblem::before{inset:4px;background:linear-gradient(135deg,#fff0b3,#ffd171 41%,#a96534 77%,#ffe39c)}
+.daily-box-emblem::after{inset:10px;background:radial-gradient(circle at 37% 20%,var(--box-light),var(--box-mid) 46%,#211643 80%)}
+.daily-box-emblem span{z-index:1;color:#fff4ca;font:900 31px/1 Arial,sans-serif;text-shadow:0 2px #302045,0 0 9px var(--drop-color)}
+.daily-box-dialog{
+  position:fixed;inset:0;box-sizing:border-box;margin:0;
+  width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;
+  padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  border:0;border-radius:0;box-shadow:none;text-align:center;overflow:auto;overscroll-behavior:contain;
+  background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--drop-color) 26%,#211734),#150f25 58%,#080610);
+}
+.daily-box-dialog[open]{display:flex;flex-direction:column;align-items:center}
+.daily-box-dialog > *{flex:none}
+.daily-box-dialog > h2{margin-top:auto;font-size:clamp(2.4rem,6vw,5rem)}
+.daily-box-dialog > form{margin-bottom:auto}
+.daily-box-dialog::backdrop{background:#080610}
+.daily-box-dialog .daily-box-stage{width:min(100%,850px);min-height:clamp(122px,38dvh,410px);isolation:isolate}
+.daily-box-tap{width:100%;padding:0;border:0;border-radius:14px;background:none;cursor:pointer;touch-action:manipulation}
+.daily-box-tap:focus-visible{outline:2px solid var(--drop-color);outline-offset:3px}
+.daily-box-tap:disabled{cursor:default}
+.daily-box-tap .daily-box-crate{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--drop-color) 44%,transparent))}
+.daily-box-tap:not(:disabled):active .daily-box-crate{translate:0 6px;filter:brightness(1.16)}
+.daily-box-tap .daily-box-crate i{z-index:2}
+.daily-box-rays{position:absolute;top:50%;left:50%;width:min(90vw,82dvh,760px);aspect-ratio:1;translate:-50% -50%;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 12deg,transparent 0 10deg,var(--drop-color) 12deg 19deg,transparent 21deg 30deg);mask-image:radial-gradient(circle,#000 10%,#0009 36%,transparent 66%)}
+.daily-box-taps{display:flex;justify-content:center;gap:7px;margin:3px 0 9px}
+.daily-box-taps span{width:27px;height:7px;border-radius:99px;background:#625478}
+.daily-box-taps span.used{background:var(--drop-color);box-shadow:0 0 12px color-mix(in srgb,var(--drop-color) 65%,transparent);animation:dailyBoxPip .34s ease-out both}
+.daily-box-dialog.revealed:not(.taps-complete) .daily-box-taps{visibility:hidden}
+#dailyBoxTapStatus:empty{display:none}
+.daily-box-dialog .daily-box-stage::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse, color-mix(in srgb,var(--drop-color) 65%,transparent),transparent 65%);opacity:.18;pointer-events:none}
+.daily-box-dialog.tapped .daily-box-crate{animation:dailyBoxTap .32s cubic-bezier(.2,.7,.25,1) both}
+.daily-box-dialog.upgraded .daily-box-crate{animation:dailyBoxUpgrade .42s ease-out both}
+.daily-box-dialog.upgraded h2{color:var(--drop-color);animation:dailyBoxTitle .4s ease-out both}
+.daily-box-dialog.upgraded .daily-box-stage::before{animation:dailyBoxBloom .62s ease-out both}
+.daily-box-dialog.upgraded .daily-box-rays{animation:dailyBoxUpgradeRays .48s ease-out both}
+.daily-box-dialog.revealed h2{color:var(--drop-color);animation:dailyBoxTitle .4s .17s ease-out both}
+.daily-box-dialog.revealed .daily-box-stage::before{animation:dailyBoxBloom .74s .13s ease-out both}
+.daily-box-dialog.revealed .daily-box-rays{animation:dailyBoxRevealRays 1.05s .13s ease-out both}
+.daily-box-dialog.revealed .daily-box-crate{animation:dailyBoxImpact .58s ease-out both}
+.daily-box-dialog.revealed .daily-box-rim{background:linear-gradient(var(--drop-color),#21102f);box-shadow:0 0 14px var(--drop-color)}
+.daily-box-dialog.revealed .daily-box-crate i{animation:dailyBoxLid .46s .12s cubic-bezier(.15,.8,.25,1) both}
+.daily-box-dialog.revealed .daily-box-crate b{animation:dailyBoxLatch .38s .12s ease-out both}
+.daily-box-wave{position:absolute;top:50%;left:50%;width:110px;height:110px;translate:-50% -50%;border:3px solid var(--drop-color);border-radius:50%;opacity:0;pointer-events:none}
+.daily-box-dialog.tapped .daily-box-wave{animation:dailyBoxTapWave .28s ease-out both}
+.daily-box-dialog.upgraded .daily-box-wave{animation:dailyBoxWave .48s ease-out both}
+.daily-box-dialog.revealed .daily-box-wave{animation:dailyBoxOpenWave .7s .13s ease-out both}
+.daily-box-contact{position:absolute;z-index:3;pointer-events:none}
+.daily-box-contact::before{content:"";position:absolute;inset:-12px;width:24px;height:24px;border:2px solid var(--drop-color);border-radius:50%;opacity:0}
+.daily-box-contact i{position:absolute;top:-2px;left:-2px;width:11px;height:4px;border-radius:999px;background:var(--drop-color);opacity:0}
+.daily-box-contact i:nth-child(2n){width:5px;background:#fff0cc}
+.daily-box-dialog.hit .daily-box-contact::before{animation:dailyBoxContactRing .36s ease-out both}
+.daily-box-dialog.hit .daily-box-contact i{animation:dailyBoxContactSpark .38s ease-out both}
+.daily-box-burst{position:absolute;inset:0;pointer-events:none}
+.daily-box-burst span{position:absolute;top:50%;left:50%;width:8px;height:8px;border-radius:2px;background:var(--drop-color);opacity:0}
+.daily-box-burst span:nth-child(3n){width:5px;height:13px;background:#fff2cf}
+.daily-box-dialog.revealed .daily-box-burst span{animation:dailyBoxBurst .85s .14s ease-out both}
+.daily-box-dialog.revealed .daily-box-burst span:nth-child(3n){animation-delay:.2s}
+#dailyBoxPrize{display:flex;justify-content:center;gap:10px;width:min(100%,520px);margin:0 0 14px}
+#dailyBoxPrize:empty{display:none}
+.daily-box-prize-card{box-sizing:border-box;display:grid;place-content:center;gap:3px;width:min(44%,170px);min-height:94px;padding:8px;border:1px solid var(--drop-color);border-radius:12px;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--prize-tint,var(--drop-color)) 24%,#211535),#161023);color:#fff;animation:dailyBoxPrize .45s .24s ease-out both}
+.daily-box-prize-card + .daily-box-prize-card{animation-delay:.36s}
+.daily-box-prize-card span{font-size:1.85rem;line-height:1}
+.daily-box-prize-card small{color:#d8bae9}
+@keyframes dailyBoxTap{24%{transform:translateY(9px) rotate(-5deg) scale(1.14,.84)}54%{transform:translateY(-10px) rotate(4deg) scale(.93,1.1)}78%{transform:translateY(2px) rotate(-2deg) scale(1.03,.98)}}
+@keyframes dailyBoxPip{35%{transform:scale(1.3,1.55);filter:brightness(1.45)}}
+@keyframes dailyBoxContactRing{from{opacity:.78;transform:scale(.55)}to{opacity:0;transform:scale(2.6)}}
+@keyframes dailyBoxContactSpark{0%{opacity:.95;transform:rotate(var(--spark-angle)) translateX(7px) scale(1.1)}100%{opacity:0;transform:rotate(var(--spark-angle)) translateX(49px) scale(.25)}}
+@keyframes dailyBoxUpgrade{35%{transform:translateY(-18px) rotate(-5deg) scale(1.12)}70%{transform:translateY(3px) rotate(3deg) scale(1.05,.95)}}
+@keyframes dailyBoxUpgradeRays{0%{opacity:0;transform:scale(.4) rotate(-18deg)}30%{opacity:.55}100%{opacity:0;transform:scale(1.03) rotate(12deg)}}
+@keyframes dailyBoxRevealRays{0%{opacity:0;transform:scale(.4) rotate(-22deg)}35%{opacity:.72}100%{opacity:.27;transform:scale(1.15) rotate(9deg)}}
+@keyframes dailyBoxBloom{from{opacity:.96;transform:scale(.72)}to{opacity:.37;transform:scale(1.13)}}
+@keyframes dailyBoxImpact{0%{transform:none}21%{transform:translateY(7px) scale(1.13,.85)}43%{transform:translateY(-16px) scale(.96,1.13)}72%{transform:translateY(3px) scale(1.04,.96)}100%{transform:none}}
+@keyframes dailyBoxTitle{from{opacity:.6;transform:scale(.8)}60%{transform:scale(1.08)}to{opacity:1;transform:none}}
+@keyframes dailyBoxLid{60%{transform:translate(-13px,-53px) rotate(-24deg)}100%{transform:translate(-8px,-40px) rotate(-17deg)}}
+@keyframes dailyBoxLatch{60%{transform:translate(7px,11px) rotate(26deg)}100%{transform:translate(9px,8px) rotate(16deg)}}
+@keyframes dailyBoxTapWave{0%{opacity:.5;transform:scale(.65)}100%{opacity:0;transform:scale(1.45)}}
+@keyframes dailyBoxWave{0%{opacity:.8;transform:scale(.4)}100%{opacity:0;transform:scale(2.7)}}
+@keyframes dailyBoxOpenWave{0%{opacity:.9;transform:scale(.38)}100%{opacity:0;transform:scale(3.25)}}
+@keyframes dailyBoxBurst{0%{opacity:0;transform:rotate(var(--turn)) translateX(24px)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--turn)) translateX(var(--travel)) rotate(65deg)}}
+@keyframes dailyBoxPrize{0%{opacity:0;transform:translateY(18px) scale(.81)}62%{opacity:1;transform:translateY(-3px) scale(1.04)}100%{opacity:1;transform:none}}
+@media(max-width:550px){.daily-box-panel{grid-template-columns:1fr;gap:6px}.daily-box-panel .daily-box-stage{min-height:135px}}
+@media(min-width:600px) and (min-height:620px){.daily-box-dialog .daily-box-crate{scale:1.45}.daily-box-dialog .daily-box-wave{width:150px;height:150px}}
+@media(prefers-reduced-motion:reduce){.daily-box-dialog *,.daily-box-dialog .daily-box-stage::before,.daily-box-dialog .daily-box-contact::before{animation:none!important}.daily-box-dialog.revealed .daily-box-crate i{transform:translateY(-24px)}}
+</style>
+<style id="fighter-mastery-dashboard">
+#mastery-screen{--fighter-accent:#a081ff;padding:clamp(10px,3vw,28px);overflow:auto;overscroll-behavior:contain;background:#090514d9}
+#mastery-screen .mastery-box{box-sizing:border-box;width:min(100%,890px);max-width:none;max-height:100%;overflow:auto;padding:clamp(14px,3vw,26px);gap:15px;align-items:stretch;border:1px solid #805bb7!important;border-radius:18px}
+#mastery-screen .mastery-box>*{flex:none}
+.mastery-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mastery-header h2{margin:0;color:#fcf6ff;font:800 clamp(1.55rem,4vw,2.3rem)/1 Rajdhani,Arial,sans-serif}
+#mastery-screen .mastery-close-x{align-self:auto;margin:0;min-width:42px;min-height:42px;color:#f6eaff;background:#251638;border:1px solid #7352a0;border-radius:9px}
+#masteryRoster{display:flex;gap:8px;padding:4px 3px 8px;overflow-x:auto;scrollbar-color:#8658bc #211332}
+#masteryRoster button,#masteryRewards button{background:#191128;color:#f7eeff;border:1px solid #68508a;border-radius:9px;font:700 .95rem/1.2 Rajdhani,Arial,sans-serif}
+#masteryRoster button{flex:0 0 118px;display:grid;text-align:left;gap:4px;padding:8px;min-height:52px;cursor:pointer}
+#masteryRoster button[aria-pressed=true]{background:#382051;border-color:#c18dff;box-shadow:inset 0 -2px #c18dff}
+#masteryRoster small,#masteryRewards small{color:#dfcaef}
+.mastery-dashboard{display:grid;grid-template-columns:1.16fr 1fr;gap:12px}
+.mastery-fighter,.mastery-reward-panel{min-width:0;border:1px solid #694a8d;border-radius:13px;padding:clamp(12px,2vw,20px)}
+.mastery-fighter{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:center;gap:13px;background:radial-gradient(ellipse at top left,color-mix(in srgb,var(--fighter-accent) 38%,#241738),#150e24 70%)}
+.mastery-fighter .mastery-char-icon{display:grid;place-items:center;width:72px;height:72px;font-size:43px;background:#160e23;border:1px solid var(--fighter-accent);border-radius:15px}
+.mastery-fighter .mastery-char-name{margin:0 0 4px;font:800 clamp(1.4rem,4vw,2rem)/1.1 Rajdhani,Arial,sans-serif;overflow-wrap:anywhere}
+#masteryPrestigeTag{color:#e9d8fc;font-weight:700}
+.mastery-fighter .mastery-level-row,.mastery-fighter .mastery-xp-label,#masteryLevels,#masteryXpSources{grid-column:1/-1}
+.mastery-fighter .mastery-level-num{min-width:48px;color:#e8d6fe}
+.mastery-fighter .mastery-xp-bar{background:linear-gradient(90deg,#963dff,#f1bcff)}
+.mastery-fighter .mastery-xp-label,#masteryXpSources{color:#e3d3ef;text-align:left}
+#masteryLevels{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;list-style:none;margin:0;padding:0}
+#masteryLevels li{display:grid;place-items:center;min-height:26px;border:1px solid #61487d;border-radius:5px;background:#201530;color:#d2bfdc;font-size:.72rem;font-weight:800}
+#masteryLevels li.reached{background:#503079;color:#fff}
+#masteryLevels li[aria-current]{border-color:#f0c4ff;box-shadow:inset 0 -2px #e5adff}
+.mastery-reward-panel{background:#1b112b}
+.mastery-reward-panel h3{margin:0 0 8px;color:#fff;font-size:1.05rem}
+#masteryRewards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}
+#masteryRewards button{display:grid;justify-items:center;gap:5px;padding:8px 3px;min-height:70px}
+#masteryRewards button span{color:#ffdd8e}
+#masteryRewards button:not(:disabled){cursor:pointer;border-color:#ffda82;background:#39284c}
+#masteryRewards button:disabled{opacity:.75}
+#masteryPrestigeTrack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#masteryPrestigeTrack span{text-align:center;padding:6px 2px;border:1px solid #665180;border-radius:6px;font-size:.75rem;color:#d9c5eb}
+#masteryPrestigeTrack span.done{border-color:var(--prestige-accent);color:var(--prestige-accent)}
+#masteryPrestigeHint{font-size:.83rem;color:#dbc9ed;margin:9px 0 3px}
+#mastery-screen .mastery-prestige-btn{width:100%;background:linear-gradient(110deg,#7b35c7,#a34ee1);box-shadow:none;font:800 1rem Rajdhani,Arial,sans-serif;min-height:42px;border-radius:8px}
+#mastery-screen .mastery-prestige-btn:disabled{opacity:.62;transform:none}
+#mastery-screen button:focus-visible{outline:2px solid #ffe398;outline-offset:2px}
+#masteryFeedback{color:#f9dfa1;font-weight:800;min-height:1.15em}
+@media(max-width:600px){.mastery-dashboard{grid-template-columns:1fr}#mastery-screen .mastery-box{gap:10px}}
+@media(prefers-reduced-motion:reduce){#mastery-screen .mastery-box{animation:none}#mastery-screen .mastery-xp-bar,#mastery-screen .mastery-prestige-btn{transition:none}}
 </style>
 </body>
 
