@@ -507,6 +507,7 @@ body { font-family: 'Rajdhani', sans-serif; color: var(--color-text); display: f
   border: 2px solid rgba(255,200,0,0.4); border-radius: 24px; padding: 6px 16px;
   font-family: 'Bangers', cursive; font-size: 1.1rem; color: #ffdd44;
 }
+.shop-gems { display:flex;align-items:center;gap:6px;background:linear-gradient(120deg,#142b42,#261342);border:1.5px solid #74eaff;border-radius:24px;padding:6px 14px;color:#c7f8ff;font:900 1rem 'Rajdhani',sans-serif;text-shadow:0 0 12px #32dfff;box-shadow:0 0 16px #4fe7ff2b,inset 0 1px #ffffff38;white-space:nowrap }
 .shop-close-btn {
   padding: 8px 18px; border-radius: 24px; border: 2px solid var(--color-border);
   background: var(--color-surface); color: var(--color-text); cursor: pointer;
@@ -1387,6 +1388,15 @@ body.is-ipad .tc-actions { right:28px; bottom:28px; }
 #menu .ranked-bar-wrap {width:100%;height:13px;background:#050c1c;border:1px solid #344a6b;border-radius:99px;overflow:hidden;box-sizing:border-box;}
 #menu .ranked-bar {height:100%;width:0;background:linear-gradient(90deg,var(--rank-accent),#ffffff);border-radius:99px;box-shadow:0 0 16px var(--rank-accent);transition:width .3s;}
 #menu .ranked-next-tier-label {font:800 12px 'Rajdhani',sans-serif;color:#aec6e7;text-align:center;letter-spacing:.35px;}
+#menu .ranked-roadmap {width:100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:11px 7px 9px;box-sizing:border-box;border:1px solid #344868;border-radius:11px;background:linear-gradient(180deg,#0b1426,#101b30);}
+#menu .rank-road-step {position:relative;z-index:0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;color:#71829b;font:800 9px 'Rajdhani',sans-serif;letter-spacing:.35px;}
+#menu .rank-road-icon {width:30px;height:30px;display:grid;place-items:center;border:1px solid #42516a;border-radius:50%;background:#101827;filter:grayscale(1);opacity:.55;font-size:16px;transition:transform .18s,filter .18s,box-shadow .18s;}
+#menu .rank-road-step.reached .rank-road-icon {filter:none;opacity:1;border-color:color-mix(in srgb,var(--step-accent) 65%,#fff);}
+#menu .rank-road-step.current {color:#fff;}
+#menu .rank-road-step.current .rank-road-icon {transform:scale(1.13);box-shadow:0 0 0 3px color-mix(in srgb,var(--step-accent) 20%,transparent),0 0 16px color-mix(in srgb,var(--step-accent) 48%,transparent);}
+#menu .rank-road-name {position:relative;z-index:1;white-space:nowrap;}
+#menu .rank-road-link {position:absolute;z-index:-1;left:calc(50% + 17px);top:14px;width:calc(100% - 18px);height:2px;background:#34425a;}
+#menu .rank-road-step.reached .rank-road-link {background:linear-gradient(90deg,var(--step-accent),#40526d);}
 #menu .ranked-stats-row {width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;}
 #menu .ranked-stat-pill {min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 7px;border:1px solid #344868;background:#101d36;border-radius:9px;text-align:center;}
 #menu .ranked-stat-pill .rsp-label {font:800 10px 'Rajdhani',sans-serif;letter-spacing:.7px;color:#9eb4d2;}
@@ -1405,6 +1415,10 @@ body.is-ipad .tc-actions { right:28px; bottom:28px; }
   #menu .ranked-stat-pill .rsp-label {font-size:9px;letter-spacing:0;}
   #menu .ranked-stat-pill .rsp-val {font-size:12px;}
   #menu .ranked-queue-btn {min-height:44px;}
+  #menu .ranked-roadmap {padding:9px 3px 7px;gap:1px;}
+  #menu .rank-road-icon {width:25px;height:25px;font-size:13px;}
+  #menu .rank-road-link {left:calc(50% + 14px);top:12px;width:calc(100% - 15px);}
+  #menu .rank-road-step {font-size:8px;letter-spacing:0;}
 }
 @media(max-height:620px){#menu .ranked-card{gap:7px;padding:11px!important}#menu .ranked-badge-wrap{width:50px;height:50px}#menu .ranked-badge-icon{font-size:27px}#menu .ranked-stat-pill{padding:7px}}
 
@@ -2764,6 +2778,7 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
   <div class="menu-topbar">
     <div class="menu-topbar-stats">
       <div class="coins-display" id="coinsDisplay">🪙 <span id="coinsVal">0</span></div>
+      <div class="shop-gems" id="menuGemsDisplay" aria-label="Gems">💎 <span id="menuGemsVal">0</span></div>
       <div class="trophy-display" id="trophyDisplay">🏆 <span id="trophyVal">0</span></div>
     </div>
     <button class="profile-open-btn" id="profileOpenBtn">👤</button>
@@ -2828,6 +2843,8 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
           <button class="cpu-btn" data-count="3">3</button>
         </div>
       </div>
+      <section class="rift-mode-choice"><label><input id="riftModeToggle" type="checkbox" checked><span>🌀 RIFT MODE</span></label><p>A portal opens mid-match, slows time, then tears the fight into a new arena. Casual offline matches only.</p></section>
+      <section class="rift-mode-choice chaos-mode-choice"><label><input id="quickChaosToggle" type="checkbox"><span>🎲 QUICK CHAOS</span></label><p>A quick random event every 20 seconds: low gravity, meteor rush, bounce blast, or speed burst. Casual offline matches only.</p></section>
     </div>
 
     <div class="menu-panel" data-panel="stage">
@@ -2878,24 +2895,25 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
           <div class="ranked-bar" id="rankedBar" style="width: 60%;"></div>
         </div>
         <div class="ranked-next-tier-label" id="rankedNextTierLabel">Next Tier: Silver (500 RP needed)</div>
+        <div class="ranked-roadmap" id="rankedRoadmap" aria-label="Season rank progression"></div>
 
         <div class="ranked-stats-row">
           <div class="ranked-stat-pill">
-            <span class="rsp-label">CURRENT STREAK</span>
+            <span class="rsp-label">SEASON RECORD</span>
+            <span class="rsp-val" id="rankedRecordVal">0 W · 0 L</span>
+          </div>
+          <div class="ranked-stat-pill">
+            <span class="rsp-label">WIN STREAK</span>
             <span class="rsp-val" id="rankedStreakVal">🔥 0</span>
           </div>
           <div class="ranked-stat-pill">
-            <span class="rsp-label">RANK PEAK</span>
+            <span class="rsp-label">CAREER PEAK</span>
             <span class="rsp-val" id="rankedPeakVal">🥇 GOLD</span>
-          </div>
-          <div class="ranked-stat-pill">
-            <span class="rsp-label">OPPONENT</span>
-            <span class="rsp-val">⚔️ CPU 1v1</span>
           </div>
         </div>
 
         <button class="ranked-queue-btn" id="rankedQueueBtn">⚔️ ENTER RANKED MATCH</button>
-        <p class="ranked-note">High stakes: Beat increasingly tough CPU rivals to gain RP. Losses deduct RP.</p>
+        <p class="ranked-note">Climb the season ladder against CPU rivals. Wins add 200 RP; losses remove 100 RP.</p>
       </div>
     </div>
 
@@ -2979,12 +2997,14 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
   <div class="shop-topbar">
     <h1 class="shop-title">🛒 SHOP</h1>
     <div class="shop-coins">🪙 <span id="shopCoinsVal">0</span></div>
+    <div class="shop-gems" id="shopGemsDisplay" aria-label="Gems">💎 <span id="shopGemsVal">0</span></div>
     <button class="shop-close-btn" id="shopCloseBtn">✕ Close</button>
   </div>
   <div class="shop-tabs">
     <button class="shop-tab active" data-tab="skins">🥋 Skins</button>
     <button class="shop-tab" data-tab="trails">✨ Trails</button>
     <button class="shop-tab" data-tab="powers">⚡ Powers · BETA</button>
+    <button class="shop-tab" data-tab="gems">💎 Gem Vault</button>
     <button class="shop-tab" data-tab="powerups">⚡ Power-ups</button>
     <button class="shop-tab" data-tab="titles">🏅 Titles</button>
     <button class="shop-tab" data-tab="customchars">🎨 Custom Characters</button>
@@ -3036,7 +3056,7 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
     <div style="font-size:3.2rem; filter:drop-shadow(0 0 16px rgba(255,34,68,0.6));">⚠️</div>
     <h2 style="font-family:'Bangers', cursive; font-size:1.8rem; color:#ff4466; letter-spacing:2px; margin:0; text-shadow:0 0 16px rgba(255,34,68,0.5);">RESET / DELETE ACCOUNT?</h2>
     <p style="font-size:0.92rem; color:#ffccd5; line-height:1.5; margin:0;">
-      Are you sure? This will <b style="color:#fff;">PERMANENTLY ERASE</b> all of your coins, skins, capes, unlocked weapons, career progress, trophies, ranked RP, and settings!
+      Are you sure? This will <b style="color:#fff;">PERMANENTLY ERASE</b> all of your coins, Gems, skins, capes, unlocked weapons, career progress, trophies, ranked RP, and settings!
     </p>
     <p style="font-size:0.8rem; color:#ff8899; margin:0; font-weight:700;">
       This action CANNOT be undone!
@@ -3072,12 +3092,18 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
     <button class="admin-panel-close" id="adminPanelClose">✕</button>
     <div class="admin-icon">🛠️</div>
     <h2>Admin Panel</h2>
-    <p class="admin-sub">Current: <span id="adminCurrentCoins">0</span> 🪙 &nbsp;|&nbsp; <span id="adminCurrentTrophies">0</span> 🏆</p>
+    <p class="admin-sub">Current: <span id="adminCurrentCoins">0</span> 🪙 &nbsp;|&nbsp; <span id="adminCurrentGems">0</span> 💎 &nbsp;|&nbsp; <span id="adminCurrentTrophies">0</span> 🏆</p>
 
     <div class="admin-field-row">
       <label>Coins to add</label>
       <input type="number" id="adminCoinsInput" class="admin-num-input" value="1000" min="0">
       <button class="admin-btn primary" id="adminGiveCoinsBtn">Give Coins</button>
+    </div>
+
+    <div class="admin-field-row admin-gem-control">
+      <label>💎 Rare premium Gems (admin grants only)</label>
+      <input type="number" id="adminGemsInput" class="admin-num-input" value="1" min="1" max="10000">
+      <button class="admin-btn primary" id="adminGiveGemsBtn">Grant Gems to This Account</button>
     </div>
 
     <div class="admin-field-row">
@@ -3111,6 +3137,7 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
       <div id="econSelected" class="econ-selected" hidden>
         <div class="econ-sel-name" id="econSelName"></div>
         <div class="admin-roster-add" style="margin-top:6px"><input type="number" id="econAmount" placeholder="Coins amount" min="1" max="1000000000"><button type="button" class="admin-btn primary" id="econGiveCoins">Give</button><button type="button" class="admin-btn danger" id="econTakeCoins">Remove</button></div>
+        <div class="admin-roster-add admin-gem-control" style="margin-top:8px"><input type="number" id="econGemsAmount" placeholder="Rare Gems" min="1" max="10000"><button type="button" class="admin-btn primary" id="econGiveGems">Give Gems</button><button type="button" class="admin-btn danger" id="econTakeGems">Remove Gems</button></div>
         <div class="admin-roster-add" style="margin-top:8px"><select id="econItemType" class="econ-select"><option value="skins">Skin</option><option value="trails">Trail</option><option value="capes">Cape</option><option value="powerups">Power-up</option><option value="titles">Title</option></select><select id="econItemId" class="econ-select"></select></div>
         <div class="admin-roster-add" style="margin-top:8px"><button type="button" class="admin-btn primary" id="econGiveItem">Give Item</button><button type="button" class="admin-btn danger" id="econTakeItem">Remove Item</button></div>
         <div class="admin-roster-add" style="margin-top:12px"><input type="text" id="econBanReason" placeholder="Ban reason (optional)" maxlength="80"></div>
@@ -3139,10 +3166,10 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
 <!-- FIGHT PASS -->
 <div id="pass-screen">
   <header class="new-pass-bar"><div class="np-tabs"><button id="npPass" class="np-tab active" type="button">♛ Pass</button><button id="npCodes" class="np-tab" type="button">🎁 Codes</button><button id="npShop" class="np-tab" type="button">🛒 Shop</button></div><div class="np-actions"><button id="passNextBtn" type="button">Next Reward ▸</button><button id="passClaimAllBtn" type="button">Claim All</button><button id="passCloseBtn" type="button" aria-label="Close Pass">✕</button></div></header>
-<div id="npPage"><div class="new-pass-hero"><section class="np-offer"><div class="npCrown" aria-hidden="true">♛</div><div class="np-offer-copy"><small>SEASON 1 · 40 TIERS</small><h1>Premium <em>Pass</em></h1><p>Earn bonus coins at every tier and unlock the exclusive final-tier title.</p><div id="passUpgradeBanner"></div></div></section>
-<section class="npBenefits"><h2>✦ Premium <em>Benefits</em></h2><div class="np-ben-grid"><div class="np-ben-card"><b>◈</b><span>Bonus Coins</span></div><div class="np-ben-card"><b>♛</b><span>Premium Track</span></div><div class="np-ben-card"><b>✧</b><span>Exclusive Title</span></div></div></section></div>
-<div class="npProgress"><span class="np-tier-badge">TIER <b id="passTierCurrentNum">0</b> / 40</span><div class="pass-xp-bar-wrap"><div class="pass-xp-bar" id="passXpBar"></div></div><span id="passTierLabel"></span><span id="passSummary"></span></div>
-<h2 class="npTrackTitle">♛ PREMIUM &amp; FREE TRACKS</h2><div class="npTracks"><div class="npLabels"><b class="np-lbl-prem">♛ Premium</b><b class="np-lbl-free">◇ Free</b></div><div id="npScroll" tabindex="0" aria-label="Scroll through reward tiers"><div id="passTrackPremium"></div><div id="passTrackFree"></div></div></div></div>
+<div id="npPage"><div class="new-pass-hero"><section class="np-offer"><div class="npCrown" aria-hidden="true">♛</div><div class="np-offer-copy"><small class="np-season-tag">SEASON 01 <span>NEON CLASH</span></small><h1>Fight <em>Pass</em></h1><p>Win fights, earn XP, and unlock rare fighters through 40 tiers. Every match moves your season forward.</p><div class="np-season-state"><i></i> SEASON LIVE <b>·</b> 4 FIGHTERS TO UNLOCK</div><div id="passUpgradeBanner"></div></div></section>
+<section class="npBenefits"><h2>SEASON <em>REWARDS</em></h2><div class="np-ben-grid"><div class="np-ben-card"><b>40</b><span>Reward tiers</span></div><div class="np-ben-card"><b>⚔</b><span>4 fighter unlocks</span></div><div class="np-ben-card"><b>♛</b><span>Premium track</span></div></div></section></div>
+<div class="npProgress"><div class="np-progress-level"><span class="np-tier-badge">TIER <b id="passTierCurrentNum">0</b> / 40</span><span id="passTierLabel"></span></div><div class="np-progress-meter"><div class="pass-xp-bar-wrap"><div class="pass-xp-bar" id="passXpBar"></div></div><span id="passSummary"></span></div><div class="np-next-reward" id="passNextReward"></div></div>
+<h2 class="npTrackTitle">YOUR REWARD TRACK <small>SCROLL TO EXPLORE · CLAIM WHEN READY</small></h2><div class="npTracks"><div class="npLabels"><b class="np-lbl-prem">♛ Premium</b><b class="np-lbl-free">◇ Free</b></div><div id="npScroll" tabindex="0" aria-label="Scroll through reward tiers"><div id="passTrackPremium"></div><div id="passTrackFree"></div></div></div></div>
   <div class="pass-giveaway-banner" id="passGiveawayBanner">
     <div class="pass-giveaway-label">🎁 GIVEAWAY!!!</div>
     <div class="pass-giveaway-sub">Got a code? Redeem it here for a free Premium Pass!</div>
@@ -3828,55 +3855,56 @@ const CHARACTERS = [
   {
     id: 'striker', name: 'Striker', icon: '🥋', color: '#3f8fa8',
     speedMult: 1.0, jumpMult: 1.0, weightMult: 1.0, dmgMult: 1.0,
-    special: 'flyingkick', specialName: 'Flying Kick',
-    desc: 'Balanced all-rounder. Flying Kick launches him forward with a long-range kick.',
+    special: 'flyingkick', specialName: 'Flying Kick', passive: 'comboDrive', passiveName: 'Combo Drive',
+    desc: 'Balanced all-rounder. Flying Kick launches him forward with a long-range kick. Combo Drive rewards clean strings with extra speed.',
   },
   {
     id: 'brawler', name: 'Brawler', icon: '👊', color: '#a8474f',
     speedMult: 0.88, jumpMult: 0.9, weightMult: 1.35, dmgMult: 1.25,
-    special: 'dashpunch', specialName: 'Dash Punch',
-    desc: 'Slow but hits like a truck. Dash Punch is a multi-hit rushing combo.',
+    special: 'dashpunch', specialName: 'Dash Punch', passive: 'ironFrame', passiveName: 'Iron Frame',
+    desc: 'Slow but hits like a truck. Dash Punch is a multi-hit rushing combo. Iron Frame reduces incoming damage and knockback.',
   },
   {
     id: 'phantom', name: 'Phantom', icon: '👤', color: '#6f5a94',
     speedMult: 1.22, jumpMult: 1.15, weightMult: 0.72, dmgMult: 0.82,
-    special: 'counter', specialName: 'Phantom Counter',
-    desc: 'Fast and fragile. Counter stance reflects the next hit with bonus damage.',
+    special: 'counter', specialName: 'Phantom Counter', passive: 'phaseShift', passiveName: 'Phase Shift',
+    desc: 'Fast and fragile. Counter stance reflects the next hit. Phase Shift can slip past ordinary attacks.',
   },
   {
     id: 'monk', name: 'Monk', icon: '🧘', color: '#b8823c',
     speedMult: 0.95, jumpMult: 1.0, weightMult: 1.0, dmgMult: 0.95,
-    special: 'fireball', specialName: 'Chi Blast',
-    desc: 'Zen fighter with ranged pressure. Chi Blast fires a projectile forward.',
+    special: 'fireball', specialName: 'Chi Blast', passive: 'meditation', passiveName: 'Meditation',
+    desc: 'Zen fighter with ranged pressure. Chi Blast fires a projectile forward. Meditation slowly restores damage when safe.',
   },
   {
     id: 'ronin', name: 'Ronin', icon: '⚔️', color: '#5a7a5f',
     speedMult: 1.08, jumpMult: 1.05, weightMult: 0.92, dmgMult: 1.1,
-    special: 'flyingkick', specialName: 'Blade Rush',
-    desc: 'Sharp and precise duelist. Blade Rush is a fast forward-lunging strike.',
+    special: 'flyingkick', specialName: 'Blade Rush', passive: 'keenEdge', passiveName: 'Keen Edge', passTierRequired: 8,
+    desc: 'Sharp and precise duelist. Blade Rush is a fast forward-lunging strike. Keen Edge makes smash attacks hit harder.',
   },
   {
     id: 'juggernaut', name: 'Juggernaut', icon: '🛡️', color: '#6a5a3a',
     speedMult: 0.72, jumpMult: 0.78, weightMult: 1.6, dmgMult: 1.4,
-    special: 'dashpunch', specialName: 'Ground Pound',
-    desc: 'Massive and slow, but nearly unstoppable. Ground Pound crushes anyone nearby.',
+    special: 'dashpunch', specialName: 'Ground Pound', passive: 'titanArmor', passiveName: 'Titan Armor', passTierRequired: 16,
+    desc: 'Massive and slow, but nearly unstoppable. Ground Pound crushes anyone nearby. Titan Armor resists launch power.',
   },
   {
     id: 'viper', name: 'Viper', icon: '🐍', color: '#4a7a6a',
     speedMult: 1.3, jumpMult: 1.2, weightMult: 0.68, dmgMult: 0.78,
-    special: 'counter', specialName: 'Venom Snap',
-    desc: 'Extremely fast and slippery. Venom Snap punishes attackers who overcommit.',
+    special: 'counter', specialName: 'Venom Snap', passive: 'venom', passiveName: 'Venom Touch', passTierRequired: 24,
+    desc: 'Extremely fast and slippery. Venom Snap punishes attackers who overcommit. Venom Touch adds a quick venom sting on hit.',
   },
   {
     id: 'sage', name: 'Sage', icon: '🔮', color: '#7a5a8a',
     speedMult: 0.9, jumpMult: 0.95, weightMult: 0.95, dmgMult: 1.0,
-    special: 'fireball', specialName: 'Arcane Bolt',
-    desc: 'Mystic ranged fighter. Arcane Bolt fires a piercing energy projectile.',
+    special: 'fireball', specialName: 'Arcane Bolt', passive: 'overcharge', passiveName: 'Overcharge', passTierRequired: 32,
+    desc: 'Mystic ranged fighter. Arcane Bolt fires a piercing energy projectile. Overcharge brings specials back faster.',
   },
   {
     id: 'overlord', name: 'OVERLORD', icon: '👑', color: '#ff0055',
     speedMult: 1.65, jumpMult: 1.45, weightMult: 1.5, dmgMult: 2.5,
     special: 'godsmite', specialName: 'Judgment Ray',
+    passive: 'overlordAura', passiveName: 'Overlord Aura',
     desc: '⚡ [ADMIN EXCLUSIVE] God-tier ruler with colossal damage, godspeed, and unholy screen-wiping laser smites.',
     adminOnly: true,
   },
@@ -3901,6 +3929,7 @@ function getCustomCharacterCharData() {
 const keys = {};
 const justPressed = {};
 document.addEventListener('keydown', e => {
+  if (gameState === 'playing' && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)) e.preventDefault();
   if (!keys[e.code] && (e.code !== 'KeyI' || gameState === 'playing')) justPressed[e.code] = true;
   keys[e.code] = true;
   if (e.code === 'KeyP') togglePause();
@@ -3963,6 +3992,9 @@ class Fighter {
     this.diffKey = diff;
     this.diff = DIFF[diff];
     this.char = charData || CHARACTERS[0];
+    this.passive = this.char.passive || 'none';
+    this.passiveName = this.char.passiveName || 'No Passive';
+    this.passiveFlashTimer = 0;
     // PRO difficulty: CPUs hit harder, move faster, and jump higher — a true "are you a pro?" test.
     if (diff === 'pro' && !isPlayer) {
       this.char = Object.assign({}, this.char, {
@@ -4029,6 +4061,8 @@ class Fighter {
     this.landedThisFrame = false;
     this.comboHits = 0;
     this.comboResetTimer = 0;
+    this.comboRewardMilestones = new Set();
+    this.comboCoinsEarned = 0;
     this.hasHitThisAttack = false;
     this.airDodging = false;
     this.airDodgeTimer = 0;
@@ -4044,6 +4078,7 @@ class Fighter {
     this.landSquashTimer = 0;
     this.jumpStretchTimer = 0;
     this.afterimages = [];
+    this.knockbackTrailTimer = 0;
     this.tumbleAngle = 0;
     this.hitLean = 0;
     this.tumbleSpin = 0;
@@ -4062,7 +4097,7 @@ class Fighter {
   applyGravity(dt) {
     if (!this.grounded) {
       const mult = (this.fastFalling && this.vy > 0) ? FASTFALL_MULT : 1;
-      this.vy += GRAVITY * mult * (isModActive('lowGravity') ? 0.55 : 1) * getModValue('gravityPct') / 100 * dt;
+      this.vy += GRAVITY * mult * (isModActive('lowGravity') ? 0.55 : 1) * (window.swChaosGravityMult || 1) * getModValue('gravityPct') / 100 * dt;
     }
   }
 
@@ -4100,6 +4135,9 @@ class Fighter {
     const dir = this.facing;
     if (attackType === 'punch') return { x: this.cx + dir*12, y: this.cy - 20, w: reach, h: 56, dir };
     if (attackType === 'kick')  return { x: this.cx + dir*14, y: this.cy + 4, w: kickReach, h: 60, dir };
+    if (attackType === 'smashForward') return { x: this.cx + dir*12, y: this.cy - 26, w: 178, h: 76, dir };
+    if (attackType === 'smashUp') return { x: this.cx - 58, y: this.y - 82, w: 116, h: 102, dir: 1 };
+    if (attackType === 'smashDown') return { x: this.cx - 78, y: this.y + this.h*0.52, w: 156, h: 64, dir: 1 };
     if (attackType === 'special') return { x: this.cx + dir*8, y: this.cy - 34, w: 172, h: 84, dir };
     if (attackType === 'ultimate') return { x: this.cx + dir*4, y: this.cy - 60, w: 260, h: 140, dir };
     return null;
@@ -4114,6 +4152,13 @@ class Fighter {
     if (this.airDodging) {
       spawnParticles(this.cx, this.cy, '#ffffff', 10);
       playSFX(900, 0.06, 'sine');
+      return;
+    }
+    if (this.passive === 'phaseShift' && attackType !== 'ultimate' && Math.random() < 0.08) {
+      this.passiveFlashTimer = 0.35;
+      spawnParticles(this.cx, this.cy, '#bd9cff', 16);
+      spawnPopup(this.cx, this.cy - 65, 'PHASED!', { color:'#c9a8ff', size:20, vy:-45, life:.65 });
+      playSFX(980, 0.07, 'sine');
       return;
     }
     if (this.counterActive) {
@@ -4136,7 +4181,7 @@ class Fighter {
     }
     const dirAway = Math.sign(this.cx - attacker.cx) || (this.facing * -1) || 1;
     if (this.blocking && this.blockTimer > 0 && attackType !== 'ultimate') {
-      const chip = attackType === 'special' ? 3 : 1;
+      const chip = (attackType === 'special' ? 3 : 1) * (this.passive === 'ironFrame' ? 0.7 : 1);
       this.damage = Math.min(999, this.damage + chip);
       this.vx += dirAway * 120;
       spawnParticles(this.cx, this.cy, '#ffffff', 8);
@@ -4144,11 +4189,13 @@ class Fighter {
       playSFX(700, 0.05, 'triangle');
       return;
     }
-    let baseDmg = attackType === 'punch' ? 8 : attackType === 'kick' ? 13 : 22;
+    let baseDmg = attackType === 'punch' ? 8 : attackType === 'kick' ? 13 : attackType.startsWith('smash') ? 18 : 22;
     if (attackType === 'dashhit') baseDmg = 6;
     if (attackType === 'projectile') baseDmg = 10;
     if (attackType === 'ultimate') baseDmg = 38;
-    const dmgRoll = (baseDmg + Math.random()*4 - 2) * (attacker.char ? attacker.char.dmgMult : 1) * (attacker.awakeningTime > 0 ? 1.22 : 1) * (isModActive('doubleDamage') ? 2 : 1) * getModValue('damagePct') / 100;
+    const passiveDamage = attacker.passive === 'keenEdge' && attackType.startsWith('smash') ? 1.18 : attacker.passive === 'venom' ? 1.04 : 1;
+    const defenderGuard = this.passive === 'ironFrame' ? 0.88 : 1;
+    const dmgRoll = (baseDmg + Math.random()*4 - 2) * (attacker.char ? attacker.char.dmgMult : 1) * passiveDamage * defenderGuard * (attacker.awakeningTime > 0 ? 1.22 : 1) * (isModActive('doubleDamage') ? 2 : 1) * getModValue('damagePct') / 100;
     this.damage = Math.min(999, this.damage + dmgRoll);
     this.totalDamageTaken = (this.totalDamageTaken||0) + dmgRoll;
     gainAwakening(attacker, dmgRoll * 1.0);
@@ -4160,18 +4207,24 @@ class Fighter {
     }
     const rage = 1 + Math.min(attacker.damage, 150) * 0.0035;
     const pctFactor = 0.35 + Math.pow(this.damage / 100, 1.6) * 0.9;
-    const kb = pctFactor * (attackType === 'ultimate' ? 3.1 : attackType === 'special' ? 1.9 : 1) * rage;
+    const smashFactor = attackType.startsWith('smash') ? 1.3 : 1;
+    const kb = pctFactor * (attackType === 'ultimate' ? 3.1 : attackType === 'special' ? 1.9 : 1) * smashFactor * rage * (this.passive === 'titanArmor' ? 0.72 : 1);
     this.vx = dirAway * kb * 1150;
     this.vy = -kb * 680;
     this.stunTimer = 0.18 + this.damage * 0.0008;
+    this.knockbackTrailTimer = 0.9;
     this.hitFlash = 0.25;
     // Recoil lean + airborne tumble spin — sells the impact instead of the body staying rigid.
     this.hitLean = -dirAway * Math.min(1.4, 0.6 + kb * 0.5);
     this.tumbleSpin = dirAway * (2.5 + kb * 3);
+    if (attacker.passive === 'venom' && attackType !== 'ultimate') {
+      this.damage = Math.min(999, this.damage + 1.5);
+      spawnPopup(this.cx, this.cy - 82, 'VENOM!', { color:'#8dff83', size:17, vy:-35, life:.55 });
+    }
 
     // ── Impact tiers: bigger hits get a stronger shake, longer freeze-frame, and a bright shockwave ring ──
     const isUltimate = attackType === 'ultimate';
-    const isHeavy = attackType === 'special' || isUltimate || dmgRoll > 16;
+    const isHeavy = attackType === 'special' || isUltimate || attackType.startsWith('smash') || dmgRoll > 16;
     const isKick = attackType === 'kick';
     camera.shake = isUltimate ? 26 + dmgRoll * 0.6 : isHeavy ? 14 + dmgRoll * 0.4 : 6 + dmgRoll * 0.35;
     hitStop = isUltimate ? 0.2 : attackType === 'special' ? 0.11 : isHeavy ? 0.08 : isKick ? 0.06 : 0.045;
@@ -4279,10 +4332,13 @@ class Fighter {
       if (this.gunTimer <= 0) { this.hasGun = false; this.gunAmmo = 0; }
     }
     if (this.stunTimer > 0) { this.stunTimer -= dt; }
+    this.knockbackTrailTimer = Math.max(0, this.knockbackTrailTimer - dt);
     if (this.blockTimer > 0) { this.blockTimer -= dt; this.blocking = this.blockTimer > 0; }
     if (this.attackTimer > 0) { this.attackTimer -= dt; }
     if (this.attackCooldown > 0) { this.attackCooldown -= dt; }
-    if (this.specialCooldown > 0) { this.specialCooldown -= dt; }
+    if (this.specialCooldown > 0) { this.specialCooldown -= dt * (this.passive === 'overcharge' ? 1.35 : 1); }
+    if (this.passive === 'meditation' && this.grounded && this.stunTimer <= 0 && this.attackTimer <= 0) this.damage = Math.max(0, this.damage - dt * 1.25);
+    if (this.passiveFlashTimer > 0) this.passiveFlashTimer -= dt;
     if (this.invincibleTimer > 0) { this.invincibleTimer -= dt; if (this.invincibleTimer <= 0) this.invincible = false; }
     if (this.ultFlashTimer > 0) { this.ultFlashTimer -= dt; }
     if (this.airDodgeTimer > 0) { this.airDodgeTimer -= dt; if (this.airDodgeTimer <= 0) this.airDodging = false; }
@@ -4398,8 +4454,10 @@ class Fighter {
       this.kickChamber = (this.kickChamber || 0) * 0.55;
     }
 
-    // ── Afterimage trail: threshold scaled to the new higher top speed, plus punches/kicks now trail too for snappier feedback ──
-    if (Math.abs(this.vx) > PLAYER_SPEED * 1.05 || (this.attackType && this.attackTimer > 0)) {
+    // Knockback flight should read clearly without leaving a speed trail behind the fighter.
+    const inKnockbackFlight = !this.grounded && (this.stunTimer > 0 || this.knockbackTrailTimer > 0);
+    if (inKnockbackFlight) this.afterimages.length = 0;
+    else if (Math.abs(this.vx) > PLAYER_SPEED * 1.05 || (this.attackType && this.attackTimer > 0)) {
       this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, life: 0.16 });
     }
     for (let i = this.afterimages.length - 1; i >= 0; i--) {
@@ -4421,10 +4479,14 @@ class Fighter {
   handlePlayerInput(enemies) {
     const spd = PLAYER_SPEED * this.char.speedMult * (isModActive('turboFeet') ? 1.32 : 1) * getModValue('speedPct') / 100 * (this.awakeningTime > 0 ? 1.25 : 1) * (isPortraitMode() ? PORTRAIT_SPEED_MULT : 1);
     const jumpMod = (isModActive('superJump') ? 1.32 : 1) * getModValue('jumpPct') / 100;
-    if (keys['KeyA']) { this.vx = -spd; this.facing = -1; }
-    else if (keys['KeyD']) { this.vx = spd; this.facing = 1; }
+    if (keys['KeyA'] || keys['ArrowLeft']) { this.vx = -spd; this.facing = -1; }
+    else if (keys['KeyD'] || keys['ArrowRight']) { this.vx = spd; this.facing = 1; }
 
-    if (justPressed['KeyW'] || justPressed['Space']) {
+    const smashKey = justPressed['KeyK'];
+    const upHeld = keys['KeyW'] || keys['ArrowUp'] || keys['Space'];
+    const downHeld = keys['KeyS'] || keys['ArrowDown'];
+    const upSmashInput = this.grounded && smashKey && upHeld;
+    if ((justPressed['KeyW'] || justPressed['Space'] || justPressed['ArrowUp']) && !upSmashInput) {
       if (this.grounded) { this.vy = JUMP_VEL * jumpMod * this.char.jumpMult * (this.awakeningTime > 0 ? 1.15 : 1); this.grounded = false; this.jumps = 1; playSFX(500, 0.06, 'sine'); }
       else if (this.jumps < 2) { this.vy = DOUBLE_JUMP_VEL * jumpMod * this.char.jumpMult * (this.awakeningTime > 0 ? 1.15 : 1) * (this.awakeningTime > 0 ? 1.15 : 1); this.jumps++; playSFX(420, 0.06, 'sine'); }
     }
@@ -4451,7 +4513,10 @@ class Fighter {
         if (this.gunAmmo <= 0) this.hasGun = false;
       }
       else if (justPressed['KeyJ']) this.doAttack('punch', enemies, 0.10, 0.12);
-      else if (justPressed['KeyK']) this.doAttack('kick', enemies, 0.13, 0.16);
+      else if (upSmashInput) this.doAttack('smashUp', enemies, 0.34, 0.42);
+      else if (smashKey && this.grounded && downHeld) this.doAttack('smashDown', enemies, 0.32, 0.4);
+      else if (smashKey && this.grounded && (keys['KeyA'] || keys['KeyD'] || keys['ArrowLeft'] || keys['ArrowRight'])) this.doAttack('smashForward', enemies, 0.3, 0.38);
+      else if (smashKey) this.doAttack('kick', enemies, 0.13, 0.16);
       else if (justPressed['KeyL'] && this.specialCooldown <= 0) {
         this.useSpecial(enemies);
       }
@@ -4670,7 +4735,7 @@ class Fighter {
     const cx = x + w/2, cy = y + h/2;
     const dir = this.facing;
 
-    // ── Afterimages (rendered before the fighter for a speed-trail effect) ──
+    // ── Afterimages for fast movement and attacks; knockback flight clears these. ──
     for (const ai of this.afterimages) {
       const ax = sx(ai.x), ay = sy(ai.y);
       const acx = ax + w/2;
@@ -4774,7 +4839,7 @@ class Fighter {
 
     // lean based on movement / attack, plus hit-recoil lean and airborne tumble spin for real impact feedback
     const moveLean = Math.max(-1, Math.min(1, this.vx / PLAYER_SPEED)) * 0.09;
-    const atkLean = (this.attackType === 'punch' && this.attackTimer > 0) ? dir * 0.14 : 0;
+    const atkLean = (this.attackType === 'punch' || this.attackType === 'smashForward') && this.attackTimer > 0 ? dir * 0.14 : 0;
     const lean = moveLean + atkLean + this.hitLean * 0.3 + this.tumbleAngle;
 
     ctx.save();
@@ -4814,7 +4879,7 @@ class Fighter {
     // ── Punch: wind-up (arm cocks back) → snap thrust (fast extension) → retract, instead of a single ease-out ──
     let armSwing = this.limbAngle;
     let leadArmExtra = 0, backArmExtra = 0;
-    const isPunching = this.attackType === 'punch' && this.attackTimer > 0;
+    const isPunching = (this.attackType === 'punch' || this.attackType === 'smashForward') && this.attackTimer > 0;
     if (isPunching && this.attackDuration > 0) {
       const pp = 1 - (this.attackTimer / this.attackDuration);
       if (pp < 0.22) {
@@ -4830,7 +4895,7 @@ class Fighter {
         armSwing = dir * 1.4 * (1 - rp*0.7);
       }
     }
-    const isSpecialPose = this.attackType === 'special' && this.attackTimer > 0;
+    const isSpecialPose = (this.attackType === 'special' || this.attackType === 'smashUp') && this.attackTimer > 0;
     if (isSpecialPose && this.attackDuration > 0) {
       // both arms thrust forward together for specials — visually distinct from a one-armed punch
       const sp = 1 - (this.attackTimer / this.attackDuration);
@@ -4843,7 +4908,7 @@ class Fighter {
     }
 
     // ── LEGS: kicking leg chambers (knee bends back) then thrusts straight; planted leg gets a slight bend for balance ──
-    const isKicking = this.attackType === 'kick' && this.attackTimer > 0;
+    const isKicking = (this.attackType === 'kick' || this.attackType === 'smashDown') && this.attackTimer > 0;
     const kickPower = isKicking ? -dir * this.kickAngle : 0;
     const chamberBend = isKicking ? (this.kickChamber || 0) : 0;
     const kickL = dir===-1 ? kickPower : 0;
@@ -4884,9 +4949,11 @@ class Fighter {
     if (this.attackType && this.attackTimer > 0 && this.attackDuration > 0) {
       const p = 1 - (this.attackTimer / this.attackDuration);
       const alpha = Math.sin(Math.min(1, p * 1.4) * Math.PI);
-      const arcColor = this.attackType === 'special' ? '#ffdd00' : '#ffffff';
-      const tipX = dir > 0 ? cx + w*0.75 : cx - w*0.75;
-      const tipY = this.attackType === 'kick' ? cy + h*0.12 : cy - h*0.05;
+      const smashColor = this.attackType.startsWith('smash');
+      const arcColor = smashColor ? '#ffe17a' : this.attackType === 'special' ? '#ffdd00' : '#ffffff';
+      const verticalSmash = this.attackType === 'smashUp' || this.attackType === 'smashDown';
+      const tipX = verticalSmash ? cx : dir > 0 ? cx + w*0.75 : cx - w*0.75;
+      const tipY = this.attackType === 'smashUp' ? cy - h*0.7 : this.attackType === 'smashDown' ? cy + h*0.38 : this.attackType === 'kick' ? cy + h*0.12 : cy - h*0.05;
       drawImpactSpikes(ctx, tipX, tipY, arcColor, alpha, s, dir);
     }
 
@@ -4929,15 +4996,15 @@ function activateEquippedPower(player, enemies) {
   let color = '#8ffcff';
   switch (power.id) {
     case 'thunderbolt': {
-      const target = rangeTarget(760);
+      const target = rangeTarget(560);
       if (!target) { spawnPopup(player.cx, player.cy-65, 'NO RIVAL IN RANGE', { color:'#ffe777', size:18, vy:-35, life:.65 }); return false; }
       color = '#ffe65c';
       const clean = cleanHit(target); target.hit('special', player);
-      if (clean) { target.stunTimer = Math.max(target.stunTimer, 2); target.blocking = false; }
-      spawnImpactRing(target.cx, target.cy, color, { maxRadius:175, lineWidth:12, life:.52 });
-      spawnParticles(target.cx, target.cy, color, 38); spawnParticles(target.cx, target.cy, '#ffffff', 16);
-      spawnPopup(target.cx, target.cy-95, clean ? 'THUNDERSTRUCK · 2s' : 'LIGHTNING BLOCKED', { color, size:23, vy:-45, life:.85 });
-      camera.shake = Math.max(camera.shake, 16); flashScreen(.32); playSFX(90,.25,'sawtooth');
+      if (clean) { target.stunTimer = Math.max(target.stunTimer, .8); target.blocking = false; }
+      spawnImpactRing(target.cx, target.cy, color, { maxRadius:115, lineWidth:7, life:.38 });
+      spawnParticles(target.cx, target.cy, color, 20); spawnParticles(target.cx, target.cy, '#ffffff', 8);
+      spawnPopup(target.cx, target.cy-95, clean ? 'THUNDERSTRUCK · 0.8s' : 'LIGHTNING BLOCKED', { color, size:20, vy:-45, life:.7 });
+      camera.shake = Math.max(camera.shake, 6); flashScreen(.12); playSFX(150,.16,'sawtooth');
       break;
     }
     case 'gravitywell': {
@@ -5674,6 +5741,8 @@ function spawnPopup(x, y, text, opts = {}) {
     targetScale: opts.scale || 1,
     bold: opts.bold !== false,
     outline: opts.outline || '#000',
+    combo: !!opts.combo,
+    rotation: opts.rotation || 0,
   });
 }
 function updatePopups(dt) {
@@ -5692,14 +5761,20 @@ function drawPopups() {
     const alpha = Math.min(1, p.life / (p.maxLife * 0.35));
     ctx.globalAlpha = alpha;
     ctx.translate(sx(p.x), sy(p.y));
+    if (p.rotation) ctx.rotate(p.rotation);
     ctx.scale(p.scale, p.scale);
     ctx.font = `${p.bold ? 'bold ' : ''}${p.size * scale()}px 'Bangers', 'Rajdhani', sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.lineWidth = 4 * scale();
-    ctx.strokeStyle = p.outline;
+    ctx.lineWidth = (p.combo ? 7 : 4) * scale();
+    ctx.strokeStyle = p.combo ? '#111321' : p.outline;
+    if (p.combo) { ctx.shadowColor = p.color; ctx.shadowBlur = 18 * scale(); }
     ctx.strokeText(p.text, 0, 0);
-    ctx.fillStyle = p.color;
+    if (p.combo) {
+      ctx.lineWidth = 2 * scale();ctx.strokeStyle = '#ffffff';ctx.strokeText(p.text,0,0);
+      const grad=ctx.createLinearGradient(-p.size*scale(),-p.size*scale()*.55,p.size*scale(),p.size*scale()*.55);
+      grad.addColorStop(0,'#ffffff');grad.addColorStop(.32,p.color);grad.addColorStop(1,'#ffe28b');ctx.fillStyle=grad;
+    } else ctx.fillStyle = p.color;
     ctx.fillText(p.text, 0, 0);
     ctx.restore();
   }
@@ -5749,21 +5824,46 @@ function registerComboHit(attacker, defender, dmgRoll, attackType) {
   const combo = attacker.comboHits;
   if (combo >= 2) {
     const label = combo + ' HIT COMBO!';
-    const size = Math.min(46, 24 + combo * 2.4);
-    const hue = Math.max(0, 50 - combo * 4);
+    const size = Math.min(50, 26 + combo * 2.2);
+    const hue = Math.max(0, 190 - combo * 14);
+    const comboColor = combo >= 10 ? '#ffcf5e' : combo >= 5 ? '#ff9b58' : `hsl(${hue},95%,65%)`;
     spawnPopup(attacker.cx, attacker.cy - 90, label, {
-      color: `hsl(${hue},95%,60%)`, size, vy: -60, life: 1.0, scale: 1.15, startScale: 0.3,
+      color: comboColor, size, vy: -72, life: 1.08, scale: 1.22, startScale: 0.12, combo:true, rotation:combo%2?-.035:.035,
     });
-    camera.shake = Math.max(camera.shake, Math.min(10, 2 + combo * 0.8));
+    spawnImpactRing(defender.cx,defender.cy,comboColor,{maxRadius:55+Math.min(combo,10)*7,lineWidth:3+Math.min(combo,8)*.45,life:.3});
+    spawnParticles(defender.cx,defender.cy,[comboColor,'#ffffff'],Math.min(18,5+combo));
+    camera.shake = Math.max(camera.shake, Math.min(13, 3 + combo * 0.8));
+    hitStop=Math.max(hitStop,Math.min(.095,.038+combo*.005));
+    playSFX(390+Math.min(combo,10)*48,.055,'triangle');
+    // Combo milestones give a one-time coin payout each match, plus a visible hit reward.
+    const comboCoinMilestones={3:5,5:10,10:20,15:35,20:50};
+    const milestoneCoins=comboCoinMilestones[combo]||0;
+    if(attacker.isPlayer&&milestoneCoins>0){
+      attacker.comboRewardMilestones ||= new Set();
+      if(!attacker.comboRewardMilestones.has(combo)){
+        attacker.comboRewardMilestones.add(combo);
+        const bonus=Math.floor(milestoneCoins*(ownedItems.powerups.includes('coinboost')?1.25:1)*(window.swEventMult?window.swEventMult():1));
+        coins+=bonus;
+        attacker.comboCoinsEarned=(attacker.comboCoinsEarned||0)+bonus;
+        if(typeof updateCoinsUI==='function')updateCoinsUI();
+        spawnPopup(attacker.cx+54,attacker.cy-48,'+'+bonus+' COINS',{color:'#ffe27a',size:21,vy:-50,life:.9,scale:1.2,startScale:.45,outline:'#33240a'});
+        spawnParticles(attacker.cx,attacker.cy-30,'#ffe27a',8);
+        playSFX(620+Math.min(combo,20)*24,.11,'triangle');
+      }
+    }
     // Milestone combo callouts hit harder visually — bigger text and a burst of particles at 3x/5x/10x.
     if (combo === 3 || combo === 5 || combo === 10 || (combo > 10 && combo % 5 === 0)) {
-      const milestoneText = combo >= 10 ? `${combo}x UNSTOPPABLE!` : combo === 5 ? '5x ON FIRE!' : '3x COMBO!';
+      const milestoneText = combo >= 10 ? `${combo}x UNSTOPPABLE!` : combo === 5 ? '5x ON FIRE!' : '3x HOT STREAK!';
       spawnPopup(attacker.cx, attacker.cy - 130, milestoneText, {
-        color: '#ffdd33', size: Math.min(52, 30 + combo), vy: -30, life: 1.1, scale: 1.3, startScale: 0.2,
+        color: '#ffdc70', size: Math.min(54, 32 + combo*1.2), vy: -38, life: 1.25, scale: 1.38, startScale: 0.08, combo:true, rotation:-.025,
       });
-      spawnParticles(attacker.cx, attacker.cy - 40, ['#ffdd33','#ff8800','#ffffff'], 18);
-      spawnImpactRing(attacker.cx, attacker.cy - 20, '#ffdd33', { maxRadius: 90, lineWidth: 6, life: 0.4 });
-      zoomPunch(0.04);
+      spawnParticles(attacker.cx, attacker.cy - 40, ['#fff4bf','#ffdd33','#ff8800','#ffffff'], combo>=10?34:combo===5?26:18);
+      spawnImpactRing(defender.cx,defender.cy,'#fff4bd',{maxRadius:combo>=10?190:combo===5?145:105,lineWidth:combo>=10?10:7,life:.55});
+      spawnImpactRing(attacker.cx, attacker.cy - 20, '#ffdd70', { maxRadius: combo>=10?150:105, lineWidth: 6, life: 0.5 });
+      camera.shake=Math.max(camera.shake,combo>=10?16:combo===5?12:8);
+      hitStop=Math.max(hitStop,combo>=10?.14:combo===5?.11:.08);
+      flashScreen(combo>=10?.12:combo===5?.08:.045);
+      zoomPunch(combo>=10?.09:combo===5?.07:.05);
     }
   }
   if (dmgRoll > 18 || attackType === 'special') {
@@ -6000,6 +6100,7 @@ function updateHUD() {
 
 // ─── SHOP DATA & CURRENCY ──────────────────────────────────────────────────────
 let coins = 0;
+let gems = 0;
 let ownedItems = { skins: ['default'], trails: ['none'], powerups: [] };
 let equipped = { skin: 'default', trail: 'none', power: 'none' };
 
@@ -6172,7 +6273,10 @@ const PASS_FREE_REWARDS = [];
 const PASS_PREMIUM_REWARDS = [];
 (function buildPassRewards() {
   for (let t = 1; t <= PASS_MAX_TIER; t++) {
-    if (t === PASS_MAX_TIER) {
+    const passFighter = CHARACTERS.find(ch => ch.passTierRequired === t);
+    if (passFighter) {
+      PASS_FREE_REWARDS.push({ tier: t, type: 'fighter', id: passFighter.id, icon: passFighter.icon, name: passFighter.name + ' Fighter' });
+    } else if (t === PASS_MAX_TIER) {
       PASS_FREE_REWARDS.push({ tier: t, type: 'title', id: 'brokeboi', icon: '🥲', name: "Doesn't Have Money" });
     } else if (t % 5 === 0) {
       PASS_FREE_REWARDS.push({ tier: t, type: 'coins', amount: 150 + t*10, icon: '🪙', name: (150+t*10)+' Coins' });
@@ -6233,6 +6337,17 @@ EXTRA_TRAIL_NAMES.forEach((name,i)=>{
   const c1=`hsl(${hue}, 95%, 62%)`, c2=`hsl(${hue2}, 95%, 58%)`;
   TRAILS.push({id:'shop_trail_'+String(i+1).padStart(2,'0'),name,price:240+(i%5)*90,grad:`linear-gradient(90deg,${c1},${c2})`,colors:[c1,c2],rarity:i%10===9?'legendary':i%4===3?'epic':i%4===1?'rare':'common'});
 });
+SKINS.push({id:'gem_aurora',name:'Aurora Sovereign',price:0,gemOnly:true,gemPrice:12,color:'#74fff1',desc:'A shifting aurora look reserved for the Gem Vault.',rarity:'legendary'});
+SKINS.push({id:'gem_void',name:'Event Horizon',price:0,gemOnly:true,gemPrice:18,color:'#a66bff',desc:'A cosmic fighter skin with a deep-space glow.',rarity:'legendary'});
+CAPES.push({id:'gem_celestial',name:'Celestial Mantle',price:0,gemOnly:true,gemPrice:10,icon:'🌌',color:'#875cff',desc:'A starfield mantle for the rarest collectors.',rarity:'legendary'});
+TRAILS.push({id:'gem_prismatic',name:'Prismatic Singularity',price:0,gemOnly:true,gemPrice:8,grad:'linear-gradient(90deg,#6ff,#b6f,#f7c,#ffd66b,#6ff)',colors:['#6ff','#b6f','#f7c'],rarity:'legendary'});
+const GEM_SKIN_NAMES=['Aurora Crown','Solar Emperor','Deep Sea Oracle','Crimson Comet','Moonlit Monarch','Neon Samurai','Frostfire King','Royal Nebula','Prism Phantom','Golden Eclipse','Violet Tempest','Emerald Dragon','Starlight Ronin','Cosmic Sentinel','Ruby Supernova','Arctic Sovereign','Electric Monarch','Midnight Phoenix','Opal Champion','Galaxy Warden'];
+GEM_SKIN_NAMES.forEach((name,i)=>{const hue=(i*37+168)%360;SKINS.push({id:'gem_skin_'+String(i+1).padStart(2,'0'),name,price:0,gemOnly:true,gemPrice:8+(i%5)*2,color:`hsl(${hue},90%,66%)`,desc:'An exclusive fighter color from the Gem Vault.',rarity:'legendary'});});
+const GEM_TRAIL_NAMES=['Comet Crown','Aurora Ribbon','Solar Flare','Nebula Drift','Prism Cascade','Stardust Wake','Eclipse Stream','Glacier Spark','Nova Bloom','Quantum Dash','Royal Spectrum','Moonbeam Rush','Meteor Silk','Supernova Trail','Celestial Current'];
+GEM_TRAIL_NAMES.forEach((name,i)=>{const h=(i*29+12)%360,h2=(h+118)%360,c1=`hsl(${h},96%,66%)`,c2=`hsl(${h2},96%,62%)`;TRAILS.push({id:'gem_trail_'+String(i+1).padStart(2,'0'),name,price:0,gemOnly:true,gemPrice:6+(i%4)*2,grad:`linear-gradient(90deg,${c1},#fff,${c2})`,colors:[c1,c2],rarity:'legendary'});});
+const GEM_CAPE_NAMES=['Astral Wings','Ember Regent','Froststar Cloak','Void Empress','Solar Sentinel','Prism Monarch','Thunder Veil','Moonstone Mantle','Nova Guardian','Dragonfire Shroud','Dreamweaver Cape','Royal Comet Cloak','Cosmic Aurora','Starforged Mantle','Eternal Eclipse'];
+const GEM_CAPE_ICONS=['🌠','🔥','❄️','🌑','☀️','🔮','⚡','🌙','✨','🐉','💫','👑','🌌','💎','🌘'];
+GEM_CAPE_NAMES.forEach((name,i)=>{const hue=(i*31+204)%360;CAPES.push({id:'gem_cape_'+String(i+1).padStart(2,'0'),name,price:0,gemOnly:true,gemPrice:10+(i%5)*2,icon:GEM_CAPE_ICONS[i],color:`hsl(${hue},86%,64%)`,desc:'A flowing collector cape available only in the Gem Vault.',rarity:'legendary'});});
 
 const POWERUPS = [
   { id:'coinboost',  name:'Coin Boost',   price:600,  icon:'🪙', desc:'+25% coins earned per match, forever', max:1 },
@@ -6242,7 +6357,7 @@ const POWERUPS = [
 
 const POWERS = [
   { id:'none', name:'No Power', price:0, icon:'🚫', rarity:'common', desc:'Unequip your battle power.', cooldown:0 },
-  { id:'thunderbolt', name:'Thunderbolt', price:1800, icon:'⚡', rarity:'epic', desc:'Call a lightning strike on the nearest rival. A clean hit stuns them for 2 seconds.', cooldown:12 },
+  { id:'thunderbolt', name:'Thunderbolt', price:1800, icon:'⚡', rarity:'epic', desc:'Strike the nearest rival within 560 range. A clean hit briefly stuns them for 0.8 seconds.', cooldown:18 },
   { id:'gravitywell', name:'Gravity Well', price:1600, icon:'🌀', rarity:'rare', desc:'Drag every rival toward you, then launch them into a brief stumble.', cooldown:10 },
   { id:'riftstep', name:'Rift Step', price:2200, icon:'🪞', rarity:'epic', desc:'Blink behind the nearest rival and slam them with a surprise strike.', cooldown:9 },
   { id:'timesnare', name:'Time Snare', price:2100, icon:'⏳', rarity:'epic', desc:'Warp a rival’s movement into slow motion for 2.5 seconds.', cooldown:12 },
@@ -6280,6 +6395,7 @@ function loadShopSave() {
     const s = JSON.parse(localStorage.getItem('tf_save') || '{}');
     savedAdminFlag = s.adminUnlocked === true;
     coins = s.coins || 0;
+    gems = Math.max(0, Math.floor(Number(s.gems) || 0));
     ownedItems = s.ownedItems || { skins:['default'], trails:['none'], capes:['none'], powerups:[] };
     if (!ownedItems.capes) ownedItems.capes = ['none'];
     equipped = s.equipped || { skin:'default', trail:'none', cape:'none' };
@@ -6317,7 +6433,7 @@ function loadShopSave() {
   if (!ownedTitles.includes('none')) ownedTitles.push('none');
 }
 function saveShop() {
-  try { localStorage.setItem('tf_save', JSON.stringify({ coins, ownedItems, equipped, boxCooldowns, passXp, passTier, passPremiumOwned, passClaimedFree, passClaimedPremium, dailyStreak, lastLoginDate, trophies, highestTrophies, matchesPlayed, matchesWon, bestComboEver, playerUsername, mastery, ownedTitles, equippedTitle, starterPackClaimed, lastStarterOfferDate, customCharacterOwned, customCharacter, adminUnlocked: typeof adminUnlocked !== 'undefined' && adminUnlocked })); } catch(e) {}
+  try { localStorage.setItem('tf_save', JSON.stringify({ coins, gems, ownedItems, equipped, boxCooldowns, passXp, passTier, passPremiumOwned, passClaimedFree, passClaimedPremium, dailyStreak, lastLoginDate, trophies, highestTrophies, matchesPlayed, matchesWon, bestComboEver, playerUsername, mastery, ownedTitles, equippedTitle, starterPackClaimed, lastStarterOfferDate, customCharacterOwned, customCharacter, adminUnlocked: typeof adminUnlocked !== 'undefined' && adminUnlocked })); } catch(e) {}
 }
 function savePassData() { saveShop(); }
 loadShopSave();
@@ -6326,6 +6442,7 @@ checkDailyLogin();
 function updateCoinsUI() {
   document.getElementById('coinsVal').textContent = coins.toLocaleString();
   document.getElementById('shopCoinsVal').textContent = coins.toLocaleString();
+  ['menuGemsVal','shopGemsVal','adminCurrentGems'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=gems.toLocaleString();});
   updateTrophyUI();
 
 // ─── MASTERY UI ──────────────────────────────────────────────────────────────
@@ -6400,7 +6517,7 @@ function getEquippedSkinColor() {
 let activeShopTab = 'skins';
 function getFeaturedOffer() {
   const dayIdx = Math.floor(Date.now() / (1000*60*60*24));
-  const pool = [...SKINS.filter(s=>s.price>0&&!s.limitedEdition), ...TRAILS.filter(t=>t.price>0&&!t.limitedEdition)];
+  const pool = [...SKINS.filter(s=>s.price>0&&!s.limitedEdition&&!s.gemOnly), ...TRAILS.filter(t=>t.price>0&&!t.limitedEdition&&!t.gemOnly)];
   const item = pool[dayIdx % pool.length];
   const isSkin = SKINS.includes(item);
   return { item, isSkin };
@@ -6454,10 +6571,36 @@ function renderShop() {
   renderFeaturedBanner();
   const body = document.getElementById('shopBody');
   body.innerHTML = '';
-  if (activeShopTab === 'capes') {
+  if (activeShopTab === 'gems') {
+    body.innerHTML = '<div class="gem-vault-hero"><span>💎</span><div><b>THE GEM VAULT</b><small>RARE PREMIUM COSMETICS · EARN GEMS THROUGH THE EXCHANGE</small></div><strong>'+gems.toLocaleString()+' GEMS</strong></div><section class="gem-exchange" aria-label="Gem exchange"><div class="gem-exchange-copy"><b>COIN ↔ GEM EXCHANGE</b><span>3,000 coins = 1 Gem</span><small>Choose an amount. Trade in either direction at the same rate.</small></div><input id="gemExchangeAmount" type="number" min="1" max="1000" step="1" value="1" aria-label="Number of Gems to exchange"><div class="gem-exchange-actions"><button type="button" class="gem-exchange-buy" id="exchangeCoinsForGems">🪙 Coins → Gems</button><button type="button" class="gem-exchange-sell" id="exchangeGemsForCoins">💎 Gems → Coins</button></div><small class="gem-exchange-rate">Exchange up to 1,000 at once · gems are saved to this account</small></section><div class="shop-section-label">54 ULTRA-RARE GOODS · OWN ONCE, EQUIP ANYTIME</div><div class="shop-grid" id="shopGrid"></div>';
+    const exchangeAmount=()=>{const n=Math.floor(Number(document.getElementById('gemExchangeAmount').value));return n>=1&&n<=1000?n:0;};
+    document.getElementById('exchangeCoinsForGems').onclick=()=>{const n=exchangeAmount(),cost=n*3000;if(!n){showReward('💎','Choose 1 to 1,000 Gems to exchange.');return;}if(coins<cost){showReward('🪙','You need '+(cost-coins).toLocaleString()+' more coins for that exchange.');return;}coins-=cost;gems+=n;saveShop();updateCoinsUI();renderShop();showReward('💎','Exchanged '+cost.toLocaleString()+' coins for '+n+' Gem'+(n===1?'!':'s!'));};
+    document.getElementById('exchangeGemsForCoins').onclick=()=>{const n=exchangeAmount();if(!n){showReward('💎','Choose 1 to 1,000 Gems to exchange.');return;}if(gems<n){showReward('💎','You need '+(n-gems)+' more Gems for that exchange.');return;}gems-=n;coins+=n*3000;saveShop();updateCoinsUI();renderShop();showReward('🪙','Exchanged '+n+' Gem'+(n===1?'':'s')+' for '+(n*3000).toLocaleString()+' coins.');};
+    const grid=document.getElementById('shopGrid');
+    const catalog=[...SKINS.filter(x=>x.gemOnly).map(item=>({item,type:'skins'})),...TRAILS.filter(x=>x.gemOnly).map(item=>({item,type:'trails'})),...CAPES.filter(x=>x.gemOnly).map(item=>({item,type:'capes'}))];
+    catalog.forEach(({item,type},i)=>{
+      const owned=Array.isArray(ownedItems[type])&&ownedItems[type].includes(item.id),slot={skins:'skin',trails:'trail',capes:'cape'}[type],isEq=equipped[slot]===item.id;
+      const card=document.createElement('article');card.className='shop-card gem-card rarity-legendary'+(owned?' owned':'')+(isEq?' equipped':'');card.style.animationDelay=(i*55)+'ms';
+      const icon=document.createElement('div');icon.className='shop-card-icon';
+      if(type==='skins'){icon.classList.add('gem-skin-swatch');icon.style.setProperty('--gem-color',item.color);icon.textContent='🥋';}
+      else if(type==='trails'){icon.classList.add('gem-trail-swatch');icon.style.background=item.grad;}
+      else{icon.textContent=item.icon;icon.style.color=item.color;}
+      const tag=document.createElement('div');tag.className='shop-rarity-tag rarity-legendary';tag.textContent='GEM VAULT · LEGENDARY';
+      const name=document.createElement('div');name.className='shop-card-name';name.textContent=item.name;
+      const desc=document.createElement('div');desc.className='shop-card-desc';desc.textContent=item.desc;
+      card.append(icon,tag,name,desc);
+      if(owned){const badge=document.createElement('div');badge.className='shop-card-badge '+(isEq?'badge-equipped':'badge-owned');badge.textContent=isEq?'EQUIPPED':'OWNED';card.appendChild(badge);}
+      const button=document.createElement('button');button.type='button';button.className='shop-card-btn'+(owned?' equip-btn':'');button.textContent=isEq?'Equipped':owned?'Equip':'💎 '+item.gemPrice;
+      button.addEventListener('click',()=>{
+        if(owned){equipped[slot]=item.id;saveShop();renderShop();return;}
+        if(gems<item.gemPrice){showReward('💎','This vault item costs '+item.gemPrice+' Gems. Use the exchange above to earn more.');return;}
+        gems-=item.gemPrice;if(!Array.isArray(ownedItems[type]))ownedItems[type]=[];ownedItems[type].push(item.id);equipped[slot]=item.id;saveShop();updateCoinsUI();renderShop();showReward('💎',item.name+' unlocked from the Gem Vault!');
+      });card.appendChild(button);grid.appendChild(card);
+    });
+  } else if (activeShopTab === 'capes') {
     body.innerHTML = '<div class="shop-section-label">EQUIP A FLOWING COSMETIC CAPE</div><div class="shop-grid" id="shopGrid"></div>';
     const grid = document.getElementById('shopGrid');
-    CAPES.forEach(item => {
+    CAPES.filter(item=>!item.gemOnly).forEach(item => {
       const owned = ownedItems.capes && ownedItems.capes.includes(item.id);
       const isEq = equipped.cape === item.id;
       const card = document.createElement('div');
@@ -6497,7 +6640,7 @@ function renderShop() {
   } else if (activeShopTab === 'skins') {
     body.innerHTML = '<div class="shop-section-label">EQUIP A SKIN COLOR</div><div class="shop-grid" id="shopGrid"></div>';
     const grid = document.getElementById('shopGrid');
-    SKINS.filter(item => !item.limitedEdition).forEach(item => {
+    SKINS.filter(item => !item.limitedEdition && !item.gemOnly).forEach(item => {
       const owned = ownedItems.skins.includes(item.id);
       const isEq = equipped.skin === item.id;
       const card = document.createElement('div');
@@ -6521,7 +6664,7 @@ function renderShop() {
   } else if (activeShopTab === 'trails') {
     body.innerHTML = '<div class="shop-section-label">EQUIP A HIT-EFFECT TRAIL</div><div class="shop-grid" id="shopGrid"></div>';
     const grid = document.getElementById('shopGrid');
-    TRAILS.filter(item => !item.limitedEdition).forEach(item => {
+    TRAILS.filter(item => !item.limitedEdition && !item.gemOnly).forEach(item => {
       const owned = ownedItems.trails.includes(item.id);
       const isEq = equipped.trail === item.id;
       const card = document.createElement('div');
@@ -6859,6 +7002,8 @@ function updatePassUI() {
   if (badgeNum) badgeNum.textContent = passTier;
   if (label) label.textContent = (passTier >= PASS_MAX_TIER ? 'MAX TIER REACHED' : (passXp + ' / ' + XP_PER_TIER + ' XP to Tier ' + (passTier+1)));
   if (bar) bar.style.width = (passTier >= PASS_MAX_TIER ? 100 : (passXp / XP_PER_TIER) * 100) + '%';
+  const nextReward=document.getElementById('passNextReward');
+  if(nextReward){const unclaimed=PASS_FREE_REWARDS.find(r=>r.tier<=passTier&&!passClaimedFree.includes(r.tier));const next=unclaimed||PASS_FREE_REWARDS.find(r=>r.tier>passTier);nextReward.innerHTML=next?'<small>'+(unclaimed?'READY TO CLAIM':'UP NEXT · TIER '+next.tier)+'</small><b>'+next.icon+' '+next.name+'</b>':'<small>SEASON COMPLETE</small><b>All rewards reached</b>';}
 
   const banner = document.getElementById('passUpgradeBanner');
   if (banner) {
@@ -6940,6 +7085,9 @@ if (!(isPremium?PASS_PREMIUM_REWARDS:PASS_FREE_REWARDS).includes(r)||passTier<r.
   } else if (r.type === 'title') {
     unlockTitle(r.id, false);
     showRewardPopup(r.icon, 'Title Unlocked: ' + r.name + '!');
+  } else if (r.type === 'fighter') {
+    showRewardPopup(r.icon, 'Fighter Unlocked: ' + r.name + '!');
+    buildCharSelect();
   }
   claimedList.push(r.tier);
   savePassData();
@@ -7044,15 +7192,15 @@ function generateStarterPack() {
   totalValue += coinAmt;
 
   // Random skin the player doesn't already own (falls back to a random owned-eligible one)
-  const unownedSkins = SKINS.filter(s => !s.limitedEdition && !ownedItems.skins.includes(s.id));
-  const skinPool = unownedSkins.length ? unownedSkins : SKINS.filter(s => !s.limitedEdition);
+  const unownedSkins = SKINS.filter(s => !s.limitedEdition && !s.gemOnly && !ownedItems.skins.includes(s.id));
+  const skinPool = unownedSkins.length ? unownedSkins : SKINS.filter(s => !s.limitedEdition && !s.gemOnly);
   const skin = skinPool[Math.floor(Math.random() * skinPool.length)];
   items.push({ type: 'skin', icon: '🥋', name: skin.name, swatch: skin.color, rarity: skin.rarity, refId: skin.id });
   totalValue += skin.price || 150;
 
   // Random trail the player doesn't already own
-  const unownedTrails = TRAILS.filter(t => !t.limitedEdition && !ownedItems.trails.includes(t.id));
-  const trailPool = unownedTrails.length ? unownedTrails : TRAILS.filter(t => !t.limitedEdition);
+  const unownedTrails = TRAILS.filter(t => !t.limitedEdition && !t.gemOnly && !ownedItems.trails.includes(t.id));
+  const trailPool = unownedTrails.length ? unownedTrails : TRAILS.filter(t => !t.limitedEdition && !t.gemOnly);
   const trail = trailPool[Math.floor(Math.random() * trailPool.length)];
   items.push({ type: 'trail', icon: '✨', name: trail.name, swatch: trail.grad, rarity: trail.rarity, refId: trail.id });
   totalValue += trail.price || 120;
@@ -7215,6 +7363,7 @@ function openAdminPanel() {
   if(!restoreAdminUnlock())return;
   if(window.renderAdminRoster)window.renderAdminRoster();
   document.getElementById('adminCurrentCoins').textContent = coins.toLocaleString();
+  document.getElementById('adminCurrentGems').textContent = gems.toLocaleString();
   document.getElementById('adminCurrentTrophies').textContent = trophies.toLocaleString();
   document.getElementById('adminStatusMsg').textContent = '';
   document.getElementById('admin-panel-screen').classList.add('active');
@@ -7230,6 +7379,11 @@ function adminGiveCoins() {
   document.getElementById('adminCurrentCoins').textContent = coins.toLocaleString();
   document.getElementById('adminStatusMsg').textContent = `Added ${amt.toLocaleString()} coins!`;
 }
+function adminGiveGems() {
+  const amt=Math.floor(Number(document.getElementById('adminGemsInput').value));
+  if(!(amt>=1&&amt<=10000)){document.getElementById('adminStatusMsg').textContent='Grant 1 to 10,000 Gems at a time.';return;}
+  gems+=amt;updateCoinsUI();saveShop();document.getElementById('adminCurrentGems').textContent=gems.toLocaleString();document.getElementById('adminStatusMsg').textContent='Granted '+amt.toLocaleString()+' rare Gems to this account.';
+}
 function adminGiveTrophies() {
   const amt = Math.max(0, Math.floor(Number(document.getElementById('adminTrophiesInput').value) || 0));
   trophies += amt;
@@ -7240,7 +7394,7 @@ function adminGiveTrophies() {
   document.getElementById('adminStatusMsg').textContent = `Added ${amt.toLocaleString()} trophies!`;
 }
 function adminResetProgress() {
-  if (!confirm('Reset ALL saved progress (coins, trophies, mastery, pass)? This cannot be undone.')) return;
+  if (!confirm('Reset ALL saved progress (coins, Gems, trophies, mastery, pass)? This cannot be undone.')) return;
   try { localStorage.removeItem('tf_save'); } catch(e) {}
   location.reload();
 }
@@ -7353,6 +7507,7 @@ document.getElementById('adminLogoutBtn')?.addEventListener('click', () => { clo
   }
 })();
 document.getElementById('adminGiveCoinsBtn')?.addEventListener('click', adminGiveCoins);
+document.getElementById('adminGiveGemsBtn')?.addEventListener('click', adminGiveGems);
 document.getElementById('adminGiveTrophiesBtn')?.addEventListener('click', adminGiveTrophies);
 document.getElementById('adminResetBtn')?.addEventListener('click', adminResetProgress);
 
@@ -7646,7 +7801,7 @@ function checkGameOver() {
     saveShop();
     collectionMatchFinished(playerWon);
     updateCoinsUI();
-    document.getElementById('goCoinsVal').textContent = earned;
+    document.getElementById('goCoinsVal').textContent = earned + (p1?.comboCoinsEarned||0);
 
     const statsEl = document.getElementById('go-stats');
     const stocksLeft = player ? Math.max(0, player.stocks) : 0;
@@ -7982,9 +8137,10 @@ function buildCharSelect() {
   roster.forEach((ch, i) => {
     const isLockedAdmin = ch.adminOnly && !adminUnlocked;
     const isLockedCollectible = ch.collectible && !collectionOwned(ch.id);
+    const isLockedPass = Number.isFinite(ch.passTierRequired) && passTier < ch.passTierRequired;
     const card = document.createElement('div');
     const isSelected = (customCharacterOwned ? (i===selectedCharIdx && selectedCharIdx < CHARACTERS.length) || (selectedCharIdx === CHARACTERS.length && ch.id === 'custom') : i===selectedCharIdx);
-    card.className = 'char-card' + (isSelected ? ' selected' : '') + ((isLockedAdmin || isLockedCollectible) ? ' admin-locked' : '');
+    card.className = 'char-card' + (isSelected ? ' selected' : '') + ((isLockedAdmin || isLockedCollectible || isLockedPass) ? ' admin-locked' : '');
     card.style.color = ch.color;
     if (ch.adminOnly) card.style.borderColor = '#ff0055';
     const pips = (mult, max=5) => {
@@ -7994,11 +8150,17 @@ function buildCharSelect() {
       return html;
     };
     card.innerHTML = `
-      <div class="char-card-icon">${(isLockedAdmin || isLockedCollectible) ? '🔒' : ch.icon}</div>
-      <div class="char-card-name" style="color:${ch.color}">${ch.name}${ch.adminOnly ? ' <span style="font-size:0.65rem; color:#ff0055; font-weight:800; display:block;">[ADMIN]</span>' : ''}${ch.collectible ? ' <span style="font-size:.65rem;display:block;color:#ffd67a">['+ch.rarity+']</span>' : ''}</div>
+      <div class="char-card-icon">${(isLockedAdmin || isLockedCollectible || isLockedPass) ? '🔒' : ch.icon}</div>
+      <div class="char-card-name" style="color:${ch.color}">${ch.name}${ch.adminOnly ? ' <span style="font-size:0.65rem; color:#ff0055; font-weight:800; display:block;">[ADMIN]</span>' : ''}${isLockedPass ? ' <span style="font-size:.65rem;display:block;color:#8ce9ff">[PASS TIER '+ch.passTierRequired+']</span>' : ''}${ch.collectible ? ' <span style="font-size:.65rem;display:block;color:#ffd67a">['+ch.rarity+']</span>' : ''}</div>
+      <div style="font-size:.62rem;color:#d7c7ff;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">⚡ ${ch.specialName || 'Special'}</div>
+      <div style="font-size:.58rem;color:#8ce9ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">✦ ${ch.passiveName || 'No Passive'}</div>
       <div class="char-card-stats">${pips(ch.speedMult)}</div>
     `;
     card.addEventListener('click', () => {
+      if (isLockedPass) {
+        showAnnouncer('UNLOCKS AT PASS TIER '+ch.passTierRequired+'!', '#8ce9ff');
+        return;
+      }
       if (isLockedCollectible) {
         showAnnouncer('UNLOCK AT '+ch.requiredWins+' WINS OR IN GACHA!', '#ffdc75');
         return;
@@ -8013,12 +8175,12 @@ function buildCharSelect() {
       else selectedCharIdx = i;
       document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected'));
       card.classList.add('selected');
-      document.getElementById('charDescText').textContent = `${ch.specialName} (L key): ${ch.desc}`;
+      document.getElementById('charDescText').textContent = `${ch.specialName} (L key) · Passive: ${ch.passiveName || 'None'}: ${ch.desc}`;
     });
     wrap.appendChild(card);
   });
   const cur = (customCharacterOwned && selectedCharIdx === CHARACTERS.length) ? getCustomCharacterCharData() : CHARACTERS[selectedCharIdx];
-  document.getElementById('charDescText').textContent = `${cur.specialName} (L key): ${cur.desc}`;
+  document.getElementById('charDescText').textContent = `${cur.specialName} (L key) · Passive: ${cur.passiveName || 'None'}: ${cur.desc}`;
 }
 document.addEventListener('DOMContentLoaded', buildCharSelect);
 
@@ -8892,6 +9054,8 @@ let rankedSavedMatchSettings = null;
 let rankedPoints = 0;
 let rankedPeak = 0;
 let rankedWinStreak = 0;
+let rankedWins = 0;
+let rankedLosses = 0;
 
 function cleanRankNumber(n) { return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0; }
 function loadRankedData() {
@@ -8900,10 +9064,12 @@ function loadRankedData() {
     rankedPoints = cleanRankNumber(s.rp);
     rankedPeak = Math.max(cleanRankNumber(s.peak),rankedPoints);
     rankedWinStreak = cleanRankNumber(s.streak);
-  } catch(e) { rankedPoints=0;rankedPeak=0;rankedWinStreak=0; }
+    rankedWins = cleanRankNumber(s.wins);
+    rankedLosses = cleanRankNumber(s.losses);
+  } catch(e) { rankedPoints=0;rankedPeak=0;rankedWinStreak=0;rankedWins=0;rankedLosses=0; }
 }
 function saveRankedData() {
-  try { localStorage.setItem('rankedSaveData', JSON.stringify({rp:rankedPoints,peak:rankedPeak,streak:rankedWinStreak})); } catch(e){}
+  try { localStorage.setItem('rankedSaveData', JSON.stringify({rp:rankedPoints,peak:rankedPeak,streak:rankedWinStreak,wins:rankedWins,losses:rankedLosses})); } catch(e){}
 }
 loadRankedData();
 
@@ -8926,8 +9092,24 @@ function updateRankedUI() {
     bar.style.background=next ? `linear-gradient(90deg,${tier.color},#fff)`:'linear-gradient(90deg,#ff00ff,#ffd700)';
   }
   const nextLabel=el('rankedNextTierLabel'); if(nextLabel) nextLabel.textContent=next ? `NEXT: ${next.name.toUpperCase()} • ${next.minRp-rankedPoints} RP to go` : '🌟 GRANDMASTER — MAX RANK';
+  const record=el('rankedRecordVal'); if(record) record.textContent=`${rankedWins} W · ${rankedLosses} L`;
   const streak=el('rankedStreakVal'); if(streak) streak.textContent='🔥 '+rankedWinStreak;
   const peak=el('rankedPeakVal'); if(peak){const p=getCurrentRankTier(rankedPeak).tier;peak.textContent=`${p.icon} ${p.name.toUpperCase()}`;}
+  const roadmap=el('rankedRoadmap');
+  if(roadmap){
+    roadmap.replaceChildren();
+    RANKED_TIERS.forEach((step,i)=>{
+      const item=document.createElement('div');
+      const reached=rankedPoints>=step.minRp;
+      item.className='rank-road-step'+(reached?' reached':'')+(step.id===tier.id?' current':'');
+      item.style.setProperty('--step-accent',step.color);
+      item.setAttribute('aria-label',`${step.name}, ${step.minRp.toLocaleString()} RP${step.id===tier.id?', current rank':''}`);
+      item.title=`${step.name} · ${step.minRp.toLocaleString()} RP`;
+      item.innerHTML=`<span class="rank-road-icon" aria-hidden="true">${step.icon}</span><span class="rank-road-name">${step.name==='Grandmaster'?'GM':step.name.slice(0,3).toUpperCase()}</span>`;
+      if(i<RANKED_TIERS.length-1){const link=document.createElement('span');link.className='rank-road-link';item.appendChild(link);}
+      roadmap.appendChild(item);
+    });
+  }
 }
 function hideRankedBanner() {
   const banner=document.getElementById('rankedHudBanner');if(banner) banner.style.display='none';
@@ -8986,10 +9168,12 @@ checkGameOver=function() {
     const oldRp=rankedPoints;
     let change=0;
     if(result==='win') {
+      rankedWins++;
       rankedWinStreak++;
       change=200;
       rankedPoints+=change;
     } else if(result==='loss') {
+      rankedLosses++;
       rankedWinStreak=0;
       rankedPoints=Math.max(0,rankedPoints-100);
       change=rankedPoints-oldRp;
@@ -9283,9 +9467,9 @@ Fighter.prototype.draw = function(c) {
     // Call base renderer for limbs, afterimages & torso
     origDrawFighter.call(this, c);
 
-    // Show the equipped profile title above the player's fighter in matches.
-    if (this.isPlayer && typeof equippedTitle !== 'undefined' && equippedTitle !== 'none') {
-      const title = getTitle(equippedTitle);
+    // Show each online fighter's own equipped profile title.
+    if ((this.isPlayer && typeof equippedTitle !== 'undefined' && equippedTitle !== 'none') || (this.isRemote && this.netTitle && this.netTitle.id !== 'none')) {
+      const title = this.isRemote ? this.netTitle : getTitle(equippedTitle);
       if (title && title.id !== 'none') {
         const label = (title.icon ? title.icon + ' ' : '') + title.name;
         const maxWidth = Math.min(220 * s, (canvas && canvas._logicalW ? canvas._logicalW * 0.72 : 260 * s));
@@ -10545,15 +10729,16 @@ async function checkBan(){if(!sb)return;try{const {data,error}=await sb.rpc('che
 const ITEM_LISTS={skins:()=>SKINS,trails:()=>TRAILS,capes:()=>CAPES,powerups:()=>POWERUPS,titles:()=>TITLES};
 const EQ_KEY={skins:'skin',trails:'trail',capes:'cape'},EQ_DEFAULT={skins:'default',trails:'none',capes:'none'};
 function itemName(t,id){try{const f=(ITEM_LISTS[t]()||[]).find(x=>x.id===id);return f?f.name:id;}catch(e){return id;}}
-async function syncPlayer(){if(!sb)return;try{const nm=(typeof playerUsername==='string'&&playerUsername.trim())||'Player';await sb.rpc('upsert_player',{p_device:deviceId,p_name:nm,p_coins:Math.max(0,Math.floor(coins)||0),p_trophies:Math.max(0,Math.floor(trophies)||0)});}catch(e){}}
-function applyActions(list){const msgs=[];let coinNet=0,coinSeen=false;for(const a of list){try{
+async function syncPlayer(){if(!sb)return;try{const nm=(typeof playerUsername==='string'&&playerUsername.trim())||'Player';await sb.rpc('upsert_player',{p_device:deviceId,p_name:nm,p_coins:Math.max(0,Math.floor(coins)||0),p_trophies:Math.max(0,Math.floor(trophies)||0)});const title=getTitle(equippedTitle)||getTitle('none');await sb.rpc('save_player_cosmetics',{p_device:deviceId,p_skin_id:(equipped&&equipped.skin)||'default',p_skin_color:getEquippedSkinColor(),p_title_id:equippedTitle||'none',p_title_name:title&&title.id!=='none'?title.name:'',p_title_icon:title&&title.id!=='none'?title.icon||'':'',p_title_color:title&&title.id!=='none'?title.color||'#ffffff':'#ffffff'});}catch(e){}}
+function applyActions(list){const msgs=[];let coinNet=0,coinSeen=false,gemNet=0,gemSeen=false;for(const a of list){try{
 if(a.kind==='coins'){const n=Math.trunc(Number(a.amount)||0);const before=coins;coins=Math.max(0,coins+n);coinNet+=coins-before;coinSeen=true;}
+else if(a.kind==='gems'){const n=Math.trunc(Number(a.amount)||0);const before=gems;gems=Math.max(0,gems+n);gemNet+=gems-before;gemSeen=true;}
 else if(a.kind==='item_give'||a.kind==='item_take'){const t=a.item_type,id=a.item_id;if(!ITEM_LISTS[t]||!id||id==='default'||id==='none')continue;const give=a.kind==='item_give';
 if(t==='titles'){const i=ownedTitles.indexOf(id);if(give&&i<0)ownedTitles.push(id);if(!give&&i>=0){ownedTitles.splice(i,1);if(equippedTitle===id)equippedTitle='none';}}
 else{if(!Array.isArray(ownedItems[t]))ownedItems[t]=[];const i=ownedItems[t].indexOf(id);if(give&&i<0)ownedItems[t].push(id);if(!give&&i>=0){ownedItems[t].splice(i,1);if(EQ_KEY[t]&&equipped[EQ_KEY[t]]===id)equipped[EQ_KEY[t]]=EQ_DEFAULT[t];}}
 msgs.push((give?'Received ':'Lost ')+itemName(t,id));}
 }catch(e){console.warn('action failed',e);}}
-if(coinSeen)msgs.unshift((coinNet>=0?'+':'-')+Math.abs(coinNet).toLocaleString()+' coins');
+if(gemSeen)msgs.unshift('💎 '+(gemNet>=0?'+':'-')+Math.abs(gemNet).toLocaleString()+' Gems');if(coinSeen)msgs.unshift((coinNet>=0?'+':'-')+Math.abs(coinNet).toLocaleString()+' coins');
 if(!msgs.length)return;try{saveShop();}catch(e){}try{updateCoinsUI();}catch(e){}try{renderShop();}catch(e){}try{renderProfile();}catch(e){}try{showRewardPopup('💰',msgs.slice(0,3).join(' · ')+(msgs.length>3?' …':''));}catch(e){}showAdminBroadcast(msgs.slice(0,3).join(' · '),'Admin');syncPlayer();}
 async function claimActions(){if(!sb||banned)return;try{const {data,error}=await sb.rpc('claim_actions',{p_device:deviceId});if(error){console.warn('claim_actions',error.message);return;}if(Array.isArray(data)&&data.length)applyActions(data);}catch(e){}}
 async function initSupabase(){if(!SB_READY||!window.supabase)return;try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);window.SWCloudAccounts={rpc:(fn,args)=>sb.rpc(fn,args)};window.dispatchEvent(new Event('sw-cloud-ready'));
@@ -10589,6 +10774,9 @@ async function econSend(kind,amount,itemType,itemId,label){if(!econSel){setStatu
 function econAmt(){const n=Math.floor(Number(by('econAmount').value));if(!(n>=1&&n<=1000000000)){setStatus('Enter 1 to 1,000,000,000 coins.');return null;}return n;}
 by('econGiveCoins')?.addEventListener('click',()=>{const n=econAmt();if(n)econSend('coins',n,null,null,'Gave '+n.toLocaleString()+' coins');});
 by('econTakeCoins')?.addEventListener('click',()=>{const n=econAmt();if(n)econSend('coins',-n,null,null,'Removed '+n.toLocaleString()+' coins');});
+function econGemAmt(){const n=Math.floor(Number(by('econGemsAmount').value));if(!(n>=1&&n<=10000)){setStatus('Enter 1 to 10,000 Gems.');return null;}return n;}
+by('econGiveGems')?.addEventListener('click',()=>{const n=econGemAmt();if(n)econSend('gems',n,null,null,'Granted '+n.toLocaleString()+' Gems');});
+by('econTakeGems')?.addEventListener('click',()=>{const n=econGemAmt();if(n)econSend('gems',-n,null,null,'Removed '+n.toLocaleString()+' Gems');});
 by('econGiveItem')?.addEventListener('click',()=>{const t=by('econItemType').value,id=by('econItemId').value;if(!id){setStatus('Pick an item.');return;}econSend('item_give',0,t,id,'Gave '+itemName(t,id));});
 by('econTakeItem')?.addEventListener('click',()=>{const t=by('econItemType').value,id=by('econItemId').value;if(!id){setStatus('Pick an item.');return;}econSend('item_take',0,t,id,'Removed '+itemName(t,id));});
 const BAN_UNLOCK_KEY='sw_ban_actions_unlocked_v1';
@@ -10629,8 +10817,8 @@ by('adminRosterShowRemoved')?.addEventListener('click',e=>{showHiddenRevoked=!sh
 by('adminRosterRefresh')?.addEventListener('click',()=>window.renderAdminRoster());
 const ab=by('savedAdminBtn');ab.hidden=!restoreAdminUnlock();ab.onclick=()=>{if(!restoreAdminUnlock()){openAdminLogin();return;}if(by('admin-panel-screen').classList.contains('active'))closeAdminPanel();else openAdminPanel();};
 const ready=()=>[...PASS_FREE_REWARDS.filter(r=>r.tier<=passTier&&!passClaimedFree.includes(r.tier)).map(r=>[r,false]),...PASS_PREMIUM_REWARDS.filter(r=>passPremiumOwned&&r.tier<=passTier&&!passClaimedPremium.includes(r.tier)).map(r=>[r,true])];
-renderPassTrack=(id,rewards,claimed,premium)=>{const track=by(id);if(!track)return;track.replaceChildren();for(const r of rewards){const done=claimed.includes(r.tier),can=!done&&r.tier<=passTier&&(!premium||passPremiumOwned);const t=document.createElement('div');t.dataset.tier=r.tier;t.className='npTile'+(can?' ready':'')+(premium&&r.tier%5===0?' gold':'');const tag=document.createElement('small');tag.textContent='Tier '+r.tier;const b=document.createElement('button');b.type='button';b.disabled=!can;b.title=r.name;const ic=document.createElement('span');ic.textContent=done?'✓':r.icon;b.append(ic,r.type==='coins'?'×'+r.amount:'Title');b.onclick=()=>claimPassReward(r,premium);t.append(tag,b);track.append(t);}};
-window.refreshPassRework=()=>{const n=ready().length;by('passSummary').textContent=n+' ready to claim';const b=by('passClaimAllBtn');b.disabled=!n;b.textContent=n?'Claim All ('+n+')':'Claim All';};
+renderPassTrack=(id,rewards,claimed,premium)=>{const track=by(id);if(!track)return;track.replaceChildren();for(const r of rewards){const done=claimed.includes(r.tier),can=!done&&r.tier<=passTier&&(!premium||passPremiumOwned),lockedPremium=premium&&!passPremiumOwned,current=r.tier===passTier+1;const t=document.createElement('div');t.dataset.tier=r.tier;t.dataset.rewardType=r.type;t.className='npTile'+(can?' ready':'')+(done?' claimed':'')+(current?' current':'')+(lockedPremium?' premium-locked':'')+(premium&&r.tier%5===0?' gold':'')+(r.type==='fighter'?' fighter-reward':'');const tag=document.createElement('small');tag.className='np-tier-number';tag.textContent='TIER '+String(r.tier).padStart(2,'0');const b=document.createElement('button');b.type='button';b.disabled=!can;b.title=r.name;b.setAttribute('aria-label',(premium?'Premium':'Free')+' tier '+r.tier+': '+r.name+(can?', claim reward':done?', claimed':', locked'));const ic=document.createElement('span');ic.className='np-reward-icon';ic.textContent=done?'✓':lockedPremium?'🔒':r.icon;const name=document.createElement('span');name.className='np-reward-name';name.textContent=r.name;const state=document.createElement('span');state.className='np-reward-state';state.textContent=done?'CLAIMED':can?'CLAIM':lockedPremium?'PREMIUM':current?'NEXT':'LOCKED';b.append(ic,name,state);b.onclick=()=>claimPassReward(r,premium);t.append(tag,b);track.append(t);}};
+window.refreshPassRework=()=>{const n=ready().length;const xpText=passTier>=PASS_MAX_TIER?'SEASON COMPLETE':(passXp+' / '+XP_PER_TIER+' XP to next tier');by('passSummary').textContent=xpText+(n?' · '+n+' ready':'');const b=by('passClaimAllBtn');b.disabled=!n;b.textContent=n?'Claim All ('+n+')':'Claim All';};
 by('passClaimAllBtn').onclick=()=>{const j=ready();j.forEach(([r,p])=>claimPassReward(r,p));if(j.length)showRewardPopup('🎁',j.length+' rewards claimed!');};
 by('passNextBtn').onclick=()=>{by('npPass').click();const l=ready().map(([r])=>r.tier);const n=l.length?Math.min(...l):Math.min(PASS_MAX_TIER,passTier+1);const t=by('passTrackPremium').querySelector('[data-tier="'+n+'"]'),sc=by('npScroll');if(t&&sc)sc.scrollTo({left:Math.max(0,t.offsetLeft-sc.clientWidth/2+t.offsetWidth/2),behavior:'smooth'});};
 const setTab=c=>{by('npPage').hidden=c;by('passGiveawayBanner').style.display=c?'block':'none';by('npPass').classList.toggle('active',!c);by('npCodes').classList.toggle('active',c);if(c)by('passGiveawayInput').focus();};
@@ -10689,7 +10877,7 @@ if(m.t==='answer'&&o.role==='host'){await o.pc.setRemoteDescription(m.d);o.remot
 if(m.t==='ice'){if(o.pc&&o.remoteSet)await o.pc.addIceCandidate(m.c).catch(()=>{});else o.iceQ.push(m.c);}
 }catch(e){console.warn('signal error',e);}}
 function startHandshake(){const o=online;if(!o||o.hsTimer)return;o.t0=performance.now();
-const hello=()=>{let ch=null,col=null;try{ch=getChar().id;}catch(e){}try{col=getEquippedSkinColor();}catch(e){}return {t:'hello',host:o.role==='host',name:myName(),char:ch,color:col,cape:(equipped&&equipped.cape)||'none',stage:currentStageIdx<BUILTIN_STAGE_COUNT?currentStageIdx:0};};
+const hello=()=>{let ch=null,col=null,title=null;try{ch=getChar().id;}catch(e){}try{col=getEquippedSkinColor();}catch(e){}try{const t=getTitle(equippedTitle)||getTitle('none');if(t&&t.id!=='none')title={id:String(t.id).slice(0,48),name:String(t.name||'').slice(0,28),icon:String(t.icon||'').slice(0,8),color:/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:'#ffffff'};}catch(e){}return {t:'hello',host:o.role==='host',name:myName(),char:ch,color:col,skin:(equipped&&equipped.skin)||'default',title,cape:(equipped&&equipped.cape)||'none',stage:currentStageIdx<BUILTIN_STAGE_COUNT?currentStageIdx:0};};
 o.hsTimer=setInterval(()=>{if(online!==o||o.gotState||o.over){clearInterval(o.hsTimer);return;}if(performance.now()-o.t0>20000){clearInterval(o.hsTimer);endSession('Could not connect to '+o.opp.name+'.');return;}sendCtl(hello());},600);}
 function onGame(m){const o=online;if(!o||!m)return;o.lastRx=performance.now();
 if(m.t==='hello'){o.oppInfo=m;if(!o.started&&(o.role==='host'||m.host))startOnlineMatch();}
@@ -10705,7 +10893,7 @@ function startOnlineMatch(){const o=online;if(!o||o.started)return;o.started=tru
 const oi=o.oppInfo||{};const savedCpu=cpuCount;currentStageIdx=(o.role==='host')?currentStageIdx:((typeof oi.stage==='number')?oi.stage:currentStageIdx);cpuCount=1;
 try{startGame();}finally{cpuCount=savedCpu;}
 const me=fighters[0],old=fighters[1];const oc=CHARACTERS.find(c=>c.id===oi.char)||CHARACTERS[0];
-const pu=new Fighter(1,old.x,false,'easy',oc);pu.name=String(oi.name||o.opp.name||'Player').slice(0,16).toUpperCase();pu.color=(oi.color&&oi.color!==me.color)?oi.color:(me.color==='#ff5566'?'#55aaff':'#ff5566');pu.equippedCape=oi.cape||'none';pu.facing=-1;pu.isRemote=true;
+const pu=new Fighter(1,old.x,false,'easy',oc);pu.name=String(oi.name||o.opp.name||'Player').slice(0,16).toUpperCase();pu.color=(oi.color&&/^#[0-9a-f]{6}$/i.test(oi.color))?oi.color:(me.color==='#ff5566'?'#55aaff':'#ff5566');pu.skinId=String(oi.skin||'default').slice(0,48);pu.netTitle=oi.title&&oi.title.id&&oi.title.id!=='none'?{id:String(oi.title.id).slice(0,48),name:String(oi.title.name||'').slice(0,28),icon:String(oi.title.icon||'').slice(0,8),color:/^#[0-9a-f]{6}$/i.test(oi.title.color||'')?oi.title.color:'#ffffff'}:null;pu.equippedCape=oi.cape||'none';pu.facing=-1;pu.isRemote=true;
 pu.handleAI=function(){};pu.checkBlastZone=function(){};
 const baseHit=Fighter.prototype.hit;pu.hit=function(type,attacker){if(this.dead||!this.visible||o.over)return;sendCtl({t:'hit',type});const sc=this.counterActive;this.counterActive=false;try{baseHit.call(this,type,attacker||fighters[0]);}catch(e){spawnParticles(this.cx,this.cy,'#ffffff',6);}this.counterActive=sc;};
 const upd=Fighter.prototype.update;pu.update=function(dt,en){applyNet(this);upd.call(this,dt,en);};
@@ -10923,14 +11111,14 @@ overlay.innerHTML='<section class="tutorial-card"><span class="tutorial-kicker">
 document.body.appendChild(overlay);
 const phone=()=>document.body.classList.contains('is-phone');
 const pcSteps=[
- {title:'Move and jump',copy:'Learn to move around the arena and get above your opponent.',rows:[['A / D','Move left and right'],['W or SPACE','Jump; press again in the air for a double jump'],['S / ↓','Fast-fall while airborne']],tip:'Stay on the platforms and watch your position near the edge.'},
- {title:'Attack and defend',copy:'Use a mix of attacks, and block when your opponent swings.',rows:[['J','Punch'],['K','Kick'],['SHIFT','Hold to block on the ground; tap in the air to dodge']],tip:'Face your opponent before attacking so your hits go the right way.'},
+ {title:'Move and jump',copy:'Learn to move around the arena and get above your opponent.',rows:[['A / D or ← / →','Move left and right'],['W / SPACE / ↑','Jump; press again in the air for a double jump'],['S / ↓','Fast-fall while airborne']],tip:'Stay on the platforms and watch your position near the edge.'},
+ {title:'Attack and defend',copy:'Use a mix of attacks, and block when your opponent swings. Direction plus K makes a stronger Smash attack while grounded.',rows:[['J','Punch'],['K','Kick'],['W / SPACE / ↑ + K','Up Smash'],['S / ↓ + K','Down Smash'],['A / D / ← / → + K','Forward Smash'],['SHIFT','Hold to block on the ground; tap in the air to dodge']],tip:'Smash attacks hit harder if they land. Keep your hits flowing; combo milestones earn bonus coins and XP.'},
   {title:'Use your powers',copy:'Every fighter has a unique special move. Build your ultimate meter by fighting, and equip a battle power in the shop.',rows:[['L','Use your fighter’s special move; use your ultimate when it is ready'],['Q','Activate Awakening when available'],['I','Use your equipped battle power']],tip:'Battle powers recharge after use. Try different fighters to discover their special moves.'},
  {title:'Ready to fight?',copy:'Pick a fighter and stage, then choose Match for a CPU battle or Career to play through the campaign.',rows:[['TIP','Start on Easy if you are new. You can change the difficulty any time.']],tip:'You can open the controls again from the menu’s How to Play button.'}
 ];
 const phoneSteps=[
  {title:'Move and jump',copy:'Use the on-screen controls to move around and reach higher platforms.',rows:[['JOYSTICK','Move left and right'],['JUMP','Tap to jump; tap again in the air for a double jump']],tip:'Hold the joystick toward the arena to stay on the platforms.'},
- {title:'Attack and defend',copy:'The action buttons sit on the right side of your screen.',rows:[['PUNCH','Quick close-range attack'],['KICK','A stronger kick'],['BLOCK','Defend against attacks']],tip:'Face your opponent before attacking so your hits go the right way.'},
+ {title:'Attack and defend',copy:'The action buttons sit on the right side of your screen. Combine movement with Kick for a Smash attack.',rows:[['PUNCH','Quick close-range attack'],['KICK','Kick; combine with a direction for a Smash attack'],['JUMP + KICK','Up Smash'],['BLOCK','Defend against attacks']],tip:'Move the joystick left/right or down while tapping Kick to aim your Smash. Combo milestones earn bonus coins and XP.'},
   {title:'Use your powers',copy:'Each fighter has a unique special. Build your ultimate meter and equip a battle power in the shop.',rows:[['SPECIAL','Use your fighter’s special move; use your ultimate when ready'],['AWAKEN','Tap the purple button when Awakening is available'],['POWER','Tap the ⚡ Power button for your equipped power']],tip:'Battle powers recharge after use. Try different fighters to discover their special moves.'},
  {title:'Ready to fight?',copy:'Pick a fighter and stage, then choose Match for a CPU battle or Career to play through the campaign.',rows:[['TIP','Start on Easy if you are new. You can change the difficulty any time.']],tip:'Hold the joystick and tap attack buttons together for moving attacks.'}
 ];
@@ -11002,6 +11190,473 @@ document.getElementById('howToPlayBtn')?.addEventListener('click',()=>openIfFirs
 @keyframes journalCurrent{50%{box-shadow:2px 4px 0 #897d6655,0 0 0 3px #79927a55}}
 @media(max-width:520px){#menu .cp-ch{transform:none!important}#menu .cp-nodes{padding:14px 8px}#menu .cp-node{width:54px;height:63px;border-radius:10px}#menu .cp-nodes::before{left:6%;right:6%}#menu .cp-ch-head{padding:11px 12px}}
 @media(prefers-reduced-motion:reduce){#menu .cp-node.cur{animation:none}}
+</style>
+<style id="battle-pass-ui-refresh">
+#pass-screen .new-pass-hero{align-items:stretch;gap:14px;margin:18px 0 14px}
+#pass-screen .new-pass-hero .np-offer{min-height:190px;background:radial-gradient(ellipse at 82% 12%,#a55aff3d,transparent 36%),linear-gradient(125deg,#291446,#151027 72%);border-color:#b278e766}
+#pass-screen .new-pass-hero .npBenefits{background:linear-gradient(145deg,#17132b,#100e20);border-color:#ffffff1a}
+#pass-screen .np-offer-copy p{max-width:480px;line-height:1.5}
+#pass-screen .npProgress{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,1fr) minmax(170px,1fr);align-items:center;gap:14px;padding:14px 16px;border-color:#a875d355;background:linear-gradient(105deg,#1b1430f2,#11101fed);border-radius:15px}
+#pass-screen .np-progress-level,#pass-screen .np-progress-meter{display:flex;flex-direction:column;gap:7px;min-width:0}
+#pass-screen #passTierLabel{color:#d5c5e8;font-size:.78rem;font-weight:700}
+#pass-screen .npProgress .pass-xp-bar-wrap{width:100%;height:11px}
+#pass-screen #passSummary{font-size:.75rem}
+#pass-screen .np-next-reward{display:flex;flex-direction:column;gap:4px;padding:9px 12px;border:1px solid #f0cb7444;border-radius:11px;background:linear-gradient(110deg,#3b2b1d88,#21172b);min-width:0}
+#pass-screen .np-next-reward small{color:#f6d98c;font-size:.62rem;font-weight:900;letter-spacing:1.2px}
+#pass-screen .np-next-reward b{overflow:hidden;color:#fff2cf;font-size:.85rem;text-overflow:ellipsis;white-space:nowrap}
+#pass-screen .npTrackTitle{margin:24px 0 12px;color:#f4dcff;font-size:1rem;font-style:normal;letter-spacing:1.3px}
+#pass-screen .npTracks{grid-template-columns:78px minmax(0,1fr);gap:8px;padding:12px;border:1px solid #ffffff16;border-radius:17px;background:linear-gradient(135deg,#100d1dcc,#211331aa)}
+#pass-screen .npLabels{grid-template-rows:164px 164px;font-size:.72rem;letter-spacing:.5px;text-transform:uppercase}
+#pass-screen #npScroll{padding:4px 6px 14px;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+#pass-screen #npScroll>div{height:164px;gap:10px;align-items:stretch;padding:0 4px}
+#pass-screen #npScroll>div:before{top:79px!important;inset:auto 0 auto;height:2px}
+#pass-screen .npTile{width:108px;height:156px;gap:5px;scroll-snap-align:center}
+#pass-screen .np-tier-number{color:#c6b3dc;font-size:.62rem;letter-spacing:1px}
+#pass-screen .npTile button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100px;height:132px;padding:8px 6px;border-radius:14px;background:linear-gradient(155deg,#2b1b43,#15101f);border-color:#775594}
+#pass-screen #passTrackFree .npTile button{background:linear-gradient(155deg,#211d32,#12101e);border-color:#625578}
+#pass-screen .np-reward-icon{font-size:25px;line-height:1.1}
+#pass-screen .np-reward-name{display:-webkit-box;max-width:100%;overflow:hidden;color:#f4eaff;font-size:.68rem;line-height:1.15;text-align:center;text-overflow:ellipsis;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#pass-screen .np-reward-state{color:#ad9bbc;font-size:.55rem;font-weight:900;letter-spacing:1px}
+#pass-screen .npTile.ready button{border:2px solid #ffe18b;background:linear-gradient(155deg,#493817,#241b13);box-shadow:0 0 17px #ffd35a55}
+#pass-screen .npTile.ready .np-reward-state{color:#ffe18b}
+#pass-screen .npTile.claimed button{border-color:#54d9a1;background:linear-gradient(155deg,#163c31,#10251f)}
+#pass-screen .npTile.claimed .np-reward-state{color:#89f2c2}
+#pass-screen .npTile.current:not(.ready) button{border-color:#d69cff;box-shadow:0 0 0 2px #cf7aff33}
+#pass-screen .npTile.premium-locked button{background:linear-gradient(155deg,#21182b,#15101e);border-style:dashed}
+#pass-screen .npTile button:focus-visible,#pass-screen .new-pass-bar button:focus-visible{outline:3px solid #fff0a4;outline-offset:3px}
+#pass-screen .pass-giveaway-banner{max-width:900px;margin:18px auto;border-color:#a875d344;background:linear-gradient(120deg,#17132a,#100d1d)}
+@media(max-width:760px){#pass-screen .npProgress{grid-template-columns:1fr 1fr}#pass-screen .np-next-reward{grid-column:1/-1}#pass-screen .npLabels{grid-template-rows:164px 164px}#pass-screen .npTracks{grid-template-columns:58px minmax(0,1fr);padding:8px 5px}#pass-screen .new-pass-bar{align-items:stretch}#pass-screen .np-actions{justify-content:flex-end}}
+@media(max-width:460px){#pass-screen .new-pass-bar{gap:8px}#pass-screen .np-tabs,#pass-screen .np-actions{width:100%;justify-content:center}#pass-screen .new-pass-bar button{padding:8px 10px;font-size:.75rem}#pass-screen .new-pass-hero section{padding:14px;gap:10px}#pass-screen .npProgress{grid-template-columns:1fr;padding:12px}#pass-screen .np-next-reward{grid-column:auto}#pass-screen .np-tier-badge{align-self:flex-start}#pass-screen .npTracks{grid-template-columns:49px minmax(0,1fr)}#pass-screen .npLabels{font-size:.58rem}#pass-screen .npTile{width:94px}#pass-screen .npTile button{width:88px}}
+@media(prefers-reduced-motion:reduce){#pass-screen .npTile.ready button{animation:none!important}#pass-screen #npScroll{scroll-behavior:auto}}
+</style>
+<style id="battle-pass-visual-redesign">
+#pass-screen{background:radial-gradient(ellipse at 50% -10%,#1d4052 0%,#101b2a 38%,#090f19 78%)!important;color:#edf6ff!important}
+#pass-screen #npPage{width:min(1320px,100%);margin:0 auto}
+#pass-screen .new-pass-bar{margin:0 auto 16px;padding:10px 12px;border:1px solid #ffffff16;border-radius:14px;background:#0c1422f2;box-shadow:0 8px 24px #0004}
+#pass-screen .new-pass-bar button{border:1px solid #ffffff20;border-radius:9px;background:#172337;color:#e5efff;font-size:.8rem;letter-spacing:.3px}
+#pass-screen .new-pass-bar .np-tab.active{background:#1d6576;border-color:#5fdcf0;color:#f5fdff;box-shadow:inset 0 1px #ffffff44}
+#pass-screen .new-pass-bar #passNextBtn{background:#1c3445;border-color:#428099}
+#pass-screen .new-pass-bar #passClaimAllBtn{background:linear-gradient(130deg,#ffe292,#f2bd4e);border-color:#fff0b8;color:#33270d}
+#pass-screen .new-pass-bar #passCloseBtn{font-size:1rem}
+#pass-screen .new-pass-hero{grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:12px;margin:12px 0}
+#pass-screen .new-pass-hero section{min-height:178px;border:1px solid #7bafc444;border-radius:16px;box-shadow:none;transition:transform .16s,border-color .16s}
+#pass-screen .new-pass-hero section:hover{transform:translateY(-2px);border-color:#68c8de88;box-shadow:none}
+#pass-screen .new-pass-hero .np-offer{background:linear-gradient(112deg,#173447,#142238 65%,#20243a);border-color:#55b2c766}
+#pass-screen .np-offer::after{display:none}
+#pass-screen .npCrown{color:#ffd978;text-shadow:0 4px 18px #ffce5d44;filter:none;animation:none}
+#pass-screen .np-offer-copy small{color:#a7dce7;font-size:.68rem;letter-spacing:2.2px}
+#pass-screen .new-pass-hero h1{margin:7px 0;color:#f1f7ff;font-size:clamp(2rem,4vw,3.25rem);font-style:normal;letter-spacing:.2px}
+#pass-screen .new-pass-hero h1 em{color:#7de0e8;font-style:normal}
+#pass-screen .np-offer-copy p{margin:0 0 8px;color:#c5d4e5;font-size:.88rem;line-height:1.45}
+#pass-screen .new-pass-hero .npBenefits{align-items:stretch;justify-content:center;background:linear-gradient(145deg,#151f30,#111a29);border-color:#ffffff18}
+#pass-screen .npBenefits h2{margin:0 0 11px;color:#e6f2ff;font-size:.8rem;letter-spacing:1.8px}
+#pass-screen .npBenefits h2 em{color:#7de0e8;font-style:normal}
+#pass-screen .np-ben-grid{gap:8px}
+#pass-screen .np-ben-card{min-height:76px;justify-content:center;padding:10px 5px;border:1px solid #ffffff14;border-radius:11px;background:#ffffff06;box-shadow:none}
+#pass-screen .np-ben-card b{color:#f7d986;font-size:1.35rem}
+#pass-screen .np-ben-card span{color:#c4d2e2;font-size:.68rem}
+#pass-screen .new-pass-hero .pass-upgrade-btn{background:linear-gradient(120deg,#ffe69c,#f1c35b)!important;color:#2a2518!important;box-shadow:0 3px 10px #f1c35b22}
+#pass-screen .new-pass-hero .owned .pass-upgrade-text{color:#a7f0ce}
+#pass-screen .npProgress{grid-template-columns:minmax(150px,.8fr) minmax(220px,1.2fr) minmax(190px,1fr);gap:16px;padding:14px 16px;border:1px solid #ffffff18;border-radius:14px;background:#111b2af2;box-shadow:none}
+#pass-screen .np-tier-badge{width:max-content;padding:6px 10px;border:1px solid #50899b;border-radius:8px;background:#173144;color:#aeeaf0;font-size:.7rem;letter-spacing:1px}
+#pass-screen .np-tier-badge b{color:#fff4ca;font-size:.9rem}
+#pass-screen #passTierLabel{color:#cad8e6;font-size:.76rem}
+#pass-screen .npProgress .pass-xp-bar-wrap{height:11px;border:1px solid #66839b55;background:#0a121d;box-shadow:none}
+#pass-screen .npProgress .pass-xp-bar{background:linear-gradient(90deg,#35c4d4,#f3ce6e)!important;box-shadow:none}
+#pass-screen .npProgress .pass-xp-bar::after{display:none}
+#pass-screen #passSummary{color:#a8e2d0;font-size:.72rem;font-weight:800}
+#pass-screen .np-next-reward{gap:3px;padding:8px 11px;border:1px solid #c29c4c4d;border-radius:10px;background:#24251f}
+#pass-screen .np-next-reward small{color:#e9cb78;font-size:.59rem;letter-spacing:1.1px}
+#pass-screen .np-next-reward b{color:#fff4d2;font-size:.8rem}
+#pass-screen .npTrackTitle{margin:22px 0 10px;color:#dce8f4;font-size:.8rem;letter-spacing:2.4px}
+#pass-screen .npTracks{grid-template-columns:74px minmax(0,1fr);gap:8px;padding:12px;border:1px solid #ffffff14;border-radius:15px;background:#0e1724}
+#pass-screen .npLabels{grid-template-rows:156px 156px;color:#dce8f4;font-size:.65rem;letter-spacing:.9px}
+#pass-screen .np-lbl-prem{color:#f4d482}
+#pass-screen .np-lbl-free{color:#8ddae2}
+#pass-screen #npScroll{padding:3px 4px 11px;scrollbar-color:#466578 #111a27}
+#pass-screen #npScroll>div{height:156px;gap:8px}
+#pass-screen #npScroll>div:before{top:75px!important;height:2px;background:#b9954c}
+#pass-screen #npScroll>#passTrackFree:before{background:#39747c}
+#pass-screen .npTile{width:104px;height:150px;gap:5px}
+#pass-screen .np-tier-number{color:#a8b9cc;font-size:.59rem;font-weight:800;letter-spacing:1.2px}
+#pass-screen .npTile button{width:96px;height:128px;gap:6px;border:1px solid #43566c;border-radius:12px;background:#1a2636;color:#edf6ff;box-shadow:none;transition:transform .15s,border-color .15s,background .15s}
+#pass-screen .npTile button:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 7px 16px #0004}
+#pass-screen #passTrackFree .npTile button{border-color:#386d76;background:#142833}
+#pass-screen .np-reward-icon{font-size:23px}
+#pass-screen .np-reward-name{color:#edf4fb;font-size:.66rem;line-height:1.2}
+#pass-screen .np-reward-state{color:#9cabbc;font-size:.52rem;letter-spacing:1px}
+#pass-screen .npTile.ready button{border:2px solid #f3d57f;background:#332d1e;box-shadow:0 0 0 2px #f3d57f1c;animation:none}
+#pass-screen .npTile.ready .np-reward-state{color:#f5dc91}
+#pass-screen .npTile.claimed button{border-color:#3c9879;background:#15352d}
+#pass-screen .npTile.claimed .np-reward-state{color:#83dbb5}
+#pass-screen .npTile.current:not(.ready) button{border-color:#70c9d7;box-shadow:0 0 0 2px #70c9d722}
+#pass-screen .npTile.premium-locked button{border-style:dashed;background:#171f2c;color:#c0c9d3}
+#pass-screen .npTile.gold button{background:#302a1c;border-color:#a98c4b}
+#pass-screen .pass-giveaway-banner{border-color:#ffffff19;border-radius:13px;background:#111b2a;box-shadow:none}
+@media(max-width:760px){#pass-screen .new-pass-hero{grid-template-columns:1fr}#pass-screen .new-pass-hero section{min-height:0}#pass-screen .npProgress{grid-template-columns:1fr 1fr}#pass-screen .np-next-reward{grid-column:1/-1}}
+@media(max-width:460px){#pass-screen .new-pass-hero .np-offer{align-items:flex-start}#pass-screen .npCrown{font-size:54px}#pass-screen .npProgress{grid-template-columns:1fr}#pass-screen .np-next-reward{grid-column:auto}#pass-screen .npTracks{grid-template-columns:48px minmax(0,1fr);padding:7px 4px}#pass-screen .npLabels{font-size:.55rem}#pass-screen .npTile{width:92px}#pass-screen .npTile button{width:86px}}
+@media(prefers-reduced-motion:reduce){#pass-screen .new-pass-hero section,#pass-screen .npTile,#pass-screen .npTile button{transition:none!important}}
+</style>
+<style id="gem-vault-style">
+.shop-gems{font-size:.95rem;padding:6px 11px;border-color:#72eaff;background:linear-gradient(120deg,#10283d,#29133e);color:#d7fbff;box-shadow:0 0 18px #34dcff38,inset 0 1px #ffffff38}
+#menu .menu-topbar-stats .shop-gems{margin-bottom:0;padding:6px 12px}
+.gem-vault-hero{max-width:1040px;margin:4px auto 18px;display:flex;align-items:center;gap:14px;padding:16px 19px;border:1px solid #80efff88;border-radius:16px;background:radial-gradient(ellipse at 15% 10%,#28b9d522,transparent 46%),linear-gradient(120deg,#102034,#211338);box-shadow:0 0 28px #28dfff26,inset 0 1px #ffffff2a;color:#effcff}
+.gem-vault-hero>span{font-size:clamp(35px,7vw,58px);filter:drop-shadow(0 0 16px #44ddff);animation:gemFloat 2.4s ease-in-out infinite}
+.gem-vault-hero>div{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}.gem-vault-hero b{font:900 clamp(20px,4vw,30px) Bangers,Impact,sans-serif;letter-spacing:1.8px;color:#c3f8ff;text-shadow:0 0 15px #3ceaff}.gem-vault-hero small{font:800 9px Rajdhani,Arial,sans-serif;letter-spacing:1.2px;color:#b6cce5}.gem-vault-hero strong{flex:none;color:#a7f4ff;font:900 17px Rajdhani,Arial,sans-serif;text-shadow:0 0 14px #38dfff}
+.gem-card{border-color:#72eaff88!important;background:radial-gradient(ellipse at 50% 0%,#45dfff16,transparent 52%),linear-gradient(155deg,#16283c,#171329)!important;box-shadow:0 8px 22px #0005,0 0 16px #36dfff19!important}.gem-card:hover{border-color:#b8f9ff!important;box-shadow:0 12px 30px #0007,0 0 28px #37e4ff52!important}.gem-card .shop-card-icon{min-height:56px;display:grid;place-items:center}.gem-card .shop-card-btn{background:linear-gradient(120deg,#7af0ff,#6aa7ff 55%,#c585ff)!important;color:#091322!important;font-weight:900;box-shadow:0 4px 16px #53dfff3b}.gem-skin-swatch{color:var(--gem-color);filter:drop-shadow(0 0 12px var(--gem-color))}.gem-trail-swatch{height:12px;min-height:12px;width:min(140px,90%);margin:20px auto;border-radius:99px;box-shadow:0 0 20px #71eaff88}
+.admin-gem-control{border-top-color:#68eaff44}.admin-gem-control label{color:#baf5ff!important}.admin-gem-control input{border-color:#5bd9f077!important}
+.gem-exchange{max-width:1040px;margin:0 auto 22px;padding:15px;display:grid;grid-template-columns:minmax(160px,1fr) 105px minmax(230px,auto);align-items:center;gap:10px;border:1px solid #4fd7ff77;border-radius:14px;background:linear-gradient(130deg,#0d1e31,#17132c);box-shadow:inset 0 1px #ffffff17,0 8px 24px #0004}.gem-exchange-copy{display:flex;flex-direction:column;gap:3px}.gem-exchange-copy b{font:900 16px Rajdhani,Arial,sans-serif;letter-spacing:1.4px;color:#d5faff}.gem-exchange-copy span{font:900 13px Rajdhani,Arial,sans-serif;color:#8cefff}.gem-exchange-copy small,.gem-exchange-rate{font:700 10px/1.35 Rajdhani,Arial,sans-serif;color:#9eb6d2}.gem-exchange input{width:100%;min-width:0;box-sizing:border-box;padding:11px 8px;border:1px solid #4edffb88;border-radius:9px;background:#080f1c;color:#fff;text-align:center;font:900 17px Rajdhani,Arial,sans-serif}.gem-exchange-actions{display:flex;gap:7px}.gem-exchange-actions button{flex:1;min-height:40px;padding:8px;border:1px solid #70e9ff88;border-radius:9px;background:linear-gradient(125deg,#153c57,#29204c);color:#dbfbff;font:900 11px Rajdhani,Arial,sans-serif;letter-spacing:.35px;cursor:pointer;transition:transform .16s,filter .16s}.gem-exchange-actions button:hover{transform:translateY(-2px);filter:brightness(1.22)}.gem-exchange-actions .gem-exchange-sell{border-color:#b994ff88;background:linear-gradient(125deg,#302152,#182a48)}.gem-exchange-rate{grid-column:1/-1;text-align:center}
+@keyframes gemFloat{50%{transform:translateY(-4px) rotate(4deg);filter:drop-shadow(0 0 22px #44ddff)}}
+@media(max-width:600px){.gem-vault-hero{gap:9px;padding:12px}.gem-vault-hero small{font-size:8px;letter-spacing:.5px}.gem-vault-hero strong{font-size:13px}.shop-topbar .shop-gems{padding:5px 8px;font-size:.8rem}}
+@media(max-width:460px){.shop-topbar{gap:6px;padding:12px 9px}.shop-title{font-size:1.35rem}.shop-coins{gap:3px;padding:5px 8px;font-size:.9rem}.shop-topbar .shop-gems{gap:3px;padding:5px 7px;font-size:.75rem}.shop-close-btn{padding:7px 9px;font-size:.8rem}}
+@media(max-width:560px){.gem-exchange{grid-template-columns:1fr 84px;gap:8px;padding:12px}.gem-exchange-actions{grid-column:1/-1}.gem-exchange-rate{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.gem-vault-hero>span{animation:none}}
+</style>
+<style id="rift-mode-style">
+.rift-mode-choice{width:min(620px,100%);box-sizing:border-box;margin:8px auto 0;padding:14px 16px;border:1px solid #9a5cff77;border-radius:14px;background:radial-gradient(ellipse at 0 0,#a449ff24,transparent 55%),#101529;box-shadow:inset 0 1px #fff2,0 8px 22px #0004}.rift-mode-choice label{display:flex;align-items:center;gap:10px;color:#efd8ff;font:900 18px Rajdhani,Arial,sans-serif;letter-spacing:1.5px;cursor:pointer}.rift-mode-choice input{width:20px;height:20px;accent-color:#bb69ff}.rift-mode-choice p{margin:8px 0 0 30px;color:#b7c6df;font:700 12px/1.45 Rajdhani,Arial,sans-serif}
+#riftTransition{position:fixed;inset:0;z-index:600;display:grid;place-items:center;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;background:radial-gradient(ellipse at center,#24104455 0,#070913a8 58%,#05060bee 100%);font-family:Rajdhani,Arial,sans-serif}#riftTransition.active{visibility:visible;animation:riftScreenIn .55s ease-out both}#riftTransition::before{content:"";position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 11deg,#a43dff16 12deg 13deg,transparent 14deg 23deg);opacity:0}#riftTransition.active::before{animation:riftSpin 4s linear infinite,riftFlash 3.3s ease-out both}.rift-portal{position:absolute;width:min(65vmin,500px);aspect-ratio:1;border-radius:50%;border:3px solid #ecdbff;box-shadow:0 0 16px #fff,0 0 42px #b746ff,0 0 100px #572cff,inset 0 0 22px #fff,inset 0 0 70px #a835ff;background:radial-gradient(ellipse at 52% 50%,#02030b 0 28%,#35105f 31%,#9b42ff 34%,#25134c 39%,#070913 48%,#d9a7ff77 49%,#271043 54%,transparent 67%);transform:scale(.1) rotate(-40deg);opacity:0}#riftTransition.active .rift-portal{animation:riftPortalOpen 1.5s cubic-bezier(.15,.8,.2,1) both,riftPortalPulse 1.3s 1.5s ease-in-out infinite}.rift-copy{position:relative;z-index:2;margin-top:min(44vmin,300px);text-align:center;padding:0 16px;text-shadow:0 4px 15px #000}.rift-kicker{display:block;color:#bdfaff;font-size:clamp(12px,2vw,20px);font-weight:900;letter-spacing:.45em}.rift-title{display:block;margin:4px 0;color:#fff;font:900 clamp(42px,9vw,100px) Bangers,Impact,sans-serif;letter-spacing:.08em;line-height:1;text-shadow:3px 0 #ff4ed4,-3px 0 #36eaff,0 0 30px #d34dff,0 0 80px #8b20ff}.rift-sub{display:block;color:#fff0bf;font-size:clamp(12px,2vw,18px);font-weight:900;letter-spacing:.18em}
+@keyframes riftScreenIn{0%{opacity:0;filter:brightness(3)}12%{opacity:1;filter:brightness(1.7)}25%{filter:brightness(.8)}45%{filter:brightness(1.35)}100%{opacity:1;filter:brightness(1)}}@keyframes riftSpin{to{transform:rotate(360deg)}}@keyframes riftFlash{0%,100%{opacity:0}15%,40%{opacity:.8}25%{opacity:.25}55%{opacity:.55}75%{opacity:.2}}@keyframes riftPortalOpen{0%{opacity:0;transform:scale(.1) rotate(-40deg);filter:brightness(4)}58%{opacity:1;transform:scale(1.12) rotate(8deg)}78%{transform:scale(.96) rotate(-3deg)}100%{opacity:1;transform:scale(1) rotate(0)}}@keyframes riftPortalPulse{50%{filter:brightness(1.7);box-shadow:0 0 24px #fff,0 0 62px #b746ff,0 0 130px #572cff,inset 0 0 28px #fff,inset 0 0 90px #a835ff}}
+@media(prefers-reduced-motion:reduce){#riftTransition.active,#riftTransition.active::before,#riftTransition.active .rift-portal{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+<div id="riftTransition" aria-hidden="true"><div class="rift-portal"></div><div class="rift-copy"><span class="rift-kicker">REALITY BREACH DETECTED</span><strong class="rift-title">RIFT OPENING</strong><span class="rift-sub">HOLD ON TO THE ARENA</span></div></div>
+<script id="rift-mode-script">
+(()=>{
+ const toggle=document.getElementById('riftModeToggle'),overlay=document.getElementById('riftTransition');if(!toggle||!overlay)return;
+ try{const saved=localStorage.getItem('riftModeEnabled');if(saved!==null)toggle.checked=saved==='1';}catch(e){}toggle.addEventListener('change',()=>{try{localStorage.setItem('riftModeEnabled',toggle.checked?'1':'0');}catch(e){}});
+ const startBase=startGame,loopBase=gameLoop,menuBase=goToMenu;let active=false,startAt=0,swapAt=0,endAt=0,triggerAt=0,swapped=false,returnStage=null;
+ function close(){active=false;startAt=0;overlay.classList.remove('active');}
+ function open(now){if(active||gameState!=='playing')return;active=true;startAt=now;swapAt=now+1450;endAt=now+4200;swapped=false;overlay.querySelector('.rift-title').textContent='RIFT OPENING';overlay.querySelector('.rift-sub').textContent='HOLD ON TO THE ARENA';overlay.classList.remove('active');void overlay.offsetWidth;overlay.classList.add('active');try{playSFX(110,.35,'sawtooth');setTimeout(()=>playSFX(820,.22,'triangle'),650);setTimeout(()=>playSFX(1150,.2,'sine'),1450);}catch(e){}}
+ function shift(){if(gameState!=='playing')return;const old=currentStageIdx;let next=old;for(let tries=0;tries<8&&next===old;tries++)next=Math.floor(Math.random()*BUILTIN_STAGE_COUNT);if(next===old)next=(old+1)%BUILTIN_STAGE_COUNT;currentStageIdx=next;const stage=getStage(),mains=stage.platforms.filter(p=>p.main),ground=mains[0]||{x:0,w:STAGE_W,y:canvas._logicalH-100};resetBreakablePlatforms(stage);hazardTimer=lavaTickTimer=poisonTickTimer=meteorTickTimer=0;projectiles=[];guns=[];particles=[];fighters.forEach((f,i)=>{if(f.dead)return;const p=mains[i%mains.length]||ground;f.x=p.x+p.w*(i%2?0.72:0.28)-(f.w||52)/2;f.y=p.y-(f.h||62)-2;f.vx=0;f.vy=0;f.grounded=false;});camera.x=0;camera.y=0;camera.shake=12;buildHUD();updateHUD();overlay.querySelector('.rift-title').textContent='NEW REALITY';overlay.querySelector('.rift-sub').textContent=(STAGES[next].name||'UNKNOWN ARENA').toUpperCase();showAnnouncer('REALITY SHIFT!','#b966ff');swapped=true;}
+ startGame=function(){if(gameState==='gameover'&&returnStage!==null)currentStageIdx=returnStage;returnStage=currentStageIdx;close();const result=startBase.apply(this,arguments);const allowed=toggle.checked&&!rankedActive&&!window.swOnline&&!(window.CAMPAIGN&&window.CAMPAIGN.starting);triggerAt=allowed?performance.now()+36000+Math.random()*16000:0;return result;};
+ gameLoop=function(timestamp){if(gameState==='playing'&&triggerAt&&!active&&timestamp>=triggerAt)open(timestamp);if(active){if(gameState!=='playing')close();else{if(!swapped&&timestamp>=swapAt)shift();if(timestamp>=endAt){close();triggerAt=0;}else if(timestamp<swapAt){const elapsed=timestamp-lastTime;lastTime=timestamp-Math.max(0,elapsed)*.22;}}}return loopBase.call(this,timestamp);};
+ goToMenu=function(){if(returnStage!==null){currentStageIdx=returnStage;returnStage=null;}triggerAt=0;close();return menuBase.apply(this,arguments);};
+})();
+</script>
+<style id="quick-chaos-style">
+#quickChaosBanner{position:fixed;z-index:520;top:max(16px,env(safe-area-inset-top));left:50%;transform:translate(-50%,-140%);opacity:0;pointer-events:none;padding:9px 16px;border:1px solid #fff7;border-radius:999px;background:linear-gradient(100deg,#2a175b,#732ec2,#173d68);color:#fff;font:900 clamp(14px,2vw,20px) Rajdhani,Arial,sans-serif;letter-spacing:1.5px;text-align:center;box-shadow:0 0 25px #bb58ff99,0 8px 24px #0008;white-space:nowrap;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s}#quickChaosBanner.show{transform:translate(-50%,0);opacity:1;animation:chaosPop .35s cubic-bezier(.2,.8,.2,1)}.chaos-mode-choice{border-color:#ffcc5877;background:radial-gradient(ellipse at 0 0,#ffc84a19,transparent 55%),#101529}.chaos-mode-choice label{color:#ffedb4}.chaos-mode-choice input{accent-color:#ffbd38}@keyframes chaosPop{50%{transform:translate(-50%,5px) scale(1.06)}}@media(max-width:480px){#quickChaosBanner{max-width:94vw;white-space:normal;font-size:14px}}
+</style>
+<div id="quickChaosBanner" role="status" aria-live="polite"></div>
+<script id="quick-chaos-script">
+(()=>{
+ const toggle=document.getElementById('quickChaosToggle'),banner=document.getElementById('quickChaosBanner');if(!toggle||!banner)return;
+ try{const saved=localStorage.getItem('quickChaosEnabled');if(saved!==null)toggle.checked=saved==='1';}catch(e){}toggle.addEventListener('change',()=>{try{localStorage.setItem('quickChaosEnabled',toggle.checked?'1':'0');}catch(e){}});
+ const startBase=startGame,loopBase=gameLoop;let enabled=false,nextAt=0,until=0,kind='',savedStage=null,savedHazard=null;
+ const events=[['gravity','🪶 LOW GRAVITY!'],['meteors','☄️ METEOR RUSH!'],['bounce','💥 BOUNCE BLAST!'],['speed','⚡ SPEED BURST!']];
+ function endEvent(){if(savedStage){savedStage.hazard=savedHazard;savedStage=null;savedHazard=null;}window.swChaosGravityMult=1;kind='';until=0;banner.classList.remove('show');}
+ function beginEvent(now){const event=events[Math.floor(Math.random()*events.length)];kind=event[0];until=now+5200;banner.textContent=event[1];banner.classList.remove('show');void banner.offsetWidth;banner.classList.add('show');if(kind==='gravity')window.swChaosGravityMult=.38;if(kind==='meteors'){savedStage=STAGES[currentStageIdx];savedHazard=savedStage.hazard;savedStage.hazard='meteor';meteorTickTimer=0;}if(kind==='bounce'){fighters.forEach(f=>{if(f.dead)return;f.vy=-760;f.vx+=(f.isPlayer?-1:1)*150;f.grounded=false;});camera.shake=Math.max(camera.shake,18);hitStop=Math.max(hitStop,.06);}showAnnouncer(event[1],'#ffcf5c');try{playSFX(kind==='bounce'?95:kind==='meteors'?160:kind==='speed'?720:480,.22,kind==='bounce'?'sawtooth':'triangle');}catch(e){}}
+ startGame=function(){endEvent();const result=startBase.apply(this,arguments);enabled=toggle.checked&&!rankedActive&&!window.swOnline&&!(window.CAMPAIGN&&window.CAMPAIGN.starting);nextAt=enabled?performance.now()+20000:0;return result;};
+ gameLoop=function(timestamp){if(!enabled||gameState==='gameover'||gameState==='menu'){if(kind)endEvent();}else if(gameState==='playing'){if(kind&&timestamp>=until){endEvent();nextAt=timestamp+14800;}if(!kind&&timestamp>=nextAt){if(document.getElementById('riftTransition')?.classList.contains('active'))nextAt=timestamp+1000;else{beginEvent(timestamp);nextAt=timestamp+20000;}}if(kind==='speed'&&!document.getElementById('riftTransition')?.classList.contains('active')){const elapsed=timestamp-lastTime;lastTime=timestamp-Math.max(0,elapsed)*1.25;}}return loopBase.call(this,timestamp);};
+})();
+</script>
+<style id="pass-ui-rework">
+#pass-screen{background:radial-gradient(ellipse at 12% 0%,#5d2a9a 0,transparent 36%),radial-gradient(ellipse at 92% 8%,#0b7890 0,transparent 30%),linear-gradient(145deg,#090b18,#15102b 52%,#07131e)!important}
+#pass-screen::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,#000,transparent 78%)}
+#pass-screen #npPage{position:relative;z-index:1;width:min(1340px,100%);padding-bottom:30px}
+#pass-screen .new-pass-bar{position:sticky;top:0;z-index:8;background:linear-gradient(100deg,#0d1020ee,#21163bee 52%,#0c1b29ee)!important;border:1px solid #ffffff22!important;border-radius:16px!important;box-shadow:0 10px 28px #0007,0 0 26px #a44dff18!important;backdrop-filter:blur(14px);padding:10px 12px!important}
+#pass-screen .new-pass-bar button{transition:transform .16s,filter .16s,box-shadow .16s!important}
+#pass-screen .new-pass-bar button:hover{transform:translateY(-2px);filter:brightness(1.12)}
+#pass-screen .new-pass-bar .np-tab.active{background:linear-gradient(120deg,#7c32d2,#2b9fc0)!important;border-color:#c8a4ff!important;box-shadow:0 0 18px #a855f766,inset 0 1px #fff8!important}
+#pass-screen .new-pass-bar #passNextBtn{background:linear-gradient(120deg,#17354a,#235b6b)!important;border-color:#62d7e9!important}
+#pass-screen .new-pass-bar #passClaimAllBtn{background:linear-gradient(120deg,#ffe895,#f4a83e)!important;box-shadow:0 0 14px #ffca5340}
+#pass-screen .new-pass-hero{margin:18px 0 14px!important;gap:14px!important}
+#pass-screen .new-pass-hero section{position:relative;overflow:hidden;border-radius:20px!important;box-shadow:0 14px 34px #0005,inset 0 1px #fff2!important}
+#pass-screen .new-pass-hero section::after{content:"";position:absolute;inset:-80% 45% auto -20%;height:180%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,#ffffff12,transparent);pointer-events:none;animation:passHeroSweep 6s ease-in-out infinite}
+#pass-screen .new-pass-hero .np-offer{background:radial-gradient(circle at 10% 20%,#b86bff26,transparent 28%),linear-gradient(115deg,#1c1740,#17283d 70%,#123d48)!important;border-color:#9e73dc88!important}
+#pass-screen .new-pass-hero .npBenefits{background:linear-gradient(145deg,#101a2b,#16122a)!important;border-color:#5ec9d855!important}
+#pass-screen .npCrown{filter:drop-shadow(0 0 18px #ffd66a)!important;animation:passCrownFloat 3.5s ease-in-out infinite!important}
+#pass-screen .np-ben-card{transition:transform .18s,border-color .18s,background .18s!important}
+#pass-screen .np-ben-card:hover{transform:translateY(-4px);border-color:#d9c37988;background:#ffffff0d}
+#pass-screen .npProgress{position:relative;overflow:hidden;margin:14px 0 20px!important;border-color:#76c9d944!important;background:linear-gradient(100deg,#101c2df5,#1a1531f5)!important;box-shadow:0 12px 28px #0004,inset 0 1px #fff2!important}
+#pass-screen .npProgress::before{content:"PROGRESS";position:absolute;left:16px;top:5px;color:#79d9e8;font-size:8px;font-weight:900;letter-spacing:2.2px;opacity:.8}
+#pass-screen .np-progress-level,#pass-screen .np-progress-meter,#pass-screen .np-next-reward{margin-top:7px}
+#pass-screen .np-tier-badge{box-shadow:0 0 14px #48d9e833,inset 0 1px #fff3}
+#pass-screen .npProgress .pass-xp-bar-wrap{box-shadow:0 0 12px #35cad855!important}
+#pass-screen .npProgress .pass-xp-bar{background:linear-gradient(90deg,#36d8e9,#9f7aff 58%,#ffd66b)!important;box-shadow:0 0 14px #69e8ff99!important}
+#pass-screen .np-next-reward{background:linear-gradient(120deg,#302517,#34203d)!important;border-color:#f2c96677!important;box-shadow:inset 0 1px #fff2}
+#pass-screen .npTrackTitle{display:flex;align-items:baseline;justify-content:space-between;gap:12px;text-align:left!important;color:#fff!important;font-size:.95rem!important;font-style:normal!important;letter-spacing:2px!important}
+#pass-screen .npTrackTitle small{color:#9bb7ca;font-size:.56rem;font-weight:800;letter-spacing:1px;white-space:nowrap}
+#pass-screen .npTracks{border-color:#ffffff22!important;background:linear-gradient(135deg,#090f1cf2,#181129ee)!important;box-shadow:0 16px 34px #0005,inset 0 1px #fff2!important}
+#pass-screen .npLabels{position:relative;z-index:2;text-shadow:0 2px 8px #000;gap:8px}
+#pass-screen .npLabels b{display:flex;align-items:center;justify-content:center;border:1px solid #ffffff1c;border-radius:10px;background:#ffffff08}
+#pass-screen .np-lbl-prem{color:#ffe18c!important;border-color:#d4a94c55!important;background:#5d441d44!important}
+#pass-screen .np-lbl-free{color:#8fe7ee!important;border-color:#55c9d255!important;background:#16434a44!important}
+#pass-screen #npScroll{scrollbar-width:thin;scrollbar-color:#9e72d8 #121429;border-radius:10px}
+#pass-screen #npScroll>div:before{box-shadow:0 0 10px currentColor}
+#pass-screen .npTile{transition:transform .18s,filter .18s!important}
+#pass-screen .npTile:hover{transform:translateY(-3px)}
+#pass-screen .npTile button{position:relative;overflow:hidden!important;box-shadow:0 5px 14px #0004!important}
+#pass-screen .npTile button::after{content:"";position:absolute;inset:0;transform:translateX(-130%);background:linear-gradient(100deg,transparent,#fff3,transparent);pointer-events:none}
+#pass-screen .npTile button:hover:not(:disabled)::after{animation:passCardShine .7s ease-out}
+#pass-screen .npTile.ready button{animation:passReadyPulse 2s ease-in-out infinite!important}
+#pass-screen .npTile.current:not(.ready) button{box-shadow:0 0 0 2px #71d6e944,0 0 22px #71d6e933!important}
+#pass-screen .npTile.fighter-reward button{border-color:#68d7ef!important;background:linear-gradient(155deg,#183c52,#142039)!important}
+#pass-screen .npTile.fighter-reward .np-reward-name{color:#c8f7ff!important;font-weight:900}
+#pass-screen .npTile.fighter-reward .np-reward-state{color:#7ee9f6!important}
+#pass-screen .npTile.claimed.fighter-reward button{border-color:#64e5b0!important;background:linear-gradient(155deg,#174638,#12252a)!important}
+@keyframes passHeroSweep{0%,55%{transform:translateX(-45%) rotate(25deg);opacity:0}68%{opacity:1}82%,100%{transform:translateX(160%) rotate(25deg);opacity:0}}
+@keyframes passCrownFloat{50%{transform:translateY(-5px) rotate(3deg)}}
+@keyframes passCardShine{to{transform:translateX(130%)}}
+@keyframes passReadyPulse{50%{box-shadow:0 0 0 2px #f3d57f33,0 0 20px #f3d57f55!important}}
+@media(max-width:760px){#pass-screen .npTrackTitle{align-items:flex-start;flex-direction:column;gap:4px}#pass-screen .npTrackTitle small{white-space:normal}#pass-screen .new-pass-bar{position:relative}}
+@media(prefers-reduced-motion:reduce){#pass-screen .new-pass-hero section::after,#pass-screen .npCrown,#pass-screen .npTile.ready button{animation:none!important}}
+#pass-screen .np-season-tag{display:inline-flex;align-items:center;gap:8px;color:#aeeef7!important;font-size:.7rem!important;font-weight:900;letter-spacing:2.4px!important}
+#pass-screen .np-season-tag span{padding:3px 7px;border:1px solid #63dbea88;border-radius:99px;background:#1d748455;color:#d9fbff;font-size:.56rem;letter-spacing:1.2px}
+#pass-screen .np-season-state{display:flex;align-items:center;gap:7px;margin:9px 0 2px;color:#b6cad7;font-size:.63rem;font-weight:900;letter-spacing:1.1px}
+#pass-screen .np-season-state i{width:7px;height:7px;border-radius:50%;background:#68f2c2;box-shadow:0 0 10px #68f2c2;animation:passLivePulse 1.5s ease-in-out infinite}
+#pass-screen .np-season-state b{color:#6d8598}
+#pass-screen .new-pass-hero .np-offer-copy p{max-width:560px}
+#pass-screen .np-ben-card{min-height:88px!important}
+#pass-screen .np-ben-card b{font-size:1.55rem!important;text-shadow:0 0 12px #f3cf6b55}
+#pass-screen .npTile{width:112px!important;height:154px!important}
+#pass-screen .npTile button{width:104px!important;height:132px!important;border-radius:15px!important}
+#pass-screen .np-reward-icon{font-size:28px!important;filter:drop-shadow(0 3px 7px #0008)}
+#pass-screen .np-reward-name{font-size:.7rem!important;font-weight:800}
+#pass-screen .np-reward-state{font-size:.55rem!important}
+#pass-screen .npTile.fighter-reward .np-reward-icon{filter:drop-shadow(0 0 9px #61e8ff)}
+@keyframes passLivePulse{50%{opacity:.45;transform:scale(.72)}}
+@media(max-width:460px){#pass-screen .np-season-state{font-size:.56rem;letter-spacing:.6px}#pass-screen .npTile{width:98px!important}#pass-screen .npTile button{width:92px!important}}
+#pass-screen .new-pass-hero .np-offer{min-height:214px!important;padding:24px 28px!important;background:radial-gradient(circle at 9% 18%,#ec70ff2b,transparent 26%),radial-gradient(circle at 88% 110%,#45e9ff23,transparent 38%),linear-gradient(118deg,#211444,#152e44 72%,#123c48)!important}
+#pass-screen .new-pass-hero .npBenefits{min-height:214px!important;padding:24px!important}
+#pass-screen .new-pass-hero h1{font-size:clamp(2.5rem,5vw,4.5rem)!important;letter-spacing:-1px!important;text-shadow:0 6px 0 #17152f,0 0 26px #69d9ff44}
+#pass-screen .new-pass-hero h1 em{background:linear-gradient(120deg,#72f4ff,#b984ff 70%);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+#pass-screen .npCrown{font-size:clamp(70px,11vw,135px)!important}
+#pass-screen .npProgress{grid-template-columns:170px minmax(250px,1fr) minmax(230px,.8fr)!important;min-height:82px;padding:20px 22px 13px!important;border-radius:18px!important}
+#pass-screen .np-progress-level{align-items:flex-start!important;justify-content:center}
+#pass-screen .np-tier-badge{display:inline-flex;align-items:baseline;gap:5px;padding:10px 14px!important;border-radius:12px!important;background:linear-gradient(135deg,#184355,#172340)!important;color:#b8f5ff!important;font-size:.73rem!important;box-shadow:0 0 0 1px #66e5f444,0 0 22px #41c9e522!important}
+#pass-screen .np-tier-badge b{font-size:1.5rem!important;color:#fff2bb!important;text-shadow:0 0 13px #ffd66b77}
+#pass-screen .npProgress .pass-xp-bar-wrap{height:16px!important;border-radius:99px!important}
+#pass-screen .npProgress .pass-xp-bar{border-radius:99px!important}
+#pass-screen .npTracks{grid-template-columns:92px minmax(0,1fr)!important;padding:18px!important;border-radius:20px!important}
+#pass-screen .npLabels{grid-template-rows:184px 184px!important;font-size:.74rem!important}
+#pass-screen .npLabels b{border-radius:13px!important;letter-spacing:1.2px;box-shadow:inset 0 1px #fff2,0 5px 14px #0003}
+#pass-screen #npScroll{padding:0 8px 16px!important}
+#pass-screen #npScroll>div{height:184px!important;gap:12px!important;padding:6px 4px!important}
+#pass-screen #npScroll>div:before{top:91px!important;height:3px!important;opacity:.7}
+#pass-screen .npTile{width:136px!important;height:172px!important;gap:7px!important}
+#pass-screen .npTile button{width:128px!important;height:150px!important;border-radius:19px!important;border-width:1px!important;background:linear-gradient(160deg,#141e31,#0e1524)!important}
+#pass-screen #passTrackPremium .npTile button{border-color:#806b3c!important;background:linear-gradient(160deg,#302a20,#141722)!important}
+#pass-screen #passTrackFree .npTile button{border-color:#326f7b!important;background:linear-gradient(160deg,#122d38,#101b2b)!important}
+#pass-screen .npTile button::before{content:"";position:absolute;left:12px;right:12px;top:10px;height:3px;border-radius:99px;background:#ffffff1f}
+#pass-screen #passTrackPremium .npTile button::before{background:linear-gradient(90deg,#f0c65e,#fff0a6,#f0c65e)}
+#pass-screen #passTrackFree .npTile button::before{background:linear-gradient(90deg,#41cbdc,#b4faff,#41cbdc)}
+#pass-screen .np-tier-number{font-size:.64rem!important;letter-spacing:1.4px!important}
+#pass-screen .np-reward-icon{font-size:34px!important;margin-top:9px}
+#pass-screen .np-reward-name{max-width:116px;font-size:.78rem!important;line-height:1.15!important}
+#pass-screen .np-reward-state{font-size:.6rem!important;letter-spacing:1.4px!important}
+#pass-screen .npTile.ready button{border-color:#ffe08a!important;box-shadow:0 0 0 2px #ffe08a44,0 0 24px #ffc94d33!important}
+#pass-screen #passTrackFree .npTile.ready button{border-color:#6ff5ff!important;box-shadow:0 0 0 2px #6ff5ff38,0 0 24px #42dcea30!important}
+#pass-screen .npTile.current:not(.ready) button{border-color:#d29bff!important;box-shadow:0 0 0 3px #bd71ff55,0 0 30px #a64eff42!important;transform:translateY(-5px)}
+#pass-screen .npTile.current:not(.ready) .np-tier-number{color:#efccff!important}
+#pass-screen .npTile.fighter-reward button{background:radial-gradient(circle at 50% 25%,#2a7590,#14223b 65%)!important;border-color:#6eeeff!important}
+#pass-screen .npTile.fighter-reward .np-reward-name{font-size:.82rem!important;color:#d7fbff!important}
+@media(max-width:760px){#pass-screen .new-pass-hero .np-offer,#pass-screen .new-pass-hero .npBenefits{min-height:0!important;padding:18px!important}#pass-screen .npProgress{grid-template-columns:1fr 1.4fr!important}#pass-screen .np-next-reward{grid-column:1/-1}#pass-screen .npTracks{grid-template-columns:68px minmax(0,1fr)!important;padding:10px!important}#pass-screen .npLabels{grid-template-rows:180px 180px!important}}
+@media(max-width:460px){#pass-screen .npProgress{grid-template-columns:1fr!important}#pass-screen .npTracks{grid-template-columns:54px minmax(0,1fr)!important;padding:7px!important}#pass-screen .npLabels{grid-template-rows:170px 170px!important;font-size:.59rem!important}#pass-screen #npScroll>div{height:170px!important}#pass-screen .npTile{width:116px!important;height:160px!important}#pass-screen .npTile button{width:108px!important;height:140px!important}}
+#pass-screen{background:radial-gradient(circle at 20% -10%,#53c9ff 0,#2b62d6 24%,transparent 47%),linear-gradient(145deg,#102b88,#153fb1 52%,#0a267f)!important;font-family:Rajdhani,Arial,sans-serif!important}
+#pass-screen::before{opacity:.18;background-image:radial-gradient(#fff8 1px,transparent 1px),linear-gradient(135deg,#fff2 1px,transparent 1px);background-size:18px 18px,42px 42px;mask-image:linear-gradient(#000,transparent 88%)}
+#pass-screen #npPage{width:min(1400px,100%);padding:0 0 34px}
+#pass-screen .new-pass-bar{background:linear-gradient(180deg,#214ca9,#122d78)!important;border:3px solid #0a1e60!important;border-radius:13px!important;box-shadow:0 5px 0 #071748,0 12px 24px #07184c88!important;backdrop-filter:none!important;padding:9px 10px!important}
+#pass-screen .new-pass-bar button{border:2px solid #0a1e60!important;border-radius:10px!important;background:linear-gradient(180deg,#26437f,#152858)!important;box-shadow:inset 0 1px #ffffff55,0 3px 0 #081849!important;font-family:Rajdhani,Arial,sans-serif;font-weight:900!important}
+#pass-screen .new-pass-bar .np-tab.active{background:linear-gradient(180deg,#5cdbff,#2184e5)!important;border-color:#d8f8ff!important;color:#09235d!important;box-shadow:inset 0 1px #fff,0 3px 0 #0a3e97,0 0 18px #70e8ff!important}
+#pass-screen .new-pass-bar #passNextBtn{background:linear-gradient(180deg,#37c7ff,#1577d3)!important;color:#fff!important;border-color:#aeefff!important}
+#pass-screen .new-pass-bar #passClaimAllBtn{background:linear-gradient(180deg,#ffe870,#f4a51e)!important;border-color:#fff7b0!important;color:#4b2600!important;box-shadow:inset 0 1px #fff,0 3px 0 #a65d08,0 0 15px #ffd44d88!important}
+#pass-screen .new-pass-hero{grid-template-columns:minmax(440px,1.05fr) minmax(350px,.95fr)!important;gap:0!important;margin:20px 0 14px!important}
+#pass-screen .new-pass-hero section{border:3px solid #0a2a73!important;border-radius:15px!important;box-shadow:0 6px 0 #071b5a,0 15px 22px #07195888!important}
+#pass-screen .new-pass-hero .np-offer{min-height:246px!important;border-radius:15px 0 0 15px!important;background:linear-gradient(112deg,#ffed35 0,#ffd21b 48%,#f2a900 100%)!important;color:#09225e!important}
+#pass-screen .new-pass-hero .np-offer::before{content:"";position:absolute;inset:0 0 0 auto;width:34%;background:linear-gradient(135deg,transparent 0 44%,#2a72d9 45% 100%);opacity:.95;pointer-events:none}
+#pass-screen .new-pass-hero .np-offer::after{display:block!important;background:linear-gradient(100deg,transparent,#fff8,transparent)!important;animation:passHeroSweep 4s ease-in-out infinite}
+#pass-screen .new-pass-hero .npBenefits{min-height:246px!important;border-radius:0 15px 15px 0!important;background:linear-gradient(135deg,#238ee8,#1262c8 62%,#1749a9)!important}
+#pass-screen .new-pass-hero .npBenefits::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-25deg,#fff1 0 2px,transparent 2px 24px);opacity:.35;pointer-events:none}
+#pass-screen .npCrown{position:relative;z-index:1;color:#fff59c!important;text-shadow:3px 5px 0 #d77d0c,0 0 18px #fff!important;filter:none!important;animation:passBrawlBounce 2.6s ease-in-out infinite!important}
+#pass-screen .np-offer-copy{position:relative;z-index:2}
+#pass-screen .np-season-tag{color:#17377f!important;font-family:Bangers,Impact,sans-serif;font-size:1rem!important;letter-spacing:1.5px!important}
+#pass-screen .np-season-tag span{background:#0e45a4!important;border:2px solid #082b71!important;color:#fff!important;box-shadow:0 2px 0 #061e55}
+#pass-screen .new-pass-hero h1{font-family:Bangers,Impact,sans-serif!important;color:#102d7b!important;font-size:clamp(3.3rem,6vw,6rem)!important;line-height:.85!important;letter-spacing:1px!important;text-shadow:3px 5px 0 #fff36b,6px 8px 0 #d47d10!important}
+#pass-screen .new-pass-hero h1 em{color:#fff!important;background:none!important;-webkit-text-stroke:2px #0b2b72;text-shadow:3px 4px 0 #0b2b72!important}
+#pass-screen .np-offer-copy p{max-width:510px!important;color:#3e3709!important;font-weight:800!important;font-size:.96rem!important}
+#pass-screen .np-season-state{color:#183879!important;font-family:Bangers,Impact,sans-serif;font-size:.85rem!important;letter-spacing:1.2px!important}
+#pass-screen .np-season-state i{background:#11a95d!important;border:2px solid #075d39;box-shadow:none!important}
+#pass-screen .npBenefits h2{position:relative;z-index:1;color:#fff!important;font-family:Bangers,Impact,sans-serif!important;font-size:1.6rem!important;letter-spacing:1px!important;text-shadow:2px 3px 0 #0b398e}
+#pass-screen .npBenefits h2 em{color:#fff36d!important}
+#pass-screen .np-ben-grid{position:relative;z-index:1;gap:12px!important}
+#pass-screen .np-ben-card{border:3px solid #0b3f9b!important;border-radius:11px!important;background:linear-gradient(180deg,#55cfff,#1380e0)!important;box-shadow:inset 0 1px #fff8,0 4px 0 #07347e!important}
+#pass-screen .np-ben-card b{color:#fff36d!important;font-family:Bangers,Impact,sans-serif!important;text-shadow:2px 3px 0 #0b4b9e!important}
+#pass-screen .np-ben-card span{color:#fff!important;font-weight:900!important;text-shadow:1px 2px 0 #0750a0}
+#pass-screen .npProgress{margin:17px 0 21px!important;border:3px solid #0a2a73!important;border-radius:13px!important;background:linear-gradient(180deg,#176bd5,#1250b4)!important;box-shadow:0 5px 0 #071d62,0 14px 20px #07195888!important}
+#pass-screen .npProgress::before{color:#d9f9ff!important;font-family:Bangers,Impact,sans-serif;font-size:.88rem!important;letter-spacing:1.5px!important}
+#pass-screen .np-tier-badge{border:3px solid #0b2d7b!important;border-radius:10px!important;background:linear-gradient(180deg,#5bdfff,#1c8ee5)!important;color:#fff!important;box-shadow:inset 0 1px #fff,0 3px 0 #082361!important;font-family:Bangers,Impact,sans-serif!important}
+#pass-screen .np-tier-badge b{color:#fff36d!important;text-shadow:2px 2px 0 #124e9d!important}
+#pass-screen .npProgress .pass-xp-bar-wrap{border:3px solid #082361!important;background:#071c58!important;box-shadow:inset 0 2px 0 #0006!important}
+#pass-screen .npProgress .pass-xp-bar{background:linear-gradient(90deg,#45f1df,#ffe45d)!important;box-shadow:none!important}
+#pass-screen #passSummary,#pass-screen #passTierLabel{color:#fff!important;text-shadow:1px 2px 0 #0b398e!important;font-weight:900!important}
+#pass-screen .np-next-reward{border:3px solid #9c5e0c!important;border-radius:11px!important;background:linear-gradient(180deg,#ffe56a,#f5ad24)!important;box-shadow:inset 0 1px #fff,0 3px 0 #9b5906!important;color:#4a2600!important}
+#pass-screen .np-next-reward small,#pass-screen .np-next-reward b{color:#4a2600!important;text-shadow:none!important}
+#pass-screen .npTrackTitle{color:#fff!important;font-family:Bangers,Impact,sans-serif!important;font-size:1.35rem!important;letter-spacing:1.3px!important;text-shadow:2px 3px 0 #092d7a!important}
+#pass-screen .npTrackTitle small{color:#d4f8ff!important;font-family:Rajdhani,Arial,sans-serif!important;text-shadow:none!important}
+#pass-screen .npTracks{border:3px solid #092a73!important;border-radius:14px!important;background:linear-gradient(180deg,#1b76d5,#1049ad)!important;box-shadow:0 6px 0 #071d60,0 15px 22px #07195888!important}
+#pass-screen .npLabels b{border:3px solid #082b71!important;border-radius:10px!important;box-shadow:0 3px 0 #061e55,inset 0 1px #fff8!important;font-family:Bangers,Impact,sans-serif!important;font-size:.9rem!important;letter-spacing:1px!important}
+#pass-screen .np-lbl-prem{color:#fff4a1!important;background:linear-gradient(180deg,#388fe9,#1b65c5)!important}
+#pass-screen .np-lbl-free{color:#fff!important;background:linear-gradient(180deg,#2d9ce9,#1b6dca)!important}
+#pass-screen #npScroll{scrollbar-color:#f6d649 #0b3c92!important}
+#pass-screen #npScroll>div:before{background:#072b76!important;box-shadow:0 2px 0 #54dfff!important}
+#pass-screen #passTrackPremium .npTile button{border:3px solid #0b3d97!important;border-radius:10px!important;background:linear-gradient(180deg,#38baf1,#1473d1)!important;box-shadow:0 4px 0 #082d78,inset 0 1px #fff8!important}
+#pass-screen #passTrackFree .npTile button{border:3px solid #0b3d97!important;border-radius:10px!important;background:linear-gradient(180deg,#2ea7ee,#1269c4)!important;box-shadow:0 4px 0 #082d78,inset 0 1px #fff8!important}
+#pass-screen .npTile button::before{height:5px!important;left:9px!important;right:9px!important;top:8px!important;background:#ffffff66!important}
+#pass-screen .npTile button::after{background:linear-gradient(100deg,transparent,#fff8,transparent)!important}
+#pass-screen .np-tier-number{color:#e8fbff!important;font-family:Bangers,Impact,sans-serif!important;text-shadow:1px 2px 0 #082d78!important}
+#pass-screen .np-reward-icon{filter:drop-shadow(2px 3px 0 #08418c)!important}
+#pass-screen .np-reward-name{color:#fff!important;font-family:Bangers,Impact,sans-serif!important;font-size:.92rem!important;letter-spacing:.3px;text-shadow:1px 2px 0 #08418c!important}
+#pass-screen .np-reward-state{color:#fff36d!important;font-family:Bangers,Impact,sans-serif!important;text-shadow:1px 2px 0 #08418c!important}
+#pass-screen .npTile.ready button{border-color:#ffe65b!important;box-shadow:0 0 0 2px #fff3a666,0 5px 0 #a66b08,0 0 20px #ffe34c99!important;animation:passBrawlReady 1.4s ease-in-out infinite!important}
+#pass-screen .npTile.current:not(.ready) button{border-color:#fff!important;box-shadow:0 0 0 4px #ffe85e,0 6px 0 #a66b08,0 0 24px #ffe85e!important;transform:translateY(-5px) scale(1.03)}
+#pass-screen .npTile.fighter-reward button{background:linear-gradient(180deg,#43e4f2,#2184dc)!important;border-color:#dfffff!important}
+#pass-screen .npTile.fighter-reward .np-reward-name{color:#fff!important}
+@keyframes passBrawlBounce{50%{transform:translateY(-8px) rotate(-3deg) scale(1.04)}}
+@keyframes passBrawlReady{50%{filter:brightness(1.17);transform:translateY(-4px)}}
+@media(max-width:760px){#pass-screen .new-pass-hero{grid-template-columns:1fr!important}#pass-screen .new-pass-hero .np-offer,#pass-screen .new-pass-hero .npBenefits{border-radius:15px!important}#pass-screen .new-pass-hero .np-offer::before{display:none}}
+#pass-screen{background:radial-gradient(ellipse at 82% 0%,#263b78 0,transparent 38%),linear-gradient(145deg,#0d1328,#151b38 55%,#0b1224)!important;color:#eef4ff!important}
+#pass-screen::before{opacity:.12;background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(#000,transparent 82%)}
+#pass-screen .new-pass-bar{background:#111a31f2!important;border:1px solid #566a9b!important;border-radius:12px!important;box-shadow:0 8px 24px #05091688!important;padding:9px 11px!important}
+#pass-screen .new-pass-bar button{border:1px solid #52648d!important;border-radius:9px!important;background:#1a2747!important;box-shadow:none!important;color:#dce8ff!important;font-family:Rajdhani,Arial,sans-serif!important}
+#pass-screen .new-pass-bar button:hover{transform:translateY(-1px);filter:brightness(1.12)}
+#pass-screen .new-pass-bar .np-tab.active{background:linear-gradient(120deg,#3c5eb2,#2e8bba)!important;border-color:#8edfff!important;color:#fff!important;box-shadow:0 0 14px #4ca9d944!important}
+#pass-screen .new-pass-bar #passNextBtn{background:#203a59!important;border-color:#5ba6c6!important}
+#pass-screen .new-pass-bar #passClaimAllBtn{background:linear-gradient(120deg,#cfae57,#a8792e)!important;border-color:#ead28a!important;color:#fff8da!important;box-shadow:0 3px 10px #bd923a33!important}
+#pass-screen .new-pass-hero{grid-template-columns:minmax(440px,1.05fr) minmax(350px,.95fr)!important;gap:12px!important;margin:18px 0 14px!important}
+#pass-screen .new-pass-hero section{min-height:190px!important;border:1px solid #526b9b!important;border-radius:14px!important;box-shadow:0 10px 26px #05091666,inset 0 1px #ffffff12!important}
+#pass-screen .new-pass-hero .np-offer{min-height:190px!important;padding:22px 25px!important;border-radius:14px!important;background:linear-gradient(120deg,#222c55,#1b2945 65%,#18374a)!important;color:#eef4ff!important}
+#pass-screen .new-pass-hero .np-offer::before{display:none!important}
+#pass-screen .new-pass-hero .npBenefits{min-height:190px!important;padding:22px!important;border-radius:14px!important;background:linear-gradient(140deg,#1b2948,#17223c)!important}
+#pass-screen .new-pass-hero .npBenefits::before{display:none!important}
+#pass-screen .new-pass-hero section::after{opacity:.25!important;animation:none!important}
+#pass-screen .npCrown{font-size:clamp(62px,9vw,100px)!important;color:#e8c66e!important;text-shadow:0 0 20px #e8c66e33!important;filter:none!important;animation:none!important}
+#pass-screen .np-season-tag{color:#9bdcea!important;font-family:Rajdhani,Arial,sans-serif!important;font-size:.7rem!important;letter-spacing:2px!important}
+#pass-screen .np-season-tag span{background:#294e69!important;border:1px solid #66c8e0!important;color:#d8f8ff!important;box-shadow:none!important}
+#pass-screen .new-pass-hero h1{font-family:Rajdhani,Arial,sans-serif!important;font-size:clamp(2.35rem,5vw,4rem)!important;line-height:.95!important;letter-spacing:1px!important;color:#f1f6ff!important;text-shadow:0 2px 12px #0008!important}
+#pass-screen .new-pass-hero h1 em{color:#7de2ef!important;-webkit-text-stroke:0!important;text-shadow:none!important;background:none!important}
+#pass-screen .np-offer-copy p{color:#c3d1e6!important;font-size:.88rem!important;font-weight:600!important}
+#pass-screen .np-season-state{color:#9eb6cb!important;font-family:Rajdhani,Arial,sans-serif!important;font-size:.65rem!important;letter-spacing:1.2px!important}
+#pass-screen .np-season-state i{background:#51d4a1!important;border:0!important;box-shadow:0 0 9px #51d4a1!important}
+#pass-screen .npBenefits h2{color:#dfeaff!important;font-family:Rajdhani,Arial,sans-serif!important;font-size:.86rem!important;letter-spacing:2px!important;text-shadow:none!important}
+#pass-screen .npBenefits h2 em{color:#7de2ef!important}
+#pass-screen .np-ben-grid{gap:9px!important}
+#pass-screen .np-ben-card{min-height:70px!important;border:1px solid #435a87!important;border-radius:10px!important;background:linear-gradient(145deg,#253657,#1a2743)!important;box-shadow:inset 0 1px #ffffff12!important}
+#pass-screen .np-ben-card b{color:#efcf79!important;font-family:Rajdhani,Arial,sans-serif!important;text-shadow:none!important;font-size:1.35rem!important}
+#pass-screen .np-ben-card span{color:#b9c8de!important;text-shadow:none!important;font-weight:700!important}
+#pass-screen .npProgress{margin:14px 0 20px!important;min-height:72px!important;padding:17px 18px 11px!important;border:1px solid #536d9f!important;border-radius:13px!important;background:#111c34eF!important;box-shadow:0 9px 22px #05091666,inset 0 1px #ffffff12!important}
+#pass-screen .npProgress::before{color:#82d9e7!important;font-family:Rajdhani,Arial,sans-serif!important;font-size:8px!important}
+#pass-screen .np-tier-badge{padding:8px 12px!important;border:1px solid #5e8fb0!important;border-radius:9px!important;background:#1b4054!important;color:#a9e7ef!important;box-shadow:none!important;font-family:Rajdhani,Arial,sans-serif!important}
+#pass-screen .np-tier-badge b{font-size:1.2rem!important;color:#f2d583!important;text-shadow:none!important}
+#pass-screen .npProgress .pass-xp-bar-wrap{height:12px!important;border:1px solid #445d85!important;background:#0a1124!important;box-shadow:none!important}
+#pass-screen .npProgress .pass-xp-bar{background:linear-gradient(90deg,#4ad2df,#7d86ed,#d8b45d)!important;box-shadow:none!important}
+#pass-screen #passSummary,#pass-screen #passTierLabel{color:#a9c3d8!important;text-shadow:none!important;font-weight:700!important}
+#pass-screen .np-next-reward{border:1px solid #7d653a!important;border-radius:10px!important;background:linear-gradient(120deg,#30281e,#252037)!important;box-shadow:none!important}
+#pass-screen .np-next-reward small{color:#ddc177!important}.np-next-reward b{color:#f6e9c7!important}
+#pass-screen .npTrackTitle{font-family:Rajdhani,Arial,sans-serif!important;font-size:.92rem!important;letter-spacing:2px!important;text-shadow:none!important}
+#pass-screen .npTrackTitle small{color:#9eb3c9!important;font-family:Rajdhani,Arial,sans-serif!important}
+#pass-screen .npTracks{border:1px solid #536c9d!important;border-radius:14px!important;background:#0e172cf2!important;box-shadow:0 10px 26px #05091666,inset 0 1px #ffffff12!important;padding:14px!important}
+#pass-screen .npLabels{grid-template-rows:174px 174px!important}
+#pass-screen .npLabels b{border:1px solid #465d88!important;border-radius:9px!important;box-shadow:none!important;font-family:Rajdhani,Arial,sans-serif!important;font-size:.7rem!important;letter-spacing:1px!important}
+#pass-screen .np-lbl-prem{color:#e9ce83!important;background:#2a2a2a!important}.np-lbl-free{color:#83d5df!important;background:#18313d!important}
+#pass-screen #npScroll{scrollbar-color:#6079a8 #10182d!important}
+#pass-screen #npScroll>div:before{background:#26395f!important;box-shadow:none!important;height:2px!important}
+#pass-screen .npTile{width:128px!important;height:162px!important;transition:transform .16s,filter .16s!important}
+#pass-screen .npTile button{width:120px!important;height:142px!important;border:1px solid #536b98!important;border-radius:13px!important;background:linear-gradient(160deg,#1b2d4a,#111c32)!important;box-shadow:0 6px 14px #05091688!important}
+#pass-screen #passTrackPremium .npTile button{border-color:#78643d!important;background:linear-gradient(160deg,#2d2b2c,#171b2b)!important}
+#pass-screen #passTrackFree .npTile button{border-color:#356c7b!important;background:linear-gradient(160deg,#183642,#14243a)!important}
+#pass-screen .npTile button::before{height:3px!important;background:#ffffff22!important}
+#pass-screen .np-tier-number{color:#a9bad0!important;font-family:Rajdhani,Arial,sans-serif!important;text-shadow:none!important}
+#pass-screen .np-reward-icon{font-size:29px!important;filter:drop-shadow(0 3px 5px #0008)!important}
+#pass-screen .np-reward-name{color:#e6effb!important;font-family:Rajdhani,Arial,sans-serif!important;font-size:.76rem!important;line-height:1.15!important;text-shadow:none!important}
+#pass-screen .np-reward-state{color:#a8c0d4!important;font-family:Rajdhani,Arial,sans-serif!important;font-size:.55rem!important;text-shadow:none!important}
+#pass-screen .npTile.ready button{border-color:#e2c36e!important;box-shadow:0 0 0 1px #e2c36e55,0 7px 16px #05091688!important;animation:none!important}
+#pass-screen #passTrackFree .npTile.ready button{border-color:#5dd9e4!important;box-shadow:0 0 0 1px #5dd9e455,0 7px 16px #05091688!important}
+#pass-screen .npTile.current:not(.ready) button{border-color:#b48be6!important;box-shadow:0 0 0 2px #b48be655,0 8px 20px #05091688!important;transform:translateY(-3px)!important}
+#pass-screen .npTile.fighter-reward button{background:linear-gradient(160deg,#214c65,#17283e)!important;border-color:#5fd4e6!important}
+#pass-screen .npTile.fighter-reward .np-reward-name{color:#c6f5fa!important}
+@media(max-width:760px){#pass-screen .new-pass-hero{grid-template-columns:1fr!important}#pass-screen .new-pass-hero .np-offer,#pass-screen .new-pass-hero .npBenefits{border-radius:14px!important}}
+/* Fight Pass reference pass: compact, high-contrast violet season layout */
+#pass-screen{padding:12px clamp(12px,2vw,28px)!important;background:radial-gradient(ellipse at 12% 4%,#551aa0 0,transparent 34%),radial-gradient(ellipse at 86% 0%,#30206d 0,transparent 34%),#090714!important;color:#f8f2ff!important;font-family:Rajdhani,Arial,sans-serif!important}
+#pass-screen::before{opacity:.1;background-image:linear-gradient(135deg,#d58bff 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(#000,transparent 75%)}
+#pass-screen #npPage{width:min(1240px,100%);padding-bottom:20px}
+#pass-screen .new-pass-bar{position:relative;top:auto;min-height:40px;margin:0 auto 10px;padding:5px 8px!important;border:1px solid #583795!important;border-radius:11px!important;background:#120d24f5!important;box-shadow:0 5px 16px #0007!important;backdrop-filter:none!important}
+#pass-screen .new-pass-bar button{padding:7px 12px!important;border:1px solid #463269!important;border-radius:8px!important;background:#1c1530!important;color:#e9ddff!important;font-size:.76rem!important;box-shadow:none!important}
+#pass-screen .new-pass-bar .np-tab.active{background:linear-gradient(120deg,#8839ef,#6525c8)!important;border-color:#cc9cff!important;color:#fff!important;box-shadow:0 0 12px #a83fff66!important}
+#pass-screen .new-pass-bar #passNextBtn{background:#21193a!important;border-color:#8261ba!important}
+#pass-screen .new-pass-bar #passClaimAllBtn{background:linear-gradient(120deg,#ffe077,#f2a92b)!important;border-color:#fff0a0!important;color:#382100!important}
+#pass-screen .new-pass-hero{grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr)!important;gap:8px!important;margin:9px 0!important}
+#pass-screen .new-pass-hero section{min-height:118px!important;border:1px solid #7045b5!important;border-radius:12px!important;box-shadow:0 5px 14px #0006,inset 0 1px #fff2!important}
+#pass-screen .new-pass-hero .np-offer{min-height:118px!important;padding:12px 17px!important;background:radial-gradient(ellipse at 18% 70%,#a64aff55,transparent 46%),linear-gradient(115deg,#21103d,#31115c 58%,#17102d)!important}
+#pass-screen .new-pass-hero .npBenefits{min-height:118px!important;padding:12px 14px!important;background:linear-gradient(145deg,#171128,#21153c)!important}
+#pass-screen .new-pass-hero section::before{display:none!important}
+#pass-screen .new-pass-hero section::after{opacity:.24!important;animation:none!important}
+#pass-screen .npCrown{font-size:clamp(48px,7vw,76px)!important;color:#ffd765!important;text-shadow:0 0 20px #a452ff!important;filter:drop-shadow(0 3px 5px #0008)!important;animation:none!important}
+#pass-screen .np-season-tag{font-size:.55rem!important;letter-spacing:1.7px!important;color:#cba7ff!important}
+#pass-screen .np-season-tag span{padding:2px 6px!important;background:#4d2474!important;border:1px solid #a36bec!important;color:#f4eaff!important;font-size:.48rem!important;box-shadow:none!important}
+#pass-screen .new-pass-hero h1{margin:3px 0 4px!important;font-family:Rajdhani,Arial,sans-serif!important;font-size:clamp(1.8rem,3vw,2.8rem)!important;line-height:.95!important;letter-spacing:.5px!important;color:#fff!important;text-shadow:0 2px 9px #9a38ef99!important}
+#pass-screen .new-pass-hero h1 em{color:#ca8cff!important;background:none!important;-webkit-text-stroke:0!important;text-shadow:none!important}
+#pass-screen .np-offer-copy p{margin:3px 0 5px!important;color:#d9cde9!important;font-size:.68rem!important;line-height:1.2!important;font-weight:600!important}
+#pass-screen .np-season-state{margin:4px 0!important;color:#c8bbd8!important;font-size:.48rem!important;letter-spacing:.7px!important}
+#pass-screen .np-season-state i{width:5px!important;height:5px!important;background:#52e3a5!important;box-shadow:0 0 6px #52e3a5!important}
+#pass-screen .npBenefits h2{margin:0 0 7px!important;font:900 .7rem Rajdhani,Arial,sans-serif!important;letter-spacing:1.3px!important;color:#f1e8ff!important;text-shadow:none!important}
+#pass-screen .npBenefits h2 em{color:#c185ff!important}
+#pass-screen .np-ben-grid{gap:6px!important}
+#pass-screen .np-ben-card{min-height:54px!important;padding:6px 3px!important;border:1px solid #49366a!important;border-radius:8px!important;background:linear-gradient(145deg,#261a3b,#191329)!important;box-shadow:none!important}
+#pass-screen .np-ben-card b{font:900 1.05rem Rajdhani,Arial,sans-serif!important;color:#ffd86a!important;text-shadow:0 0 8px #ffd86a55!important}
+#pass-screen .np-ben-card span{font-size:.55rem!important;color:#c7b8dc!important;text-shadow:none!important}
+#pass-screen .npProgress{grid-template-columns:120px minmax(130px,1fr) minmax(155px,.7fr)!important;gap:10px!important;min-height:48px!important;margin:8px 0 10px!important;padding:12px 11px 7px!important;border:1px solid #5a3a8b!important;border-radius:10px!important;background:linear-gradient(100deg,#171126,#1c1530)!important;box-shadow:0 5px 14px #0005!important}
+#pass-screen .npProgress::before{top:2px!important;left:11px!important;font-size:6px!important;letter-spacing:1.2px!important;color:#b68bff!important}
+#pass-screen .np-progress-level,#pass-screen .np-progress-meter,#pass-screen .np-next-reward{margin-top:3px!important;gap:3px!important}
+#pass-screen .np-tier-badge{padding:4px 7px!important;border:1px solid #7756ac!important;border-radius:6px!important;background:#271b3e!important;color:#d5b5ff!important;font-size:.58rem!important;box-shadow:none!important}
+#pass-screen .np-tier-badge b{font-size:.9rem!important;color:#fff!important;text-shadow:none!important}
+#pass-screen #passTierLabel,#pass-screen #passSummary{font-size:.55rem!important;color:#b7a8cb!important;text-shadow:none!important}
+#pass-screen .npProgress .pass-xp-bar-wrap{height:8px!important;border:1px solid #453363!important;background:#0b0914!important;box-shadow:none!important}
+#pass-screen .npProgress .pass-xp-bar{background:linear-gradient(90deg,#a337ff,#d26bff,#ffcc61)!important;box-shadow:0 0 8px #ab3aff77!important}
+#pass-screen .np-next-reward{padding:5px 7px!important;border:1px solid #80622e!important;border-radius:7px!important;background:#2b2119!important}
+#pass-screen .np-next-reward small{font-size:.45rem!important;color:#e9c66d!important}.np-next-reward b{font-size:.62rem!important;color:#fff0c0!important}
+#pass-screen .npTrackTitle{margin:8px 0 6px!important;font:900 .72rem Rajdhani,Arial,sans-serif!important;letter-spacing:1.4px!important;color:#eee5ff!important;text-shadow:none!important}
+#pass-screen .npTrackTitle small{font-size:.43rem!important;color:#a998bd!important}
+#pass-screen .npTracks{grid-template-columns:60px minmax(0,1fr)!important;gap:6px!important;padding:7px!important;border:1px solid #463068!important;border-radius:11px!important;background:linear-gradient(145deg,#100c1c,#171126)!important;box-shadow:0 7px 18px #0006!important}
+#pass-screen .npLabels{grid-template-rows:82px 82px!important;gap:6px!important}
+#pass-screen .npLabels b{border:1px solid #65448e!important;border-radius:7px!important;font-size:.52rem!important;letter-spacing:.5px!important;box-shadow:none!important}
+#pass-screen .np-lbl-prem{color:#ffdf7d!important;background:#2d211c!important}.np-lbl-free{color:#70e9f5!important;background:#102735!important}
+#pass-screen #npScroll{padding:0 3px 8px!important;scrollbar-color:#7343a4 #100c1b!important}
+#pass-screen #npScroll>div{height:82px!important;gap:6px!important;padding:1px 2px!important}
+#pass-screen #npScroll>div:before{top:40px!important;height:2px!important;background:#553582!important;box-shadow:none!important}
+#pass-screen .npTile{width:72px!important;height:78px!important;gap:2px!important}
+#pass-screen .npTile button{width:68px!important;height:66px!important;gap:2px!important;padding:3px!important;border:1px solid #593c80!important;border-radius:8px!important;background:linear-gradient(150deg,#241739,#171126)!important;box-shadow:none!important}
+#pass-screen #passTrackPremium .npTile button{border-color:#78603b!important;background:linear-gradient(150deg,#302719,#20172a)!important}
+#pass-screen #passTrackFree .npTile button{border-color:#286475!important;background:linear-gradient(150deg,#12303b,#172239)!important}
+#pass-screen .npTile button::before{display:none!important}
+#pass-screen .np-tier-number{font-size:.42rem!important;letter-spacing:.6px!important;color:#afa0c4!important}
+#pass-screen .np-reward-icon{font-size:18px!important;margin:0!important;filter:drop-shadow(0 2px 3px #0008)!important}
+#pass-screen .np-reward-name{font:800 .48rem/1.05 Rajdhani,Arial,sans-serif!important;max-width:62px!important;color:#eee7f6!important;text-shadow:none!important}
+#pass-screen .np-reward-state{font:900 .42rem Rajdhani,Arial,sans-serif!important;letter-spacing:.6px!important;color:#d6b8ff!important;text-shadow:none!important}
+#pass-screen .npTile.ready button{border-color:#ffd35e!important;box-shadow:0 0 0 1px #ffd35e44,0 0 9px #ffd35e33!important;animation:none!important}
+#pass-screen #passTrackFree .npTile.ready button{border-color:#54d9e7!important;box-shadow:0 0 0 1px #54d9e744,0 0 9px #54d9e733!important}
+#pass-screen .npTile.current:not(.ready) button{border-color:#c480ff!important;box-shadow:0 0 0 2px #9e4aff66!important;transform:translateY(-2px)!important}
+#pass-screen .npTile.fighter-reward button{border-color:#57dbea!important;background:linear-gradient(150deg,#174355,#172239)!important}
+#pass-screen .npTile.fighter-reward .np-reward-name{color:#9ef5ff!important}
+@media(max-width:760px){#pass-screen .new-pass-hero{grid-template-columns:1fr!important}#pass-screen .new-pass-hero .np-offer,#pass-screen .new-pass-hero .npBenefits{min-height:110px!important;border-radius:10px!important}#pass-screen .npProgress{grid-template-columns:1fr 1.3fr!important}#pass-screen .np-next-reward{grid-column:1/-1}#pass-screen .npTracks{grid-template-columns:51px minmax(0,1fr)!important;padding:5px!important}#pass-screen .npLabels{grid-template-rows:82px 82px!important}}
+@media(max-width:460px){#pass-screen .npProgress{grid-template-columns:1fr!important}#pass-screen .npTile{width:66px!important}#pass-screen .npTile button{width:62px!important}}
+#pass-screen.active{display:block!important;min-height:100vh!important;min-height:100dvh!important;height:auto!important;box-sizing:border-box!important}
+#pass-screen{overflow-x:hidden!important;overflow-y:auto!important}
+#pass-screen #npPage{min-height:calc(100dvh - 24px);box-sizing:border-box;display:flex;flex-direction:column}
+#pass-screen .new-pass-bar{flex:0 0 auto}
+#pass-screen .new-pass-hero{flex:0 0 auto}
+#pass-screen .npProgress{flex:0 0 auto}
+#pass-screen .npTrackTitle{flex:0 0 auto;margin-top:10px!important}
+#pass-screen .npTracks{flex:1 0 auto;min-height:270px;box-sizing:border-box}
+#pass-screen .npLabels{grid-template-rows:128px 128px!important}
+#pass-screen #npScroll>div{height:128px!important;gap:9px!important}
+#pass-screen #npScroll>div:before{top:62px!important}
+#pass-screen .npTile{width:98px!important;height:120px!important;gap:4px!important}
+#pass-screen .npTile button{width:91px!important;height:105px!important;padding:7px 4px!important;gap:5px!important;border-radius:10px!important}
+#pass-screen .np-tier-number{font-size:.52rem!important}
+#pass-screen .np-reward-icon{font-size:23px!important}
+#pass-screen .np-reward-name{max-width:82px!important;font-size:.62rem!important;line-height:1.1!important}
+#pass-screen .np-reward-state{font-size:.49rem!important}
+@media(max-width:760px){#pass-screen #npPage{min-height:calc(100dvh - 24px)}#pass-screen .npTracks{min-height:240px}#pass-screen .npLabels{grid-template-rows:112px 112px!important}#pass-screen #npScroll>div{height:112px!important}#pass-screen #npScroll>div:before{top:54px!important}#pass-screen .npTile{width:86px!important;height:106px!important}#pass-screen .npTile button{width:79px!important;height:92px!important}}
+@media(max-width:460px){#pass-screen #npPage{min-height:calc(100dvh - 24px)}#pass-screen .npTracks{min-height:220px}#pass-screen .npLabels{grid-template-rows:102px 102px!important}#pass-screen #npScroll>div{height:102px!important}#pass-screen #npScroll>div:before{top:49px!important}#pass-screen .npTile{width:76px!important;height:96px!important}#pass-screen .npTile button{width:70px!important;height:82px!important}}
 </style>
 </body>
 
