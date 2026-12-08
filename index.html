@@ -6514,9 +6514,38 @@ const DAILY_BOX_ART = `
   </span>`;
 const DAILY_BOX_TIERS = [
   {name:'Rare', upgradeChance:18, color:'#65c7ff', coins:200, rarity:'rare'},
-  {name:'Legendary', upgradeChance:8, color:'#ffc760', coins:550, rarity:'legendary'},
-  {name:'Mythical', upgradeChance:0, color:'#ec91ff', coins:1000, skin:'mythic_phoenix'},
+  {name:'Legendary', weight:55, upgradeChance:8, color:'#ffc760', coins:550, rarity:'legendary'},
+  {name:'Mythical', weight:20, upgradeChance:8, color:'#ec91ff', coins:1000, skin:'mythic_phoenix'},
+  {name:'Relic', weight:8, upgradeChance:8, color:'#eeb582', coins:1100, skin:'box_relic', skinName:'Sunken Relic'},
+  {name:'Prismatic', weight:5, upgradeChance:8, color:'#ff91c3', coins:1200, skin:'box_prismatic', skinName:'Prism Break'},
+  {name:'Spectral', weight:4, upgradeChance:8, color:'#b9a6ff', coins:1300, skin:'box_spectral', skinName:'Spectral Mist'},
+  {name:'Astral', weight:3, upgradeChance:8, color:'#79a7ff', coins:1400, skin:'box_astral', skinName:'Astral Drift'},
+  {name:'Cosmic', weight:2, upgradeChance:8, color:'#52f0e4', coins:1500, skin:'box_cosmic', skinName:'Cosmic Pulse'},
+  {name:'Celestial', weight:1.5, upgradeChance:8, color:'#fbf5ba', coins:1600, skin:'box_celestial', skinName:'Celestial Dawn'},
+  {name:'Divine', weight:0.8, upgradeChance:8, color:'#ffa978', coins:1750, skin:'box_divine', skinName:'Divine Ember'},
+  {name:'Eternal', weight:0.45, upgradeChance:8, color:'#8bffb1', coins:1900, skin:'box_eternal', skinName:'Eternal Bloom'},
+  {name:'Transcendent', weight:0.2, upgradeChance:8, color:'#e6eaff', coins:2150, skin:'box_transcendent', skinName:'Transcendent Ice'},
+  {name:'Singularity', weight:0.05, upgradeChance:0, color:'#ae7fff', coins:2500, skin:'box_singularity', skinName:'Singularity Core'},
 ];
+
+for (const tier of DAILY_BOX_TIERS) {
+  if (!tier.skinName) continue;
+  SKINS.push({
+    id: tier.skin, name: tier.skinName, color: tier.color, price: 0,
+    rarity: 'legendary', boxOnly: true, desc: tier.name + ' box reward.',
+  });
+}
+
+function rollDailyBoxUpgrade(currentIndex) {
+  if (Math.random() * 100 >= DAILY_BOX_TIERS[currentIndex].upgradeChance) return currentIndex;
+  const higherTiers = DAILY_BOX_TIERS.slice(currentIndex + 1);
+  let roll = Math.random() * higherTiers.reduce((total, tier) => total + tier.weight, 0);
+  for (const [offset, tier] of higherTiers.entries()) {
+    roll -= tier.weight;
+    if (roll < 0) return currentIndex + 1 + offset;
+  }
+  return DAILY_BOX_TIERS.length - 1;
+}
 
 function availableDailyBoxSkins(tier) {
   return SKINS.filter(skin => !ownedItems.skins.includes(skin.id) &&
@@ -6574,8 +6603,7 @@ function updateDailyBoxPool() {
     contents.textContent = '🪙 ' + tier.coins.toLocaleString() + ' coins' + (skins.length ? ' + 1 skin' : '');
     summary.append(label, contents);
     const names = document.createElement('p');
-    const nextTier = DAILY_BOX_TIERS[DAILY_BOX_TIERS.indexOf(tier) + 1];
-    names.textContent = (nextTier ? tier.upgradeChance + '% chance per tap to reach ' + nextTier.name + '. ' : 'Highest rarity. ') +
+    names.textContent = (tier.upgradeChance ? tier.upgradeChance + '% chance per tap to jump to a higher rarity. ' : 'Highest rarity. ') +
       (skins.length ? 'Skin pool: ' + skins.map(skin => skin.name).join(' · ') : 'You own every skin in this pool.');
     group.append(summary, names);
     pool.append(group);
@@ -6601,7 +6629,7 @@ function openDailyShopBox() {
   const tapResults = [];
   let rarityIndex = 0;
   for (let i = 0; i < DAILY_BOX_TAPS; i++) {
-    if (Math.random() * 100 < DAILY_BOX_TIERS[rarityIndex].upgradeChance) rarityIndex++;
+    rarityIndex = rollDailyBoxUpgrade(rarityIndex);
     tapResults.push(DAILY_BOX_TIERS[rarityIndex]);
   }
   const tier = tapResults[tapResults.length - 1];
@@ -6650,7 +6678,7 @@ function openDailyShopBox() {
     if (skin) prize.append(buildDailyBoxPrize('🥋', skin.name, 'New skin', skin.color));
     done.textContent = 'Done';
     done.focus();
-    const rootNote = 440 + rarityIndex * 80;
+    const rootNote = 440 + rarityIndex * 34;
     playSFX(130, .12, 'triangle');
     [1, 1.25, 1.5].forEach((interval, i) => {
       setTimeout(() => {
@@ -6783,7 +6811,8 @@ function renderShop() {
   } else if (activeShopTab === 'skins') {
     body.innerHTML = '<div class="shop-section-label">EQUIP A SKIN COLOR</div><div class="shop-grid" id="shopGrid"></div>';
     const grid = document.getElementById('shopGrid');
-    SKINS.filter(item => !item.limitedEdition && !item.gemOnly).forEach(item => {
+    SKINS.filter(item => !item.limitedEdition && !item.gemOnly &&
+      (!item.boxOnly || ownedItems.skins.includes(item.id))).forEach(item => {
       const owned = ownedItems.skins.includes(item.id);
       const isEq = equipped.skin === item.id;
       const card = document.createElement('div');
@@ -7333,8 +7362,9 @@ function generateStarterPack() {
   totalValue += coinAmt;
 
   // Random skin the player doesn't already own (falls back to a random owned-eligible one)
-  const unownedSkins = SKINS.filter(s => !s.limitedEdition && !s.gemOnly && !ownedItems.skins.includes(s.id));
-  const skinPool = unownedSkins.length ? unownedSkins : SKINS.filter(s => !s.limitedEdition && !s.gemOnly);
+  const starterSkins = SKINS.filter(s => !s.limitedEdition && !s.gemOnly && !s.boxOnly);
+  const unownedSkins = starterSkins.filter(s => !ownedItems.skins.includes(s.id));
+  const skinPool = unownedSkins.length ? unownedSkins : starterSkins;
   const skin = skinPool[Math.floor(Math.random() * skinPool.length)];
   items.push({ type: 'skin', icon: '🥋', name: skin.name, swatch: skin.color, rarity: skin.rarity, refId: skin.id });
   totalValue += skin.price || 150;
@@ -11971,6 +12001,119 @@ document.getElementById('howToPlayBtn')?.addEventListener('click',()=>openIfFirs
 #masteryFeedback{color:#f9dfa1;font-weight:800;min-height:1.15em}
 @media(max-width:600px){.mastery-dashboard{grid-template-columns:1fr}#mastery-screen .mastery-box{gap:10px}}
 @media(prefers-reduced-motion:reduce){#mastery-screen .mastery-box{animation:none}#mastery-screen .mastery-xp-bar,#mastery-screen .mastery-prestige-btn{transition:none}}
+</style>
+<style id="phone-landscape-menu">
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+  body.is-phone #menu { overflow: hidden; }
+  body.is-phone #menu .menu-topbar {
+    box-sizing: border-box;
+    height: calc(42px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+  }
+  body.is-phone #menu .profile-open-btn { width: 36px; height: 36px; }
+  body.is-phone #menu .menu-topbar-stats { gap: 5px; }
+  body.is-phone #menu .menu-topbar-stats > div { font-size: .85rem; padding: 4px 8px; }
+  body.is-phone #menu .menu-scroll {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(90px, .24fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 6px;
+    height: 100%;
+    padding: calc(48px + env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important;
+  }
+  body.is-phone #menu .menu-header { display: none; }
+  body.is-phone #menu .menu-tabs {
+    grid-area: 1 / 1 / 2 / -1;
+    box-sizing: border-box;
+    min-width: 0 !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    margin: 0 !important;
+    padding: 3px !important;
+    scroll-padding-inline: 3px !important;
+    border-radius: 11px !important;
+  }
+  body.is-phone #menu .menu-tab {
+    min-width: 0 !important;
+    min-height: 36px !important;
+    padding: 6px 10px !important;
+    border-radius: 8px !important;
+    font-size: .82rem !important;
+    letter-spacing: 0 !important;
+  }
+  body.is-phone #menu .menu-tabs::-webkit-scrollbar { height: 3px !important; }
+  body.is-phone #menu .menu-scroll > .menu-panel.active {
+    grid-area: 2 / 1 / 3 / -1;
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 7px !important;
+    border-radius: 12px !important;
+    overflow: auto;
+    overscroll-behavior: contain;
+    animation: none !important;
+  }
+  body.is-phone #menu .menu-panel.active > * { flex-shrink: 0; }
+  body.is-phone #menu .menu-panel[data-panel="fighter"] .char-select-row,
+  body.is-phone #menu .menu-panel[data-panel="stage"] .stage-select-btns {
+    display: flex !important;
+    box-sizing: border-box;
+    width: 100% !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding: 4px !important;
+    scrollbar-width: thin;
+  }
+  body.is-phone #menu .menu-panel[data-panel="fighter"] .char-card {
+    box-sizing: border-box;
+    flex: 0 0 94px;
+    padding: 6px 4px !important;
+    gap: 2px !important;
+    border-radius: 10px !important;
+  }
+  body.is-phone #menu .menu-panel[data-panel="fighter"] .char-card-icon { font-size: 1.55rem !important; }
+  body.is-phone #menu .menu-panel[data-panel="stage"] .stage-card { flex: 0 0 124px; min-height: 54px; }
+  body.is-phone #menu .menu-panel[data-panel="fighter"] .char-desc,
+  body.is-phone #menu .stage-desc { margin: 5px 0 0 !important; font-size: .8rem; }
+  body.is-phone #menu .menu-panel[data-panel="fighter"] .mastery-open-btn {
+    margin: 5px 0 0; min-height: 34px; padding: 4px 12px; font-size: .85rem;
+  }
+  body.is-phone #menu .menu-panel[data-panel="match"].active {
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-content: start; align-items: start; gap: 5px 8px;
+  }
+  body.is-phone #menu .menu-panel[data-panel="match"] > * { margin: 0; padding: 5px 7px; }
+  body.is-phone #menu .menu-panel[data-panel="match"] h3 { margin: 0 0 4px; }
+  body.is-phone #menu .menu-panel[data-panel="match"] .difficulty-btns,
+  body.is-phone #menu .menu-panel[data-panel="match"] .cpu-count-btns { gap: 4px; }
+  body.is-phone #menu .menu-panel[data-panel="match"] :is(.diff-btn,.cpu-btn) {
+    min-width: 0 !important; min-height: 32px !important; padding: 3px 7px !important; font-size: .78rem !important;
+  }
+  body.is-phone #menu .menu-panel[data-panel="match"] .rift-mode-choice p { margin: 3px 0 0; }
+  body.is-phone #menu .menu-panel[data-panel="match"] .rift-mode-choice label { font-size: .9rem; }
+  body.is-phone #menu #startBtn { grid-area: 3 / 1 / 4 / 2; }
+  body.is-phone #menu .menu-btn-row {
+    grid-area: 3 / 2 / 4 / -1;
+    flex-direction: row; gap: 5px !important;
+    width: 100% !important; margin: 0 !important;
+  }
+  body.is-phone #menu :is(#startBtn,.menu-btn-row > button) {
+    box-sizing: border-box; width: 100% !important; min-width: 0; min-height: 39px !important;
+    margin: 0 !important; padding: 3px 6px !important; border-radius: 9px !important;
+    font-size: clamp(.8rem,2vw,1.05rem) !important; letter-spacing: .35px !important;
+  }
+  body.is-phone #menuTopBtn { display: none !important; }
+  body.is-phone #menu:not([style*="display: none"]) ~ #savedAdminBtn {
+    top: calc(3px + env(safe-area-inset-top)); bottom: auto; left: 50%; translate: -50% 0;
+    padding: 3px 6px;
+  }
+  body.is-phone #menu:not([style*="display: none"]) ~ #savedAdminBtn :is(.adm-text,.adm-dot) { display: none; }
+}
 </style>
 </body>
 
