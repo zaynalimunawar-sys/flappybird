@@ -2745,7 +2745,7 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
     <p class="device-picker-copy">What device are you playing on?</p>
     <div class="device-picker-actions">
       <button type="button" class="device-choice-btn pc-choice" id="choosePC"><span class="device-choice-icon">🖥️</span><strong>PC</strong><small>Keyboard controls</small></button>
-      <button type="button" class="device-choice-btn phone-choice" id="choosePhone"><span class="device-choice-icon">📱</span><strong>PHONE</strong><small>Touch controls · Vertical layout</small></button>
+      <button type="button" class="device-choice-btn phone-choice" id="choosePhone"><span class="device-choice-icon">📱</span><strong>PHONE</strong><small>Touch controls · Adapts to your screen</small></button>
     </div>
     <p class="device-picker-note">You can change this choice by refreshing the game.</p>
   </div>
@@ -4060,6 +4060,11 @@ class Fighter {
     this.respawnTimer = 0;
     this.visible = true;
     this.aiTimer = 0;
+    this.noobWanderTime = 0;
+    this.noobSpeech = '';
+    this.noobSpeechTime = 0;
+    this.noobTalkDelay = 1 + id * 1.5;
+    this.noobLine = -1;
     this.aiTarget = null;
     this.aiAction = null;
     this.aiActionTimer = 0;
@@ -4135,7 +4140,7 @@ class Fighter {
   }
 
   getHitbox(attackType) {
-    const reach = !this.isPlayer && this.diffKey === 'noob' ? 65 : 118;
+    const reach = !this.isPlayer && this.diffKey === 'noob' ? 48 : 118;
     const kickReach = 148;
     const dir = this.facing;
     if (attackType === 'punch') return { x: this.cx + dir*12, y: this.cy - 20, w: reach, h: 56, dir };
@@ -4201,7 +4206,7 @@ class Fighter {
     if (attackType === 'ultimate') baseDmg = 38;
     const passiveDamage = attacker.passive === 'keenEdge' && attackType.startsWith('smash') ? 1.18 : attacker.passive === 'venom' ? 1.04 : 1;
     const defenderGuard = this.passive === 'ironFrame' ? 0.88 : 1;
-    const noobDamage = !attacker.isPlayer && attacker.diffKey === 'noob' ? 0.2 : 1;
+    const noobDamage = !attacker.isPlayer && attacker.diffKey === 'noob' ? 0.1 : 1;
     const dmgRoll = (baseDmg + Math.random()*4 - 2) * (attacker.char ? attacker.char.dmgMult : 1) * passiveDamage * defenderGuard * (attacker.awakeningTime > 0 ? 1.22 : 1) * (isModActive('doubleDamage') ? 2 : 1) * getModValue('damagePct') / 100 * noobDamage;
     this.damage = Math.min(999, this.damage + dmgRoll);
     this.totalDamageTaken = (this.totalDamageTaken||0) + dmgRoll;
@@ -4296,6 +4301,26 @@ class Fighter {
 
   update(dt, enemies) {
     if (this.dead) return;
+    if (!this.isPlayer && !this.isRemote && this.diffKey === 'noob') {
+      this.noobSpeechTime = Math.max(0, this.noobSpeechTime - dt);
+      this.noobTalkDelay -= dt;
+      if (this.visible && this.noobTalkDelay <= 0) {
+        const lines = ['How do I do this??', 'How are you so good?', 'Which button is my fist?',
+          'Wait... I am the other guy?', 'I blocked it with my face!', 'Is the floor attacking me?',
+          'I pressed jump. Why am I here?', 'Hold on, where is my elbow?', 'Can you miss on purpose?',
+          'I thought we were teammates!', 'My strategy is... um...', 'I punched the air. Did I win?',
+          'How do I uninstall gravity?', 'Wrong way! WRONG WAY!', 'Do I get points for trying?',
+          'I forgot my own combo.', 'Why do you have TWO fists?', 'Is there an easier easy?',
+          'I meant to fall off!', 'My brain is buffering...', 'Wait, which way is forward?',
+          'Can I fight the tutorial instead?', 'That was my best miss!', 'I need instructions for the instructions.'];
+        let next = Math.floor(Math.random() * (lines.length - 1));
+        if (next >= this.noobLine && this.noobLine >= 0) next++;
+        this.noobLine = next;
+        this.noobSpeech = lines[next];
+        this.noobSpeechTime = 3.4;
+        this.noobTalkDelay = 6 + Math.random() * 3;
+      }
+    }
     const powerDt = dt;
     if (this.powerCooldown > 0) this.powerCooldown = Math.max(0, this.powerCooldown - powerDt);
     if (this.powerShieldTimer > 0) { this.powerShieldTimer = Math.max(0, this.powerShieldTimer - powerDt); if (!this.powerShieldTimer) this.powerShieldHits = 0; }
@@ -4676,6 +4701,33 @@ class Fighter {
     }
   }
 
+  drawNoobSpeech(ctx) {
+    if (this.isPlayer || this.isRemote || this.diffKey !== 'noob' || this.dead || !this.visible || this.noobSpeechTime <= 0) return;
+    const s = Math.max(.75, Math.min(1.1, scale()));
+    const limit = Math.min(225 * s, canvas._logicalW - 24);
+    ctx.save();
+    ctx.font = '700 ' + Math.round(15 * s) + 'px Rajdhani, Arial, sans-serif';
+    const lines = [];let line = '';
+    for (const word of this.noobSpeech.split(' ')) {
+      const next = line ? line + ' ' + word : word;
+      if (line && ctx.measureText(next).width > limit - 24 * s) { lines.push(line);line = word; }
+      else line = next;
+    }
+    if (line) lines.push(line);
+    const width = Math.min(limit, Math.max(...lines.map(text => ctx.measureText(text).width)) + 24 * s);
+    const height = (lines.length * 18 + 18) * s;
+    const left = Math.max(8, Math.min(canvas._logicalW - width - 8, sx(this.cx) - width / 2));
+    const top = Math.max(10, sy(this.y) - height - 42 * s);
+    const tip = Math.max(left + 12 * s, Math.min(left + width - 12 * s, sx(this.cx)));
+    ctx.globalAlpha = Math.min(1, this.noobSpeechTime / .25, (3.4 - this.noobSpeechTime) / .15);
+    ctx.fillStyle = '#f6edff';ctx.strokeStyle = '#a77acb';ctx.lineWidth = 2 * s;
+    ctx.beginPath();ctx.roundRect(left, top, width, height, 9 * s);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(tip - 6 * s, top + height - 1);ctx.lineTo(tip, top + height + 8 * s);ctx.lineTo(tip + 6 * s, top + height - 1);ctx.fill();
+    ctx.fillStyle = '#362044';ctx.textAlign = 'center';ctx.textBaseline = 'middle';
+    lines.forEach((text, i) => ctx.fillText(text, left + width / 2, top + (18 + i * 18) * s));
+    ctx.restore();
+  }
+
   handleAI(dt, enemies) {
     if (this.diffKey === 'noob') {
       let target = null;
@@ -4687,16 +4739,18 @@ class Fighter {
       }
       if (!target) return;
       this.facing = target.cx >= this.cx ? 1 : -1;
-      const speed = PLAYER_SPEED * this.char.speedMult * 0.45 * (isPortraitMode() ? PORTRAIT_SPEED_MULT_AI : 1);
+      const speed = PLAYER_SPEED * this.char.speedMult * 0.22 * (isPortraitMode() ? PORTRAIT_SPEED_MULT_AI : 1);
       this.vx = nearest > 70 ? this.facing * speed : this.vx * 0.6;
-      if (this.grounded && target.y < this.y - 80) {
-        this.vy = JUMP_VEL * this.char.jumpMult;
-        this.grounded = false;
-        this.jumps = 1;
+      // Keeps moving, but sometimes lines up a punch in completely the wrong direction.
+      this.noobWanderTime -= dt;
+      if (this.noobWanderTime <= 0) {
+        this.noobWanderTime = 2.5 + Math.random() * 2;
+        this.noobWrongWay = Math.random() < .6;
       }
+      if (nearest < 140 && this.noobWrongWay) this.facing *= -1;
       if (nearest < 85 && Math.abs(target.cy - this.cy) < this.h * 0.65 &&
           this.attackCooldown <= 0) {
-        this.doAttack('punch', enemies, 0.18, 1.1);
+        this.doAttack('punch', enemies, 0.18, 2.4);
       }
       return;
     }
@@ -8658,6 +8712,7 @@ function drawMatchFrame() {
   drawImpactRings();
   drawProjectiles();
   fighters.forEach(f => f.draw(ctx));
+  fighters.forEach(f => f.drawNoobSpeech(ctx));
   drawStarKOs();
   drawPopups();
   drawAnnouncer();
@@ -13076,55 +13131,122 @@ document.getElementById('howToPlayBtn')?.addEventListener('click',()=>openIfFirs
 }
 </style>
 <style id="global-chat-style">
-#globalChat{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:125;font-family:Rajdhani,Arial,sans-serif;color:#f9efff}
+#globalChat{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:125;font-family:Rajdhani,Arial,sans-serif;color:#f9efff;--chat-edge:#8359b5}
 #globalChat button{cursor:pointer;font:800 .9rem Rajdhani,Arial,sans-serif;color:#fff2ff;border:1px solid #ab7cda;border-radius:8px;background:#54317e;min-height:38px;padding:6px 12px}
 #globalChat button:disabled{opacity:.55;cursor:default}
 #globalChat button:focus-visible,#globalChat input:focus-visible{outline:2px solid #ffe3a6;outline-offset:2px}
-#chatToggle{box-shadow:0 3px 0 #140b24}
-#globalChatPanel{width:min(360px,calc(100vw - 24px));height:min(420px,calc(100dvh - 100px));margin-bottom:9px;display:flex;flex-direction:column;background:#1b112c;border:1px solid #a97dd2;border-radius:12px;box-shadow:0 8px 32px #0009;overflow:hidden}
+#globalChat #chatToggle{display:flex;align-items:center;gap:9px;min-height:48px;padding:8px 16px 8px 10px;border-radius:16px;background:linear-gradient(145deg,#7143a8,#452866);border-color:#b58cde;box-shadow:inset 0 1px #ffffff26,0 4px 0 #251439,0 8px 18px #0004;transition:transform .15s,filter .15s;touch-action:manipulation}
+#chatToggle:hover{filter:brightness(1.12)}
+#chatToggle:active{transform:translateY(2px)}
+.chat-symbol{display:grid;place-items:center;width:28px;height:28px;flex-shrink:0}
+.chat-symbol svg{width:25px;height:25px;display:block}
+.chat-toggle-label{font-size:1rem;letter-spacing:.03em}
+#chatUnread{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:6px;padding:0 5px;border-radius:12px;background:#f5c65e;color:#251333;font-size:.8rem}
+#chatUnread[hidden],#globalChat #chatNotice[hidden]{display:none}
+#globalChat #chatNotice{display:block;width:min(300px,calc(100vw - 24px));margin-bottom:10px;padding:11px 14px;text-align:left;background:#302044;border-color:#c497ed;box-shadow:0 5px 18px #0006;animation:chatNoticeIn .2s ease-out}
+#chatNotice strong{display:block;color:#f3cf82;font-size:.8rem;margin-bottom:4px}
+#chatNoticeText{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-weight:500;line-height:1.3}
+@keyframes chatNoticeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#globalChat #chatNotice{animation:none}}
+#globalChatPanel{box-sizing:border-box;width:min(380px,calc(100vw - 24px));height:min(460px,calc(100dvh - 100px));margin-bottom:14px;display:flex;flex-direction:column;background:#171020;border:1px solid var(--chat-edge);border-radius:20px;box-shadow:0 18px 50px #0008,inset 0 1px #ffffff12;overflow:hidden;animation:chatNoticeIn .18s ease-out}
 #globalChatPanel[hidden]{display:none}
-.chat-header{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:linear-gradient(115deg,#3a2254,#221635);border-bottom:1px solid #72548a}
-.chat-header h2{font-size:1.1rem;margin:0}
-.chat-header small{color:#d4bfeb;font-size:.75rem}
-#globalChat .chat-close{min-height:32px;padding:3px 9px;background:#281937}
-#chatMessages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px;scrollbar-width:thin;scrollbar-color:#9471b9 #20142e}
-.chat-message{margin:0 0 10px;padding:7px 9px;background:#2a1c3d;border-radius:8px;border-left:2px solid #9d79be;overflow-wrap:anywhere}
-.chat-message.mine{background:#332047;border-left-color:#dfb3ff}
+.chat-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;background:#2a1b3d;border-bottom:1px solid #704792}
+.chat-heading-group{flex:1;min-width:0}
+.chat-header>.chat-symbol{color:#dbbeff;background:#483063;border-radius:12px;width:40px;height:40px}
+.chat-header h2{font-size:1.18rem;margin:0;letter-spacing:.025em}
+.chat-header small{display:flex;align-items:center;gap:5px;color:#cdbbdf;font-size:.75rem}
+.chat-header small::before{content:'';width:5px;height:5px;border-radius:50%;background:#bca0d7}
+#globalChat .chat-close{min-height:40px;min-width:40px;padding:3px 9px;background:#1b1229;border-color:#6d4c8b;border-radius:12px;font-size:1.1rem}
+#chatMessages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px;scrollbar-width:thin;scrollbar-color:#9471b9 #20142e}
+#chatMessages:empty::after{content:'The arena has a chat. Say hello!';display:block;margin:28px 12px;text-align:center;color:#b9a2ce;font-size:.95rem}
+.chat-message{box-sizing:border-box;width:92%;margin:0 0 12px;padding:9px 12px;background:#2a1e39;border:1px solid #4b365f;border-radius:4px 14px 14px 14px;overflow-wrap:anywhere}
+.chat-message.mine{margin-left:auto;background:#40275b;border-color:#755198;border-radius:14px 4px 14px 14px}
 .chat-message-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.chat-message strong{color:#e7c7ff;font-size:.85rem}
+.chat-message strong{color:#e7c7ff;font-size:.85rem;min-width:0;overflow-wrap:anywhere}
 .chat-message time{color:#c6b2d7;font-size:.7rem;white-space:nowrap}
-.chat-message p{font-size:.95rem;line-height:1.3;margin:3px 0 0;white-space:pre-wrap}
-#chatStatus{margin:0;padding:5px 10px;min-height:24px;color:#e8d7f8;font-size:.78rem}
-#chatForm{display:flex;gap:6px;padding:8px;border-top:1px solid #674b7f}
-#chatInput{min-width:0;flex:1;width:100%;font:400 16px Rajdhani,Arial,sans-serif;color:#fff;background:#100a1c;border:1px solid #8e6aa9;border-radius:7px;padding:8px}
-body.is-phone #globalChat{bottom:auto;top:max(58px,calc(45px + env(safe-area-inset-top)))}
-body.is-phone #globalChatPanel{height:min(330px,calc(100dvh - 120px))}
+.chat-message p{font-size:1rem;line-height:1.4;margin:4px 0 0;white-space:pre-wrap}
+#chatStatus{box-sizing:border-box;margin:0;padding:5px 14px 9px;min-height:28px;color:#c6b0da;font-size:.76rem}
+#chatForm{display:flex;gap:8px;padding:11px;background:#21162f;border-top:1px solid #4c345f}
+#chatInput{box-sizing:border-box;min-width:0;flex:1;width:100%;min-height:44px;font:500 16px Rajdhani,Arial,sans-serif;color:#fff;background:#120c1c;border:1px solid #674780;border-radius:12px;padding:10px 12px}
+#chatInput::placeholder{color:#ad95c2}
+#globalChat #chatSend{display:grid;place-items:center;flex-shrink:0;min-width:46px;min-height:44px;padding:8px;border-radius:12px;background:#7950ac;border-color:#b48ada;box-shadow:inset 0 1px #ffffff24}
+#chatSend svg{width:21px;height:21px}
+body.is-phone #globalChat{left:max(8px,env(safe-area-inset-left));right:auto;top:46%;bottom:auto}
+body.is-phone #globalChat #chatToggle{position:relative;width:46px;height:46px;min-height:46px;border-radius:15px;padding:8px;justify-content:center;gap:0}
+body.is-phone .chat-toggle-label{display:none}
+body.is-phone #chatUnread{position:absolute;right:-7px;top:-7px;margin:0;min-width:20px;height:20px;padding:0 4px;border:2px solid #231334}
+body.is-phone #globalChatPanel{position:fixed;left:max(64px,calc(56px + env(safe-area-inset-left)));top:calc(var(--chat-view-top,0px) + 12px);width:min(380px,calc(100vw - 80px));height:min(460px,calc(var(--chat-view-height,100dvh) - 24px));margin:0}
+body.is-phone #globalChat[data-open="true"]::before{content:'';position:fixed;inset:0;background:#09051399;z-index:-1}
+body.is-phone #globalChat[data-open="true"] #chatToggle{visibility:hidden}
+body.is-phone #globalChat #chatNotice{position:fixed;left:max(64px,calc(56px + env(safe-area-inset-left)));top:40%;width:min(280px,calc(100vw - 80px));box-sizing:border-box}
+@media(orientation:portrait){body.is-phone #globalChatPanel{left:max(12px,env(safe-area-inset-left));width:calc(100vw - max(12px,env(safe-area-inset-left)) - max(12px,env(safe-area-inset-right)))}}
+@media(prefers-reduced-motion:reduce){#globalChatPanel{animation:none}#globalChat #chatToggle{transition:none}}
 @media(max-height:480px){#globalChatPanel{height:calc(100dvh - 104px)}}
 </style>
 <aside id="globalChat" aria-label="Global Chat">
+  <button type="button" id="chatNotice" aria-label="Open new chat messages" hidden><span role="status" aria-live="polite"><strong id="chatNoticeAuthor"></strong><span id="chatNoticeText"></span></span></button>
   <section id="globalChatPanel" aria-labelledby="globalChatHeading" hidden>
     <header class="chat-header">
-      <div><h2 id="globalChatHeading">Global Chat</h2><small>Shared with all signed-in players</small></div>
+      <span class="chat-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h6"/></svg></span>
+      <div class="chat-heading-group"><h2 id="globalChatHeading">Arena Chat</h2><small>Everyone in the game · Be respectful</small></div>
       <button type="button" class="chat-close" id="chatClose" aria-label="Close chat">✕</button>
     </header>
     <div id="chatMessages" role="log" aria-label="Chat messages" aria-live="polite" aria-relevant="additions"></div>
     <p id="chatStatus" role="status">Open chat to connect.</p>
     <form id="chatForm">
-      <input id="chatInput" type="text" maxlength="240" autocomplete="off" aria-label="Chat message" placeholder="Say something…">
-      <button type="submit" id="chatSend">Send</button>
+      <input id="chatInput" type="text" maxlength="240" autocomplete="off" aria-label="Chat message" placeholder="Message the arena…" enterkeyhint="send">
+      <button type="submit" id="chatSend" aria-label="Send message"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 19 9-19 9 4-9-4-9Z M7 12h15"/></svg></button>
     </form>
   </section>
-  <button type="button" id="chatToggle" aria-expanded="false" aria-controls="globalChatPanel">💬 Chat</button>
+  <button type="button" id="chatToggle" aria-label="Open chat" aria-expanded="false" aria-controls="globalChatPanel"><span class="chat-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h6"/></svg></span><span class="chat-toggle-label">Chat</span><span id="chatUnread" hidden aria-hidden="true"></span></button>
 </aside>
 <script id="global-chat-script">
 (()=>{
+  const root=document.getElementById('globalChat');
   const panel=document.getElementById('globalChatPanel');
   const toggle=document.getElementById('chatToggle');
   const log=document.getElementById('chatMessages');
   const status=document.getElementById('chatStatus');
   const input=document.getElementById('chatInput');
   const send=document.getElementById('chatSend');
+  const badge=document.getElementById('chatUnread');
+  const notice=document.getElementById('chatNotice');
+  let unread=0,noticeTimer=0,observedAccount='',hasHistory=false;
+  const seen=new Set();
   let timer=0,generation=0,revision=0,reading=false,sending=false,lastSnapshot='',pending=null;
+
+  function fitChatViewport(){
+    const viewport=window.visualViewport;
+    root.style.setProperty('--chat-view-height',(viewport?.height||window.innerHeight)+'px');
+    root.style.setProperty('--chat-view-top',(viewport?.offsetTop||0)+'px');
+  }
+  window.visualViewport?.addEventListener('resize',fitChatViewport);
+  window.visualViewport?.addEventListener('scroll',fitChatViewport);
+  window.addEventListener('resize',fitChatViewport);
+  fitChatViewport();
+
+  function clearUnread(){
+    unread=0;badge.hidden=true;notice.hidden=true;clearTimeout(noticeTimer);
+    toggle.setAttribute('aria-label','Chat');
+  }
+  function trackMessages(rows){
+    const account=window.SWAccount?.getActiveId();
+    const incoming=rows.filter(row=>!seen.has(String(row.id))&&row.author_id!==account);
+    for(const row of rows)seen.add(String(row.id));
+    // Keep a bounded history, and treat the first fetch as existing conversation.
+    while(seen.size>500)seen.delete(seen.values().next().value);
+    if(hasHistory&&panel.hidden&&incoming.length){
+      unread+=incoming.length;
+      badge.hidden=false;badge.textContent=unread>99?'99+':String(unread);
+      toggle.setAttribute('aria-label','Chat, '+unread+' unread messages');
+      const latest=incoming[incoming.length-1];
+      document.getElementById('chatNoticeAuthor').textContent=mask(latest.username)+' · Global Chat';
+      document.getElementById('chatNoticeText').textContent=mask(latest.body);
+      notice.hidden=false;clearTimeout(noticeTimer);
+      noticeTimer=setTimeout(()=>notice.hidden=true,5000);
+    }
+    hasHistory=true;
+  }
 
   // Display filtering also covers messages from an older version of the database.
   function mask(text){
@@ -13164,38 +13286,50 @@ body.is-phone #globalChatPanel{height:min(330px,calc(100dvh - 120px))}
     log.scrollTop=first||bottom?log.scrollHeight:previous;
   }
   async function refresh(){
-    if(panel.hidden||document.hidden||reading)return;
+    if(document.hidden||reading)return;
+    const account=window.SWAccount?.getActiveId()||'';
+    if(account!==observedAccount){
+      observedAccount=account;generation++;seen.clear();hasHistory=false;lastSnapshot='';pending=null;
+      log.replaceChildren();clearUnread();
+    }
+    if(!account&&panel.hidden){clearTimeout(timer);timer=setTimeout(refresh,3000);return;}
     const version=generation;
     const beforeSend=revision;
     reading=true;
     try{
       const data=await window.SWAccount.chat('game_chat_list');
-      if(version!==generation)return;
-      if(beforeSend===revision)paint(Array.isArray(data.messages)?data.messages:[]);
+      if(version!==generation||account!==(window.SWAccount?.getActiveId()||''))return;
+      if(beforeSend===revision){
+        const rows=Array.isArray(data.messages)?data.messages:[];
+        trackMessages(rows);paint(rows);
+      }
       status.textContent=log.children.length?'Messages update every 3 seconds.':'No messages yet. Say hello!';
     }catch(error){
       if(version===generation)status.textContent=failure(error);
     }finally{
       reading=false;
-      if(!panel.hidden){
-        clearTimeout(timer);
-        timer=setTimeout(refresh,3000);
-      }
+      clearTimeout(timer);
+      if(!document.hidden)timer=setTimeout(refresh,panel.hidden?5000:3000);
     }
   }
   function close(){
     panel.hidden=true;toggle.setAttribute('aria-expanded','false');
-    generation++;clearTimeout(timer);toggle.focus();
+    root.dataset.open='false';input.blur();
+    toggle.focus();
   }
   toggle.onclick=()=>{
     if(!panel.hidden){close();return;}
     panel.hidden=false;toggle.setAttribute('aria-expanded','true');
+    root.dataset.open='true';fitChatViewport();
+    clearUnread();
     status.textContent='Connecting…';
     // Release held controls before the player starts typing.
     Object.keys(keys).forEach(key=>keys[key]=false);
     clearJustPressed();window.dispatchEvent(new Event('sw-chat-typing'));
-    input.focus();refresh();
+    input.focus({preventScroll:true});refresh();
   };
+  root.addEventListener('click',event=>{if(event.target===root&&!panel.hidden)close();});
+  notice.onclick=()=>{if(panel.hidden)toggle.click();};
   document.getElementById('chatClose').onclick=close;
   panel.addEventListener('keydown',event=>{
     event.stopPropagation();
@@ -13217,6 +13351,7 @@ body.is-phone #globalChatPanel{height:min(330px,calc(100dvh - 120px))}
       if(input.value.trim()===body)input.value='';
       if(version!==generation)return;
       if(data.message){
+        seen.add(String(data.message.id));
         const rows=lastSnapshot?JSON.parse(lastSnapshot):[];
         if(!rows.some(row=>row.id===data.message.id))rows.push(data.message);
         paint(rows);
@@ -13230,10 +13365,50 @@ body.is-phone #globalChatPanel{height:min(330px,calc(100dvh - 120px))}
   });
   document.addEventListener('visibilitychange',()=>{
     clearTimeout(timer);
-    if(!document.hidden&&!panel.hidden)refresh();
+    if(!document.hidden)refresh();
   });
+  window.addEventListener('sw-cloud-ready',refresh);
+  refresh();
 })();
 </script>
+<style id="phone-compact-menus">
+/* Same menu structure and styling, with phone-sized spacing and controls. */
+body.is-phone #menu .menu-scroll{box-sizing:border-box;width:100%!important;max-width:760px!important;margin:0 auto;padding:max(58px,calc(48px + env(safe-area-inset-top))) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;gap:0}
+body.is-phone #menu .menu-header{margin-bottom:7px}
+body.is-phone #menu .menu-header h1.menu-logo{font-size:clamp(1.9rem,6vw,2.5rem)!important;margin-bottom:4px}
+body.is-phone #menu .subtitle{font-size:.72rem;letter-spacing:1.5px}
+body.is-phone #menu .menu-tabs{box-sizing:border-box;margin-bottom:7px;padding:3px;gap:3px}
+body.is-phone #menu .menu-tab{min-height:42px;padding:8px 11px;font-size:.78rem}
+body.is-phone #menu .menu-panel{box-sizing:border-box;padding:10px!important;border-radius:16px!important}
+body.is-phone #menu .menu-subsection{box-sizing:border-box;margin-bottom:12px}
+body.is-phone #menu .menu-subsection h3{font-size:.78rem;margin-bottom:8px}
+body.is-phone #menu .char-select-row{box-sizing:border-box;width:100%;max-width:100%;gap:8px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:4px;padding:4px 4px 9px;scrollbar-width:thin}
+body.is-phone #menu .char-card{box-sizing:border-box;width:90px;flex:0 0 90px;padding:8px 5px;scroll-snap-align:start}
+body.is-phone #menu .char-card-icon{font-size:2rem}
+body.is-phone #menu .char-card-name{font-size:.8rem}
+body.is-phone #menu .char-desc,body.is-phone #menu .stage-desc{font-size:.78rem;line-height:1.4;margin-top:8px}
+body.is-phone #menu .mastery-open-btn{min-height:40px;margin-top:6px;padding:6px 16px}
+body.is-phone #menu .start-btn{box-sizing:border-box;width:min(340px,92vw);min-height:46px;padding:10px 18px;font-size:1.3rem}
+body.is-phone #menu .menu-btn-row{box-sizing:border-box;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:7px;width:100%;max-width:600px}
+body.is-phone #menu .menu-btn-row>button{box-sizing:border-box;flex:1 1 calc(50% - 7px);width:auto;min-width:0;min-height:42px;padding:7px 9px;font-size:.88rem;margin:0}
+@media(orientation:landscape){body.is-phone #menu .menu-btn-row>button{flex-basis:calc(25% - 7px)}body.is-phone #menu .menu-header h1.menu-logo{font-size:1.9rem!important}body.is-phone #menu .menu-subsection{margin-bottom:8px}body.is-phone #menu .menu-panel{padding:8px!important}}
+body.is-phone #menu .diff-btn{min-height:40px;padding:7px 11px;font-size:.78rem}
+body.is-phone #menu .cpu-btn{min-height:40px;min-width:40px}
+body.is-phone #shop-screen .shop-topbar{gap:7px;padding:10px 12px}
+body.is-phone #shop-screen .shop-title{font-size:1.8rem}
+body.is-phone #shop-screen .shop-tabs{padding-left:10px;padding-right:10px}
+body.is-phone #shop-screen .shop-tab{min-height:42px;padding:9px 12px;font-size:.8rem}
+body.is-phone #shop-screen .shop-body{padding:14px 12px 30px}
+body.is-phone #shop-screen .shop-grid{gap:10px;grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}
+body.is-phone #shop-screen .shop-card{padding:12px 10px}
+body.is-phone #shop-screen .shop-card-btn{min-height:42px}
+body.is-phone #pass-screen .new-pass-bar{padding:8px!important}
+body.is-phone #pass-screen .new-pass-bar button{min-height:40px}
+body.is-phone #pass-screen #npPage{padding:10px!important}
+body.is-phone #pass-screen .new-pass-hero{gap:10px!important;margin:8px 0!important}
+body.is-phone #pass-screen .new-pass-hero .np-offer,body.is-phone #pass-screen .new-pass-hero .npBenefits{padding:12px!important}
+</style>
 </body>
 
 </html>
+
