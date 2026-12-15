@@ -12510,14 +12510,20 @@ function queueNetState(o,p){
     o.lastStateSeq=p.n;
   }
   const now=performance.now(),previous=o.pkt;
-  const reset=!previous||p.stocks!==previous.stocks||p.visible!==previous.visible||p.dead!==previous.dead||Math.hypot(p.x-previous.x,p.y-previous.y)>600;
-  if(!o.samples||reset){o.samples=[];o.renderTime=null;}
+  // Sender time keeps packets spaced correctly even when the network delivers a batch at once.
+  const at=Number.isFinite(p.ts)?p.ts:Number.isSafeInteger(p.n)?p.n*33:now;
+  if(o.lastSampleAt!==undefined&&at<=o.lastSampleAt)return;
+  const offset=now-at;
+  o.clockOffset=o.clockOffset===undefined?offset:Math.min(o.clockOffset,offset);
+  const reset=!previous||p.stocks!==previous.stocks||p.visible!==previous.visible||p.dead!==previous.dead;
+  if(!o.samples||reset){o.samples=[];o.renderTime=null;o.snapRemote=true;}
   if(o.lastStateAt!==undefined){
-    const gap=now-o.lastStateAt;
-    if(gap>0&&gap<500)o.stateGap=(o.stateGap||gap)*.8+gap*.2;
+    const sentGap=at-o.lastSampleAt,receivedGap=now-o.lastStateAt;
+    if(sentGap>0&&sentGap<500)o.stateGap=(o.stateGap||sentGap)*.8+sentGap*.2;
+    o.stateJitter=(o.stateJitter||0)*.85+Math.min(300,Math.abs(receivedGap-sentGap))*.15;
   }
-  o.lastStateAt=now;o.samples.push({at:now,p});
-  if(o.samples.length>12)o.samples.shift();
+  o.lastStateAt=now;o.lastSampleAt=at;o.samples.push({at,p});
+  if(o.samples.length>32)o.samples.shift();
   o.pkt=p;o.fresh=true;o.gotState=true;
 }
 function applyNet(pu){
@@ -12526,9 +12532,10 @@ function applyNet(pu){
     o.fresh=false;
     for(const k of NET_FIELDS){if(k!=='x'&&k!=='y'&&o.pkt[k]!==undefined)pu[k]=o.pkt[k];}
   }
-  // Render a short distance behind reception so movement remains continuous between packets.
-  const delay=Math.max(45,Math.min(120,(o.stateGap||33)*1.35));
-  const time=Math.max(o.renderTime??-Infinity,performance.now()-delay),samples=o.samples;
+  const now=performance.now(),dt=Math.max(0,Math.min(.05,(now-(o.lastRenderAt??now-1000/60))/1000));
+  o.lastRenderAt=now;
+  const delay=Math.max(60,Math.min(220,(o.stateGap||33)*1.5+(o.stateJitter||0)*2));
+  const time=Math.max(o.renderTime??-Infinity,now-o.clockOffset-delay),samples=o.samples;
   o.renderTime=time;
   while(samples.length>2&&samples[1].at<=time)samples.shift();
   let x,y;
@@ -12540,7 +12547,16 @@ function applyNet(pu){
     const ahead=p.dead||!p.visible||p.respawnTimer>0?0:Math.max(0,Math.min(60,time-latest.at))/1000;
     x=p.x+p.vx*ahead;y=p.y+(p.grounded?0:p.vy*ahead);
   }
-  pu.x=x;pu.y=y;pu.landedThisFrame=false;
+  if(o.snapRemote){
+    // Spawn/death transitions must be immediate; ordinary position corrections must never snap.
+    pu.x=o.pkt.x;pu.y=o.pkt.y;o.snapRemote=false;
+  }else{
+    const dx=x-pu.x,dy=y-pu.y,distance=Math.hypot(dx,dy);
+    const speed=Math.max(1200,Math.hypot(o.pkt.vx,o.pkt.vy)*1.15);
+    const blend=distance>0?Math.min(1-Math.exp(-18*dt),speed*dt/distance):0;
+    pu.x+=dx*blend;pu.y+=dy*blend;
+  }
+  pu.landedThisFrame=false;
 }
 function startOnlineMatch(){const o=online;if(!o||o.started)return;o.started=true;currentStageIdx=currentStageIdx<BUILTIN_STAGE_COUNT?currentStageIdx:0;showOverlay('',false);window.swOnline=true;
 const oi=o.oppInfo||{};const savedCpu=cpuCount;currentStageIdx=(o.role==='host')?currentStageIdx:((typeof oi.stage==='number')?oi.stage:currentStageIdx);cpuCount=1;
@@ -12549,12 +12565,12 @@ const me=fighters[0],old=fighters[1];const oc=CHARACTERS.find(c=>c.id===oi.char)
 const pu=new Fighter(1,old.x,false,'easy',oc);pu.name=String(oi.name||o.opp.name||'Player').slice(0,16).toUpperCase();pu.color=(oi.color&&/^#[0-9a-f]{6}$/i.test(oi.color))?oi.color:(me.color==='#ff5566'?'#55aaff':'#ff5566');pu.skinId=String(oi.skin||'default').slice(0,48);pu.netTitle=oi.title&&oi.title.id&&oi.title.id!=='none'?{id:String(oi.title.id).slice(0,48),name:String(oi.title.name||'').slice(0,28),icon:String(oi.title.icon||'').slice(0,8),color:/^#[0-9a-f]{6}$/i.test(oi.title.color||'')?oi.title.color:'#ffffff'}:null;pu.equippedCape=oi.cape||'none';pu.facing=-1;pu.isRemote=true;
 pu.handleAI=function(){};pu.checkBlastZone=function(){};
 const baseHit=Fighter.prototype.hit;pu.hit=function(type,attacker){if(this.dead||!this.visible||o.over)return;sendCtl({t:'hit',type});const sc=this.counterActive;this.counterActive=false;try{baseHit.call(this,type,attacker||fighters[0]);}catch(e){spawnParticles(this.cx,this.cy,'#ffffff',6);}this.counterActive=sc;};
-const upd=Fighter.prototype.update;pu.update=function(dt,en){applyNet(this);upd.call(this,dt,en);};
+const upd=Fighter.prototype.update;pu.update=function(dt,en){applyNet(this);const x=this.x,y=this.y;upd.call(this,dt,en);this.x=x;this.y=y;};
 fighters[1]=pu;if(o.role==='guest'){const lx=me.x;me.x=pu.x;pu.x=lx;me.facing=-1;pu.facing=1;}
 guns.length=0;gunSpawnTimer=1e9;try{meleeClock=1e9;meleeDrops=[];}catch(e){}
 buildHUD();by('onLeaveBtn').classList.add('on');showAdminBroadcast('Match vs '+pu.name+' — good luck!','Multiplayer');
 clearInterval(netTimer);netTimer=setInterval(netTick,33);}
-function netTick(){const o=online;if(!o||!o.started||o.over||gameState!=='playing')return;const me=fighters[0];if(!me)return;const p={t:'s',n:o.txSeq=(o.txSeq||0)+1};for(const k of NET_FIELDS){const v=me[k];p[k]=typeof v==='number'?+v.toFixed(2):v;}sendState(p);
+function netTick(){const o=online;if(!o||!o.started||o.over||gameState!=='playing')return;const me=fighters[0];if(!me)return;const p={t:'s',n:o.txSeq=(o.txSeq||0)+1,ts:performance.now()};for(const k of NET_FIELDS){const v=me[k];p[k]=typeof v==='number'?+v.toFixed(2):v;}sendState(p);
 for(const pr of projectiles){if(pr.owner===me&&!pr._sent&&!pr.visual){pr._sent=true;sendCtl({t:'proj',x:pr.x,y:pr.y,vx:pr.vx,vy:pr.vy||0,dir:pr.dir,life:pr.life,w:pr.w,h:pr.h,color:pr.color,isBullet:!!pr.isBullet});}}
 if(performance.now()-o.lastRx>10000)finishOnline('win','Opponent disconnected',true);}
 window.swOnlineCheck=function(){const o=online;if(!o||o.over||!o.started)return;const me=fighters[0],op=fighters[1];if(!me||!op)return;let res=null;
