@@ -4126,6 +4126,7 @@ class Fighter {
     this.clashCooldown = 0;
     this.domainCastTimer = 0;
     this.riftRootTimer = 0;
+    this.riftSlowTimer = 0;
     this.riftSilenceTimer = 0;
     this.noobWanderTime = 0;
     this.noobSpeech = '';
@@ -4375,6 +4376,7 @@ class Fighter {
     this.clashCooldown=Math.max(0,this.clashCooldown-dt);
     this.domainCastTimer=Math.max(0,this.domainCastTimer-dt);
     this.riftRootTimer=Math.max(0,this.riftRootTimer-dt);
+    this.riftSlowTimer=Math.max(0,(this.riftSlowTimer||0)-dt);
     this.riftSilenceTimer=Math.max(0,this.riftSilenceTimer-dt);
     if (!this.isPlayer && !this.isRemote && this.diffKey === 'noob') {
       this.noobSpeechTime = Math.max(0, this.noobSpeechTime - dt);
@@ -4479,6 +4481,7 @@ class Fighter {
       const fallingSpeed=this.vy;
       if (this.isPlayer) this.handlePlayerInput(enemies);
       else this.handleAI(dt, enemies);
+      if(this.riftSlowTimer>0)this.vx*=.85;
       if(this.riftRootTimer>0){this.vx=0;this.vy=Math.max(0,fallingSpeed);}
     }
 
@@ -5739,6 +5742,7 @@ function drawDomainClash() {
 function applyRiftContainment(fighter){
   if(fighter.dead||!fighter.visible||fighter.isRemote||fighter.respawnTimer>0)return;
   for(const field of rangedDomains){
+    if(field.art?.effect==='mildslow')continue;
     if(field.owner===fighter||field.life<=0||field.owner.dead||!field.owner.visible||field.owner.stocks!==field.stocks)continue;
     if(!field.captives)field.captives=new Map();
     const radius=Math.max(35,field.radius-18),vertical=radius*.72;
@@ -5919,6 +5923,12 @@ function updateRangedDomains(dt, enemies) {
       const other=rangedDomains.find(candidate=>candidate!==field&&candidate.owner!==owner&&candidate.life>0&&candidate.owner.visible&&!candidate.owner.dead&&candidate.owner.stocks===candidate.stocks&&Math.hypot(candidate.x-field.x,candidate.y-field.y)<candidate.radius+field.radius);
       if(other){beginDomainClash(owner,other.owner);return;}
     }
+    if(art.effect==='mildslow'){
+      for(const enemy of enemies){
+        if(enemy!==owner&&!enemy.dead&&enemy.visible&&enemy.respawnTimer<=0&&Math.hypot(enemy.cx-field.x,(enemy.cy-field.y)*1.3)<=field.radius)
+          enemy.riftSlowTimer=Math.max(enemy.riftSlowTimer||0,.12);
+      }
+    }
     updateRiftTrait(field,dt,enemies);
     updateRiftSignature(field,dt,enemies);
     if(field.echoes){
@@ -5940,6 +5950,7 @@ function updateRangedDomains(dt, enemies) {
         if(enemy===owner||enemy.dead||!enemy.visible||enemy.respawnTimer>0)continue;
         if(Math.hypot(enemy.cx-field.x,(enemy.cy-field.y)*1.3)<=field.radius){
           const before=enemy.damage;
+          if(art.effect==='mildslow')continue;
           landRiftStrike(field,enemy);
           if(enemy.damage>before){
             if(art.effect==='slow')enemy.timeSnared=Math.max(enemy.timeSnared||0,.8);
@@ -6935,25 +6946,19 @@ const RIFT_ARTS=[
   },
   {
     "id": "rift_spark_ring",
-    "name": "Spark Ring",
+    "name": "NOOBS Art",
     "price": 0,
     "color": "#b9acdf",
     "radius": 320,
     "duration": 4.5,
     "interval": 1,
-    "damage": 6,
+    "damage": 0,
     "pattern": 0,
     "seal": 0,
-    "effect": "pulse",
-    "theme": "Pulse",
-    "desc": "A basic trapping barrier with light pulses. Included for everyone. Its opening pulse pushes nearby enemies away once.",
-    "icon": "◈",
-    "signature": {
-      "kind": "opening",
-      "zone": "all",
-      "period": 1,
-      "count": 1
-    }
+    "effect": "mildslow",
+    "theme": "15% movement slow",
+    "desc": "Your free starter Art. Opponents inside move 15% slower. No damage, trapping or freezing.",
+    "icon": "◈"
   },
   {
     "id": "rift_worlds_end",
@@ -7048,7 +7053,7 @@ function riftArtEmblem(art){
   return '<svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="'+art.color+'" stroke-width="2"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="39" stroke-dasharray="3 6"/><path d="'+path+'"/><circle cx="50" cy="50" r="10" fill="'+art.color+'" fill-opacity=".25"/></svg>';
 }
 function renderRiftArtShop(body){
-  body.innerHTML='<div class="rift-art-intro"><h2>RIFT ARTS</h2><p>Stronger Arts cost more. Start free with Spark Ring.</p><small>Full ultimate meter · Offline only · PC: J + K · Touch: Punch + Kick</small></div><h3 class="rift-signature-heading">SIGNATURE ARTS</h3><div class="shop-grid" id="riftArtGrid"></div><details class="rift-more"><summary>Other Rift Arts (3)</summary><div class="shop-grid" id="riftMoreGrid"></div></details>';
+  body.innerHTML='<div class="rift-art-intro"><h2>RIFT ARTS</h2><p>Stronger Arts cost more. Start free with NOOBS Art.</p><small>Full ultimate meter · Offline only · PC: J + K · Touch: Punch + Kick</small></div><h3 class="rift-signature-heading">SIGNATURE ARTS</h3><div class="shop-grid" id="riftArtGrid"></div><details class="rift-more"><summary>Other Rift Arts (3)</summary><div class="shop-grid" id="riftMoreGrid"></div></details>';
   normalizeRiftLoadout();
   const grid=body.querySelector('#riftArtGrid');
   const moreGrid=body.querySelector('#riftMoreGrid'),more=body.querySelector('.rift-more');
@@ -7480,7 +7485,7 @@ function loadShopSave() {
   if (!ownedItems.capes) ownedItems.capes = ['none'];
   if (!ownedItems.capes.includes('none')) ownedItems.capes.push('none');
   if (!equipped.cape) equipped.cape = 'none';
-  if(!Array.isArray(ownedItems.riftArts))ownedItems.riftArts=['violetward'];
+  if(!Array.isArray(ownedItems.riftArts))ownedItems.riftArts=[RIFT_STARTER_ID];
   if(!ownedItems.riftArts.includes(RIFT_STARTER_ID))ownedItems.riftArts.push(RIFT_STARTER_ID);
   normalizeRiftLoadout();
   if (!ownedTitles.includes('none')) ownedTitles.push('none');
