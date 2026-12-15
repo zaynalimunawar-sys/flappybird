@@ -4265,7 +4265,7 @@ class Fighter {
       if (attacker !== this) this.koHitTime = 1.4;
       spawnParticles(this.cx, this.cy, '#ffffff', 8);
       camera.shake = Math.max(camera.shake, 4);
-      playSFX(700, 0.05, 'triangle');
+      playCombatImpact(.35,false);
       return;
     }
     if (recordDomainClashHit(this, attacker)) return;
@@ -4330,8 +4330,8 @@ class Fighter {
     }
     flashScreen(isUltimate ? 0.5 : attackType === 'special' ? 0.22 : isHeavy ? 0.14 : 0.08);
     showHitFeedback(this, dmgRoll, attackType);
-    playSFX(isUltimate ? 110 : attackType === 'special' ? 180 : isKick ? 300 : 350, isUltimate ? 0.3 : attackType === 'special' ? 0.16 : 0.12, 'square');
-    if (isHeavy) playSFX(90, 0.1, 'sawtooth');
+    const impactPower=Math.min(1.8,Math.max(.35,dmgRoll/22));
+    if(window.HITFX)window.HITFX.thump(impactPower,isHeavy);else playCombatImpact(impactPower,isHeavy);
   }
 
   checkBlastZone() {
@@ -4777,7 +4777,7 @@ class Fighter {
     spawnParticles(this.cx, this.cy, '#ffdd33', 40);
     spawnImpactRing(this.cx, this.cy, '#ffdd33', { maxRadius: 220, lineWidth: 12, life: 0.6 });
     showAnnouncer(this.name.toUpperCase() + ' ULTIMATE!', this.color);
-    playSFX(140, 0.3, 'sawtooth');
+    playAttackWhoosh('ultimate');
     const hb = this.getHitbox('ultimate');
     for (const e of enemies) {
       if (e === this || e.dead || !e.visible) continue;
@@ -4795,7 +4795,7 @@ class Fighter {
     this.attackDuration = duration;
     this.attackCooldown = cooldown;
     this.hasHitThisAttack = false;
-    playSFX(type==='special' ? 180 : type==='kick' ? 280 : 400, 0.08, type==='special' ? 'sawtooth' : 'square');
+    playAttackWhoosh(type);
     const hb = this.getHitbox(type);
     for (const e of enemies) {
       if (e === this || e.dead || !e.visible) continue;
@@ -6357,6 +6357,44 @@ function playSFX(freq, dur, type='square') {
     o.connect(g).connect(audioCtx.destination);
     o.start(); o.stop(audioCtx.currentTime + dur);
   } catch(e) {}
+}
+let combatAudio=null;
+function getCombatAudio(){
+  const ac=audioCtx;if(!ac||ac.state!=='running')return null;
+  if(combatAudio?.ac===ac)return combatAudio;
+  const noise=ac.createBuffer(1,Math.ceil(ac.sampleRate*.4),ac.sampleRate),data=noise.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+  const limiter=ac.createDynamicsCompressor();limiter.threshold.value=-15;limiter.knee.value=9;limiter.ratio.value=5;limiter.attack.value=.003;limiter.release.value=.12;
+  const master=ac.createGain();master.gain.value=.6;master.connect(limiter).connect(ac.destination);
+  combatAudio={ac,noise,master,lastImpact:-1};return combatAudio;
+}
+function combatNoise(bus,time,duration,volume,frequency,endFrequency,kind='bandpass'){
+  const ac=bus.ac,source=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();
+  source.buffer=bus.noise;source.playbackRate.value=.92+Math.random()*.16;
+  filter.type=kind;filter.Q.value=.65;filter.frequency.setValueAtTime(frequency,time);filter.frequency.exponentialRampToValueAtTime(endFrequency,time+duration);
+  gain.gain.setValueAtTime(.0001,time);gain.gain.linearRampToValueAtTime(volume,time+.002);
+  gain.gain.exponentialRampToValueAtTime(.0001,time+duration);
+  source.connect(filter).connect(gain).connect(bus.master);source.start(time);source.stop(time+duration+.01);
+  source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();};
+}
+function playCombatImpact(power=1,heavy=false){
+  try{
+    const bus=getCombatAudio();if(!bus)return;const ac=bus.ac,t=ac.currentTime;
+    if(t-bus.lastImpact<.014)return;bus.lastImpact=t;
+    const strength=Math.max(.3,Math.min(1.6,power)),variation=.92+Math.random()*.16;
+    // A noisy contact crack plus a very short low-frequency pressure thump, with no held note.
+    combatNoise(bus,t,heavy?.14:.085,.42*strength,heavy?1200:2100,heavy?220:650);
+    combatNoise(bus,t,heavy?.2:.1,.22*strength,heavy?480:700,100,'lowpass');
+    const body=ac.createOscillator(),gain=ac.createGain();body.type='sine';
+    body.frequency.setValueAtTime((heavy?105:145)*variation,t);body.frequency.exponentialRampToValueAtTime(heavy?34:48,t+.065);
+    gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime((heavy?.62:.45)*strength,t+.003);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+(heavy?.19:.11));
+    body.connect(gain).connect(bus.master);body.start(t);body.stop(t+(heavy?.21:.13));
+    body.onended=()=>{body.disconnect();gain.disconnect();};
+  }catch(e){}
+}
+function playAttackWhoosh(type){
+  try{const bus=getCombatAudio();if(!bus)return;const heavy=type!=='punch';combatNoise(bus,bus.ac.currentTime,heavy?.13:.075,heavy?.11:.065,heavy?650:900,heavy?1700:2200); }catch(e){}
 }
 
 // ─── COLLISION UTIL ───────────────────────────────────────────────────────────
@@ -10224,12 +10262,15 @@ function bindTouchButton(id, code, vibMs = 12) {
   if (!el) return;
   let pointerActive = false;
   let activePointerId = null;
+  let activeTouchId = null;
 
   const start = e => {
+    if(e?.pointerType==='mouse'&&e.button!==0)return;
     if (e && e.cancelable) e.preventDefault();
     if (pointerActive) return;
     pointerActive = true;
     activePointerId = (e && e.pointerId !== undefined) ? e.pointerId : null;
+    activeTouchId=e?.changedTouches?.[0]?.identifier??null;
     if (activePointerId !== null && el.setPointerCapture) {
       try { el.setPointerCapture(activePointerId); } catch (_) {}
     }
@@ -10239,11 +10280,13 @@ function bindTouchButton(id, code, vibMs = 12) {
   };
 
   const end = e => {
+    if(e?.changedTouches&&activeTouchId!==null&&!Array.from(e.changedTouches).some(t=>t.identifier===activeTouchId))return;
     if (e && e.pointerId !== undefined && activePointerId !== null && e.pointerId !== activePointerId) return;
     if (!pointerActive) return;
     if (e && e.cancelable && e.preventDefault) e.preventDefault();
     pointerActive = false;
     activePointerId = null;
+    activeTouchId = null;
     simulateKey(code, false);
     el.classList.remove('active');
   };
@@ -10336,33 +10379,29 @@ if (touchPauseButton) {
 
   function onEnd() { active = false; activePointerId = null; reset(); }
 
-  joy.addEventListener('touchstart', e => {
-    e.preventDefault();
-    const t = e.changedTouches[0];
-    onStart(t.clientX, t.clientY);
-  }, { passive:false });
-
-  joy.addEventListener('touchmove', e => {
-    e.preventDefault();
-    const t = e.touches[0];
-    if (t) onMove(t.clientX, t.clientY);
-  }, { passive:false });
-
-  joy.addEventListener('touchend', e => { e.preventDefault(); onEnd(); }, { passive:false });
-  joy.addEventListener('touchcancel', e => { e.preventDefault(); onEnd(); }, { passive:false });
-
-  joy.addEventListener('pointerdown', e => {
-    if (activePointerId !== null) return;
-    activePointerId = e.pointerId;
-    joy.setPointerCapture(e.pointerId);
-    onStart(e.clientX, e.clientY);
-  });
-  joy.addEventListener('pointermove', e => {
-    if (e.pointerId !== activePointerId) return;
-    onMove(e.clientX, e.clientY);
-  });
-  joy.addEventListener('pointerup', e => { if (e.pointerId === activePointerId) onEnd(); });
-  joy.addEventListener('pointercancel', e => { if (e.pointerId === activePointerId) onEnd(); });
+  if(window.PointerEvent){
+    joy.addEventListener('pointerdown',e=>{
+      if(activePointerId!==null||(e.pointerType==='mouse'&&e.button!==0))return;
+      e.preventDefault();activePointerId=e.pointerId;
+      try{joy.setPointerCapture(e.pointerId);}catch(e){}
+      onStart(e.clientX,e.clientY);onMove(e.clientX,e.clientY);
+    },{passive:false});
+    joy.addEventListener('pointermove',e=>{if(e.pointerId===activePointerId){e.preventDefault();onMove(e.clientX,e.clientY);}},{passive:false});
+    for(const name of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(name,e=>{if(e.pointerId===activePointerId)onEnd();});
+  }else{
+    let touchId=null;
+    joy.addEventListener('touchstart',e=>{
+      e.preventDefault();if(active||!e.changedTouches.length)return;
+      const t=e.changedTouches[0];touchId=t.identifier;onStart(t.clientX,t.clientY);onMove(t.clientX,t.clientY);
+    },{passive:false});
+    joy.addEventListener('touchmove',e=>{
+      e.preventDefault();const t=Array.from(e.changedTouches).find(t=>t.identifier===touchId);
+      if(t)onMove(t.clientX,t.clientY);
+    },{passive:false});
+    for(const name of ['touchend','touchcancel'])joy.addEventListener(name,e=>{
+      e.preventDefault();if(Array.from(e.changedTouches).some(t=>t.identifier===touchId)){touchId=null;onEnd();}
+    },{passive:false});
+  }
   joy.addEventListener('contextmenu', e => e.preventDefault());
 })();
 
@@ -11502,7 +11541,7 @@ document.addEventListener('keydown',e=>{
 'use strict';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),R=Math.random;
 const bursts=[];
-let hitNoiseBuffer;
+
 const FXs=()=>window.SW_FX||{};
 function tone(ac,m,type,f0,f1,dur,g,t0){const o=ac.createOscillator(),gg=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t0+dur);gg.gain.setValueAtTime(g,t0);gg.gain.exponentialRampToValueAtTime(.001,t0+dur);o.connect(gg).connect(m);o.start(t0);o.stop(t0+dur+.02);}
 function pack(ac,name,power,heavy){
@@ -11515,28 +11554,7 @@ function pack(ac,name,power,heavy){
 }
 function thump(power,heavy){
   const ac=(typeof audioCtx!=='undefined')?audioCtx:null;if(!ac)return;
-  try{
-    const pk=FXs().sound||'classic';
-    if(pk!=='classic'){pack(ac,pk,power,heavy);return;}
-    const t=ac.currentTime,m=ac.createGain();m.gain.value=.9;m.connect(ac.destination);
-    const amp=Math.min(1.2,.5+power*.5);
-    const o=ac.createOscillator(),g=ac.createGain();o.type='sine';
-    o.frequency.setValueAtTime(190+power*60,t);o.frequency.exponentialRampToValueAtTime(42,t+.17);
-    g.gain.setValueAtTime(.55*amp,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(m);o.start(t);o.stop(t+.22);
-    if (!hitNoiseBuffer || hitNoiseBuffer.sampleRate !== ac.sampleRate) {
-      const length = Math.floor(ac.sampleRate * .12);
-      hitNoiseBuffer = ac.createBuffer(1, length, ac.sampleRate);
-      const samples = hitNoiseBuffer.getChannelData(0);
-      for (let i = 0; i < length; i++) samples[i] = (R() * 2 - 1) * (1 - i / length);
-    }
-    const n=ac.createBufferSource();n.buffer=hitNoiseBuffer;const f=ac.createBiquadFilter();f.type='bandpass';
-    f.frequency.value=1400+R()*300;f.Q.value=.9;
-    const ng=ac.createGain();ng.gain.setValueAtTime(.45*amp,t);ng.gain.exponentialRampToValueAtTime(.001,t+.11);
-    n.connect(f).connect(ng).connect(m);n.start(t);
-    if(heavy){const o2=ac.createOscillator(),g2=ac.createGain();o2.type='sawtooth';
-      o2.frequency.setValueAtTime(95,t);o2.frequency.exponentialRampToValueAtTime(30,t+.3);
-      g2.gain.setValueAtTime(.3,t);g2.gain.exponentialRampToValueAtTime(.001,t+.32);o2.connect(g2).connect(m);o2.start(t);o2.stop(t+.34);}
-  }catch(e){}
+  try{const packName=FXs().sound||'classic';if(packName!=='classic'){pack(ac,packName,power,heavy);return;}playCombatImpact(power,heavy);}catch(e){}
 }
 function mkBurst(x,y,dir,power,kind){
   const n=Math.round(9+power*6),spikes=[];for(let i=0;i<n;i++)spikes.push({a:R()*6.283,l:.6+R()*.6});
@@ -11558,7 +11576,6 @@ function juice(v,a,type,dd){
   if(heavy)sparks(x,y,-dir,Math.round(2+power*3),power*.7,['#ffffff','#ffcf5a']);
   camera.shake=Math.max(camera.shake,camera.shake*1.2);
   try{zoomPunch(.008+power*.016);}catch(e){}
-  thump(power,heavy);
   v.hitFlash=Math.max(v.hitFlash||0,.3);
 }
 function guardFx(v,a){
@@ -11566,7 +11583,7 @@ function guardFx(v,a){
   mkBurst(v.cx+dir*-10,v.cy-10,dir,.5,'guard');
   sparks(v.cx,v.cy-10,dir,10,.6,['#ffffff','#9fd8ff']);
   try{spawnImpactRing(v.cx,v.cy,'#9fd8ff',{maxRadius:70,lineWidth:5,life:.28});}catch(e){}
-  playSFX(1500,.06,'triangle');playSFX(2300,.05,'sine');
+  playCombatImpact(.4,false);
 }
 function koBlast(x,y,v){
   mkBurst(x,y,1,2.2,'ko');mkBurst(x,y,-1,1.6,'ko');
@@ -11574,7 +11591,7 @@ function koBlast(x,y,v){
   try{spawnImpactRing(x,y,'#ffdd33',{maxRadius:260,lineWidth:12,life:.7});spawnImpactRing(x,y,'#ffffff',{maxRadius:180,lineWidth:8,life:.5});
       flashScreen(.4);zoomPunch(.08);}catch(e){}
   hitStop=Math.max(hitStop,.24);camera.shake=Math.max(camera.shake,26);
-  thump(2,true);playSFX(70,.5,'sawtooth');
+  thump(1.6,true);
 }
 const _hit=Fighter.prototype.hit;
 Fighter.prototype.hit=function(type,attacker){
@@ -14558,6 +14575,23 @@ body.is-phone #domainClashHud p{font-size:.64rem;margin-top:5px}
 <style>.rift-art-search{box-sizing:border-box;display:block;width:min(900px,100%);margin:0 auto 8px;padding:11px 14px;min-height:44px;border:1px solid #956dc1;border-radius:12px;background:#1b112a;color:#f6eaff;font:500 16px Rajdhani,Arial,sans-serif}.rift-art-count{max-width:900px;margin:0 auto 12px;color:#cbb1e0;font-size:.8rem}.rift-art-card[hidden]{display:none!important}</style>
 <style>.rift-signature-heading{max-width:900px;margin:10px auto;color:#efddff;font:1.1rem Bangers,Impact;letter-spacing:1px}.rift-more{max-width:900px;margin:22px auto}.rift-more summary{cursor:pointer;padding:12px 14px;min-height:44px;box-sizing:border-box;background:#28183b;border:1px solid #755090;border-radius:10px;color:#ebd5ff;font:700 1rem Rajdhani,Arial,sans-serif}.rift-more>.shop-grid{margin-top:12px}.rift-inspiration{color:#eed59b!important;font-size:.76rem!important;font-weight:800}.rift-more[hidden]{display:none!important}</style>
 <style>.apex-rift{border-width:2px!important;border-color:#ffe3a3!important;background:linear-gradient(150deg,#3a2647,#231624)!important}.apex-rift-label{color:#ffe3a3;font-size:.8rem;letter-spacing:1.5px;text-align:center}.apex-rift .shop-card-name{color:#fff0bd!important}.apex-rift .shop-card-btn{background:#d8b56e!important;color:#22162b!important;font-weight:900}</style>
+<style id="tablet-controls-layout">
+body.is-ipad #touch-controls{--tablet-key:clamp(48px,8vw,76px);z-index:90}
+body.is-ipad .tc-actions{position:fixed;left:auto!important;top:auto!important;right:max(24px,env(safe-area-inset-right))!important;bottom:max(24px,env(safe-area-inset-bottom))!important;display:grid!important;grid-template-columns:repeat(3,var(--tablet-key));grid-template-rows:repeat(2,var(--tablet-key));gap:10px;width:calc(var(--tablet-key)*3 + 20px);height:calc(var(--tablet-key)*2 + 10px);pointer-events:none}
+body.is-ipad .tc-actions .tc-btn{position:relative!important;inset:auto!important;width:var(--tablet-key)!important;height:var(--tablet-key)!important;min-width:0;min-height:0;max-width:none;max-height:none;aspect-ratio:1;padding:4px;justify-self:center;align-self:center;pointer-events:auto;touch-action:none;-webkit-touch-callout:none;user-select:none}
+body.is-ipad #tc-jump{grid-column:1;grid-row:1}body.is-ipad #tc-block{grid-column:1;grid-row:2}body.is-ipad #tc-punch{grid-column:2;grid-row:1}body.is-ipad #tc-kick{grid-column:3;grid-row:1}body.is-ipad #tc-special{grid-column:2;grid-row:2}body.is-ipad #tc-power{grid-column:3;grid-row:2}
+body.is-ipad .tc-btn .tc-icon{font-size:clamp(1.1rem,2.5vw,1.65rem)}body.is-ipad .tc-btn .tc-label{font-size:clamp(.48rem,1.3vw,.64rem);letter-spacing:.5px}
+body.is-ipad .tc-joystick{position:fixed;left:max(24px,env(safe-area-inset-left))!important;bottom:max(30px,env(safe-area-inset-bottom))!important;width:clamp(104px,16vw,150px);height:clamp(104px,16vw,150px)}
+body.is-ipad .tc-stick{width:56px;height:56px;left:calc(50% - 28px);top:calc(50% - 28px)}
+body.is-ipad .tc-pause-btn{top:max(16px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));width:48px;height:48px;z-index:95}
+body.is-ipad #globalChat{left:auto;right:max(20px,env(safe-area-inset-right));top:calc(112px + env(safe-area-inset-top));bottom:auto}
+body.is-ipad #globalChat #chatToggle{width:54px;height:54px;padding:10px;justify-content:center;position:relative}
+body.is-ipad .chat-toggle-label{display:none}
+body.is-ipad #chatUnread{position:absolute;top:-7px;right:-7px;margin:0;border:2px solid #231334}
+body.is-ipad #globalChatPanel{--tablet-chat-top:clamp(12px,calc(var(--chat-view-height,100dvh) - 360px),176px);position:fixed;right:max(20px,env(safe-area-inset-right));left:auto;top:calc(var(--chat-view-top,0px) + var(--tablet-chat-top));height:min(460px,calc(var(--chat-view-height,100dvh) - var(--tablet-chat-top) - 24px));width:min(380px,calc(100vw - 40px));margin:0}
+body.is-ipad #globalChat #chatNotice{position:absolute;right:68px;top:0;margin:0;width:min(300px,calc(100vw - 110px))}
+@media(max-height:500px){body.is-ipad #globalChat{top:calc(76px + env(safe-area-inset-top))}body.is-ipad #globalChatPanel{top:calc(var(--chat-view-top,0px) + 12px);right:90px;width:min(380px,calc(100vw - 114px));height:calc(var(--chat-view-height,100dvh) - 24px)}}
+</style>
 <style id="sw-launch-intro-style">
 #swLaunchIntro{position:fixed;inset:0;z-index:2147483600;overflow:hidden;background:#0b0811;color:#fff;display:grid;place-items:center;font-family:Rajdhani,Arial,sans-serif;isolation:isolate;touch-action:manipulation;animation:swIntroExit .45s 5s ease both}
 #swLaunchIntro *{box-sizing:border-box}
