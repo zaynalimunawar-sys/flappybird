@@ -2679,7 +2679,8 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
   const readSession=()=>{try{const s=JSON.parse(rawGet.call(localStorage,SESSION_KEY)||'null');return s&&typeof s.accountId==='string'&&typeof s.token==='string'?s:null}catch(e){return null}};
   let session=readSession(),activeId=session?.accountId||'',syncEnabled=false,syncTimer=0,booting=false;
   function scopedKey(key){const k=String(key);return this===localStorage&&activeId&&SCOPED_KEYS.has(k)?'sw_profile_'+activeId+'_'+k:k;}
-  function queueSync(){if(!syncEnabled||!session)return;clearTimeout(syncTimer);syncTimer=setTimeout(flushSync,900);}
+  let syncFlight=null,resettingProgress=false;
+  function queueSync(){if(resettingProgress||!syncEnabled||!session)return;clearTimeout(syncTimer);syncTimer=setTimeout(flushSync,900);}
   Storage.prototype.getItem=function(key){return rawGet.call(this,scopedKey.call(this,key));};
   Storage.prototype.setItem=function(key,value){const out=rawSet.call(this,scopedKey.call(this,key),value);if(this===localStorage&&SCOPED_KEYS.has(String(key)))queueSync();return out;};
   Storage.prototype.removeItem=function(key){const out=rawRemove.call(this,scopedKey.call(this,key));if(this===localStorage&&SCOPED_KEYS.has(String(key)))queueSync();return out;};
@@ -2692,7 +2693,30 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
   async function getApi(){if(window.SWCloudAccounts)return window.SWCloudAccounts;await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Could not connect to the game server. Check your connection and try again.')),18000);window.addEventListener('sw-cloud-ready',()=>{clearTimeout(timer);resolve();},{once:true});});if(!window.SWCloudAccounts)throw new Error('The cloud account service is unavailable.');return window.SWCloudAccounts;}
   async function cloudCall(fn,args){const api=await getApi(),{data,error}=await api.rpc(fn,args);if(error)throw new Error(error.message||'Cloud account request failed.');if(!data||data.ok===false)throw new Error(data?.message||'Cloud account request failed.');return data;}
   function storeSession(data,bootStamp){clearTimeout(syncTimer);session={accountId:data.account_id,username:data.username,token:data.token,bootStamp:bootStamp??data.updated_at??null};activeId=session.accountId;rawSet.call(localStorage,SESSION_KEY,JSON.stringify(session));}
-  async function flushSync(){if(!session||!activeId||!syncEnabled)return;clearTimeout(syncTimer);setSyncStatus('Saving online…');try{const r=await cloudCall('game_account_save',{p_token:session.token,p_save:snapshot('sw_profile_'+activeId+'_')});session.bootStamp=r.updated_at??session.bootStamp;rawSet.call(localStorage,SESSION_KEY,JSON.stringify(session));setSyncStatus('Saved online ✓');}catch(e){setSyncStatus('Cloud save failed — '+e.message);}}
+  async function flushSync(){
+    if(resettingProgress||!session||!activeId||!syncEnabled)return;
+    if(syncFlight){await syncFlight;return flushSync();}
+    clearTimeout(syncTimer);setSyncStatus('Saving online…');
+    syncFlight=(async()=>{try{const r=await cloudCall('game_account_save',{p_token:session.token,p_save:snapshot('sw_profile_'+activeId+'_')});session.bootStamp=r.updated_at??session.bootStamp;rawSet.call(localStorage,SESSION_KEY,JSON.stringify(session));setSyncStatus('Saved online ✓');}catch(e){setSyncStatus('Cloud save failed — '+e.message);}})();
+    try{await syncFlight;}finally{syncFlight=null;}
+  }
+  async function resetOwnProgress(save){
+    if(resettingProgress)throw new Error('A reset is already in progress.');
+    if(session&&!syncEnabled)throw new Error('Connect to your account before resetting online progress.');
+    resettingProgress=true;clearTimeout(syncTimer);
+    try{
+      if(syncFlight)await syncFlight;
+      const prefix=activeId?'sw_profile_'+activeId+'_':'',data=snapshot(prefix);
+      const keys=['careerProgress','rankedSaveData','stickman_rank_cards_v1','sw_overpriced_v1','sw_shopx_v1','sw_holiday_quests_v1','capesOwned','equippedCape','sw_custom_maps_v1'];
+      for(const key of keys)delete data[key];
+      const cloudSave={...save};delete cloudSave.adminUnlocked;
+      data.tf_save=JSON.stringify(cloudSave);
+      if(session){const r=await cloudCall('game_account_save',{p_token:session.token,p_save:data});session.bootStamp=r.updated_at??session.bootStamp;rawSet.call(localStorage,SESSION_KEY,JSON.stringify(session));}
+      for(const key of keys)rawRemove.call(localStorage,prefix+key);
+      rawSet.call(localStorage,prefix+'tf_save',JSON.stringify(save));
+      syncEnabled=false;
+    }finally{resettingProgress=false;}
+  }
   async function signIn(){const b=document.getElementById('account-signin'),username=document.getElementById('account-login-name').value.trim(),password=document.getElementById('account-login-password').value;if(!username||!password){setStatus('Enter your player name and password.');return;}b.disabled=true;setStatus('Connecting to your account…');try{if(session&&syncEnabled)await flushSync();const d=await cloudCall('game_account_login',{p_username:username,p_password:password});storeSession(d,d.updated_at);applySave(activeId,d.save_data||{});syncEnabled=false;location.reload();}catch(e){setStatus(e.message||'Could not sign in.');}finally{b.disabled=false;}}
   function legacySnapshot(){const legacyId=rawGet.call(localStorage,OLD_ACTIVE_KEY)||'',prefix=legacyId?'sw_profile_'+legacyId+'_':'';return snapshot(prefix);}
   async function createAccount(){const b=document.getElementById('account-create'),username=document.getElementById('account-new-name').value.trim(),password=document.getElementById('account-new-password').value,confirmPassword=document.getElementById('account-confirm-password').value;if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){setStatus('Use 3–20 letters, numbers or underscores for the name.');return;}if(password.length<8){setStatus('Use a password with at least 8 characters.');return;}if(password!==confirmPassword){setStatus('The passwords do not match.');return;}b.disabled=true;setStatus('Creating your online account…');try{const previous=session?{}:legacySnapshot();if(session&&syncEnabled)await flushSync();const d=await cloudCall('game_account_signup',{p_username:username,p_password:password});let saved=d.save_data||{},stamp=d.updated_at??null;if(Object.keys(previous).length){const r=await cloudCall('game_account_save',{p_token:d.token,p_save:previous});stamp=r.updated_at??stamp;saved=previous;}storeSession(d,stamp);applySave(activeId,saved);syncEnabled=false;location.reload();}catch(e){setStatus(e.message||'Could not create the account.');}finally{b.disabled=false;}}
@@ -2726,6 +2750,7 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
     };
   })();
   window.SWAccount={
+    resetOwnProgress,
     open:openGate,getActiveName:()=>session?.username||'',getActiveId:()=>activeId,
     chat:async(fn,args={})=>{
       if(!session)throw new Error('Sign in to use Global Chat.');
@@ -3072,9 +3097,10 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
     <p class="admin-sub">Current: <span id="adminCurrentCoins">0</span> 🪙 &nbsp;|&nbsp; <span id="adminCurrentGems">0</span> 💎 &nbsp;|&nbsp; <span id="adminCurrentTrophies">0</span> 🏆</p>
 
     <div class="admin-field-row">
-      <label>Coins to add</label>
+      <label>My coins — amount to add or remove</label>
       <input type="number" id="adminCoinsInput" class="admin-num-input" value="1000" min="0">
       <button class="admin-btn primary" id="adminGiveCoinsBtn">Give Coins</button>
+      <button type="button" class="admin-btn danger" id="adminRemoveCoinsBtn">Remove My Coins</button>
     </div>
 
     <div class="admin-field-row admin-gem-control">
@@ -3084,13 +3110,14 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
     </div>
 
     <div class="admin-field-row">
-      <label>Trophies to add</label>
+      <label>My trophies — amount to add or remove</label>
       <input type="number" id="adminTrophiesInput" class="admin-num-input" value="100" min="0">
       <button class="admin-btn primary" id="adminGiveTrophiesBtn">Give Trophies</button>
+      <button type="button" class="admin-btn danger" id="adminRemoveTrophiesBtn">Remove My Trophies</button>
     </div>
 
     <div class="admin-btn-row">
-      <button class="admin-btn danger" id="adminResetBtn">Reset Progress</button>
+      <button type="button" class="admin-btn danger" id="adminResetBtn">Remove All My Stuff</button>
       <button class="admin-btn" id="adminLogoutBtn">Close Panel</button>
     </div>
 
@@ -8934,10 +8961,32 @@ function adminGiveTrophies() {
   document.getElementById('adminCurrentTrophies').textContent = trophies.toLocaleString();
   document.getElementById('adminStatusMsg').textContent = `Added ${amt.toLocaleString()} trophies!`;
 }
-function adminResetProgress() {
-  if (!confirm('Reset ALL saved progress (coins, Gems, trophies, mastery, pass)? This cannot be undone.')) return;
-  try { localStorage.removeItem('tf_save'); } catch(e) {}
-  location.reload();
+function adminRemoveCurrency(kind) {
+  if(!restoreAdminUnlock())return;
+  const coin=kind==='coins',input=document.getElementById(coin?'adminCoinsInput':'adminTrophiesInput');
+  const amount=Number(input.value),status=document.getElementById('adminStatusMsg');
+  if(!Number.isSafeInteger(amount)||amount<=0){status.textContent='Enter a positive whole number to remove.';return;}
+  const before=coin?coins:trophies;
+  if(coin){coins=Math.max(0,coins-amount);updateCoinsUI();}
+  else{trophies=Math.max(0,trophies-amount);updateTrophyUI();}
+  saveShop();
+  document.getElementById(coin?'adminCurrentCoins':'adminCurrentTrophies').textContent=(coin?coins:trophies).toLocaleString();
+  status.textContent='Removed '+(before-(coin?coins:trophies)).toLocaleString()+' '+kind+' from your account.';
+}
+async function adminResetProgress() {
+  if(!restoreAdminUnlock())return;
+  const status=document.getElementById('adminStatusMsg'),btn=document.getElementById('adminResetBtn');
+  if(gameState==='playing'||gameState==='paused'){status.textContent='Return to the main menu before resetting your progress.';return;}
+  if(!confirm('Remove ALL YOUR coins, Gems, trophies, purchased items, fighters, titles, memberships, pass rewards, mastery, career, ranked progress and custom maps? Your account login and admin access stay. This cannot be undone.'))return;
+  const fresh={coins:0,gems:0,trophies:0,highestTrophies:0,matchesPlayed:0,matchesWon:0,
+    ownedItems:{skins:['default'],trails:['none'],capes:['none'],powerups:[],powers:['none'],riftArts:[RIFT_STARTER_ID]},
+    equipped:{skin:'default',trail:'none',cape:'none',power:'none',riftArt:RIFT_STARTER_ID},
+    mastery:{},ownedTitles:['none'],equippedTitle:'none',boxCooldowns:{},passXp:0,passTier:0,passPremiumOwned:false,membershipTier:0,
+    passClaimedFree:[],passClaimedPremium:[],dailyStreak:0,lastLoginDate:null,playerUsername,starterPackClaimed:false,lastStarterOfferDate:null,
+    customCharacterOwned:false,customCharacter:null,adminUnlocked:true};
+  btn.disabled=true;status.textContent='Resetting your progress…';
+  try{await window.SWAccount.resetOwnProgress(fresh);location.reload();}
+  catch(error){status.textContent='Reset failed: '+error.message;btn.disabled=false;}
 }
 
 function deleteAccount() {
@@ -9048,6 +9097,8 @@ document.getElementById('adminLogoutBtn')?.addEventListener('click', () => { clo
   }
 })();
 document.getElementById('adminGiveCoinsBtn')?.addEventListener('click', adminGiveCoins);
+document.getElementById('adminRemoveCoinsBtn')?.addEventListener('click',()=>adminRemoveCurrency('coins'));
+document.getElementById('adminRemoveTrophiesBtn')?.addEventListener('click',()=>adminRemoveCurrency('trophies'));
 document.getElementById('adminGiveGemsBtn')?.addEventListener('click', adminGiveGems);
 document.getElementById('adminGiveTrophiesBtn')?.addEventListener('click', adminGiveTrophies);
 document.getElementById('adminResetBtn')?.addEventListener('click', adminResetProgress);
