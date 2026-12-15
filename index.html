@@ -4455,13 +4455,15 @@ class Fighter {
       if(this.riftRootTimer>0){this.vx=0;this.vy=Math.max(0,fallingSpeed);}
     }
 
-    if (this.grounded && this.stunTimer <= 0) {
+    if (!this.isRemote && this.grounded && this.stunTimer <= 0) {
       this.vx *= 0.80;
     }
 
-    this.applyGravity(dt);
-    this.move(dt);
-    this.collide();
+    if (!this.isRemote) {
+      this.applyGravity(dt);
+      this.move(dt);
+      this.collide();
+    }
     applyRiftContainment(this);
     if (this.grounded && this.stunTimer <= 0) this.koHitTime = 0;
     if (this.landedThisFrame) {
@@ -9591,7 +9593,7 @@ function gameLoop(timestamp) {
     return;
   }
 
-  if (hitStop > 0) { hitStop -= frameDt; dt *= 0.15; }
+  if (hitStop > 0) { hitStop -= frameDt; if (!window.swOnline) dt *= 0.15; }
 
   timerAccum += dt;
   if (timerAccum >= 1) { stageTimer--; timerAccum -= 1; }
@@ -12431,7 +12433,7 @@ by('npPass').onclick=()=>setTab(false);by('npCodes').onclick=()=>setTab(true);by
 let myPid=null,inboxCh=null,online=null,onSel=null,onRows=[],pendingInvite=null,netTimer=null;
 const RTC_CFG={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
 const NET_FIELDS=['x','y','vx','vy','facing','grounded','stocks','damage','attackTimer','attackType','attackDuration','blocking','blockTimer','airDodging','airDodgeTimer','visible','dead','respawnTimer','hitFlash','stunTimer','awakeningTime','ultFlashTimer','counterActive','counterTimer','fastFalling','invincible','invincibleTimer','jumps','tumbleAngle','tumbleSpin','hitLean','ultReady','ultMeter'];
-const HIT_TYPES=['punch','kick','special','ultimate','dashhit','projectile'];
+const HIT_TYPES=['punch','kick','smashForward','smashUp','smashDown','special','ultimate','dashhit','projectile'];
 const myName=()=>(typeof playerUsername==='string'&&playerUsername.trim())||'Player';
 const setOnStatus=t=>{const e=by('onStatus');if(e)e.textContent=t;};
 function showOverlay(t,show=true){by('onOverlayText').textContent=t;by('onOverlay').classList.toggle('on',show);}
@@ -12449,7 +12451,20 @@ document.querySelector('.menu-tab[data-menutab="online"]')?.addEventListener('cl
 function sig(o){try{if(online&&online.mch)online.mch.send({type:'broadcast',event:'m',payload:o});}catch(e){}}
 function relay(o){try{if(online&&online.mch)online.mch.send({type:'broadcast',event:'g',payload:o});}catch(e){}}
 function sendCtl(o){if(window._swTx){window._swTx(o);return;}const c=online&&online.ctl;if(c&&c.readyState==='open')c.send(JSON.stringify(o));else relay(o);}
-function sendState(o){if(window._swTx){window._swTx(o);return;}const c=online&&online.st;if(c&&c.readyState==='open')c.send(JSON.stringify(o));else if(online&&(++online.rt%3===0))relay(o);}
+function sendState(packet){
+  if(window._swTx){window._swTx(packet);return;}
+  const o=online;if(!o)return;const c=o.st;
+  if(c&&c.readyState==='open'){
+    // Movement is disposable: never build a queue of positions that are already stale.
+    if(c.bufferedAmount>16384)return;
+    try{c.send(JSON.stringify(packet));return;}catch(e){}
+  }
+  const now=performance.now();
+  if(!o.mch||o.stateSending||now-(o.lastStateRelay??-Infinity)<60)return;
+  o.lastStateRelay=now;o.stateSending=true;
+  const release=()=>{o.stateSending=false;};
+  try{Promise.resolve(o.mch.send({type:'broadcast',event:'g',payload:packet})).then(release,release);}catch(e){release();}
+}
 function startSession(role,room,opp){online={role,room,opp,iceQ:[],remoteSet:false,rt:0,joined:false,started:false,over:false,gotState:false,restoreStage:currentStageIdx,lastRx:performance.now()};
 online.mch=sb.channel('match:'+room,{config:{broadcast:{self:false}}}).on('broadcast',{event:'m'},m=>onSig(m.payload)).on('broadcast',{event:'g'},m=>onGame(m.payload)).subscribe(st=>{if(st==='SUBSCRIBED'&&online&&online.role==='guest'&&!online.joinSent){online.joinSent=true;sig({t:'join'});startHandshake();}});}
 function endSession(msg){const o=online;if(o){clearInterval(o.hsTimer);clearTimeout(o.inviteTimer);try{o.pc&&o.pc.close();}catch(e){}try{o.mch&&sb&&sb.removeChannel(o.mch);}catch(e){}if(o.started){try{currentStageIdx=o.restoreStage;}catch(e){}}}
@@ -12484,14 +12499,49 @@ const hello=()=>{let ch=null,col=null,title=null;try{ch=getChar().id;}catch(e){}
 o.hsTimer=setInterval(()=>{if(online!==o||o.gotState||o.over){clearInterval(o.hsTimer);return;}if(performance.now()-o.t0>20000){clearInterval(o.hsTimer);endSession('Could not connect to '+o.opp.name+'.');return;}sendCtl(hello());},600);}
 function onGame(m){const o=online;if(!o||!m)return;o.lastRx=performance.now();
 if(m.t==='hello'){o.oppInfo=m;if(!o.started&&(o.role==='host'||m.host))startOnlineMatch();}
-else if(m.t==='s'){o.pkt=m;o.fresh=true;o.gotState=true;}
+else if(m.t==='s'){queueNetState(o,m);}
 else if(m.t==='hit'){if(o.started&&!o.over&&HIT_TYPES.includes(m.type)){const me=fighters[0],pu=fighters[1];if(me&&pu&&!me.dead&&me.visible)me.hit(m.type,pu);}}
 else if(m.t==='proj'){if(o.started&&!o.over&&fighters[1])projectiles.push({x:m.x,y:m.y,vx:m.vx,vy:m.vy||0,dir:m.dir,owner:fighters[1],life:m.life,w:m.w,h:m.h,color:m.color,isBullet:!!m.isBullet,visual:true});}
 else if(m.t==='end'){if(!o.over)finishOnline(m.res==='win'?'lose':m.res==='lose'?'win':'draw',m.why,true);}}
-function applyNet(pu){const o=online;if(!o||!o.fresh||!o.pkt)return;o.fresh=false;const p=o.pkt;
-const snap=Math.abs(p.x-pu.x)>220||Math.abs(p.y-pu.y)>220||p.visible!==pu.visible||p.respawnTimer>0;
-for(const k of NET_FIELDS){if(k==='x'||k==='y')continue;if(p[k]!==undefined)pu[k]=p[k];}
-if(snap){pu.x=p.x;pu.y=p.y;}else{pu.x+=(p.x-pu.x)*0.6;pu.y+=(p.y-pu.y)*0.6;}}
+function queueNetState(o,p){
+  if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.vx)||!Number.isFinite(p.vy))return;
+  if(Number.isSafeInteger(p.n)){
+    if(o.lastStateSeq!==undefined&&p.n<=o.lastStateSeq)return;
+    o.lastStateSeq=p.n;
+  }
+  const now=performance.now(),previous=o.pkt;
+  const reset=!previous||p.stocks!==previous.stocks||p.visible!==previous.visible||p.dead!==previous.dead||Math.hypot(p.x-previous.x,p.y-previous.y)>600;
+  if(!o.samples||reset){o.samples=[];o.renderTime=null;}
+  if(o.lastStateAt!==undefined){
+    const gap=now-o.lastStateAt;
+    if(gap>0&&gap<500)o.stateGap=(o.stateGap||gap)*.8+gap*.2;
+  }
+  o.lastStateAt=now;o.samples.push({at:now,p});
+  if(o.samples.length>12)o.samples.shift();
+  o.pkt=p;o.fresh=true;o.gotState=true;
+}
+function applyNet(pu){
+  const o=online;if(!o||!o.pkt||!o.samples?.length)return;
+  if(o.fresh){
+    o.fresh=false;
+    for(const k of NET_FIELDS){if(k!=='x'&&k!=='y'&&o.pkt[k]!==undefined)pu[k]=o.pkt[k];}
+  }
+  // Render a short distance behind reception so movement remains continuous between packets.
+  const delay=Math.max(45,Math.min(120,(o.stateGap||33)*1.35));
+  const time=Math.max(o.renderTime??-Infinity,performance.now()-delay),samples=o.samples;
+  o.renderTime=time;
+  while(samples.length>2&&samples[1].at<=time)samples.shift();
+  let x,y;
+  if(samples.length>1&&time<=samples[1].at){
+    const a=samples[0],b=samples[1],t=Math.max(0,Math.min(1,(time-a.at)/Math.max(1,b.at-a.at)));
+    x=a.p.x+(b.p.x-a.p.x)*t;y=a.p.y+(b.p.y-a.p.y)*t;
+  }else{
+    const latest=samples[samples.length-1],p=latest.p;
+    const ahead=p.dead||!p.visible||p.respawnTimer>0?0:Math.max(0,Math.min(60,time-latest.at))/1000;
+    x=p.x+p.vx*ahead;y=p.y+(p.grounded?0:p.vy*ahead);
+  }
+  pu.x=x;pu.y=y;pu.landedThisFrame=false;
+}
 function startOnlineMatch(){const o=online;if(!o||o.started)return;o.started=true;currentStageIdx=currentStageIdx<BUILTIN_STAGE_COUNT?currentStageIdx:0;showOverlay('',false);window.swOnline=true;
 const oi=o.oppInfo||{};const savedCpu=cpuCount;currentStageIdx=(o.role==='host')?currentStageIdx:((typeof oi.stage==='number')?oi.stage:currentStageIdx);cpuCount=1;
 try{startGame();}finally{cpuCount=savedCpu;}
@@ -12504,7 +12554,7 @@ fighters[1]=pu;if(o.role==='guest'){const lx=me.x;me.x=pu.x;pu.x=lx;me.facing=-1
 guns.length=0;gunSpawnTimer=1e9;try{meleeClock=1e9;meleeDrops=[];}catch(e){}
 buildHUD();by('onLeaveBtn').classList.add('on');showAdminBroadcast('Match vs '+pu.name+' — good luck!','Multiplayer');
 clearInterval(netTimer);netTimer=setInterval(netTick,33);}
-function netTick(){const o=online;if(!o||!o.started||o.over||gameState!=='playing')return;const me=fighters[0];if(!me)return;const p={t:'s'};for(const k of NET_FIELDS){const v=me[k];p[k]=typeof v==='number'?+v.toFixed(2):v;}sendState(p);
+function netTick(){const o=online;if(!o||!o.started||o.over||gameState!=='playing')return;const me=fighters[0];if(!me)return;const p={t:'s',n:o.txSeq=(o.txSeq||0)+1};for(const k of NET_FIELDS){const v=me[k];p[k]=typeof v==='number'?+v.toFixed(2):v;}sendState(p);
 for(const pr of projectiles){if(pr.owner===me&&!pr._sent&&!pr.visual){pr._sent=true;sendCtl({t:'proj',x:pr.x,y:pr.y,vx:pr.vx,vy:pr.vy||0,dir:pr.dir,life:pr.life,w:pr.w,h:pr.h,color:pr.color,isBullet:!!pr.isBullet});}}
 if(performance.now()-o.lastRx>10000)finishOnline('win','Opponent disconnected',true);}
 window.swOnlineCheck=function(){const o=online;if(!o||o.over||!o.started)return;const me=fighters[0],op=fighters[1];if(!me||!op)return;let res=null;
