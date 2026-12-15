@@ -9711,7 +9711,8 @@ function drawMatchFrame() {
     ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.shadowBlur=0;ctx.filter="none";
     ctx.save();
     if(zoomAmount>.001){const x=canvas._logicalW/2,y=canvas._logicalH/2;ctx.translate(x,y);ctx.scale(1+zoomAmount,1+zoomAmount);ctx.translate(-x,-y);}
-    drawStage();drawDomainClash();drawRangedDomains();drawGuns();
+    drawStage();
+    drawDomainClash();drawRangedDomains();drawGuns();
     drawParticles();drawImpactRings();drawProjectiles();
     fighters.forEach(f=>f.draw(ctx));drawAttackClashes();
     fighters.forEach(f=>f.drawNoobSpeech(ctx));
@@ -10028,7 +10029,7 @@ if (extraModsContainer) {
     const row = document.createElement('div');
     row.className = 'mods-toggle-row';
     row.innerHTML = `
-      <span class="mods-toggle-label">${m.label}</span>
+      <span class="mods-toggle-label">${m.label}${m.beta?' <span style="display:inline-block;font:800 10px Rajdhani,sans-serif;letter-spacing:1px;padding:3px 7px;border:1px solid #c8a2ff;border-radius:6px;background:#45266b;color:#f0ddff;vertical-align:middle">BETA</span>':''}</span>
       <label class="mods-switch">
         <input type="checkbox" id="mod_${m.key}" ${MODS[m.key] ? 'checked' : ''}>
         <span class="mods-switch-slider"></span>
@@ -14557,6 +14558,63 @@ body.is-phone #domainClashHud p{font-size:.64rem;margin-top:5px}
 <style>.rift-art-search{box-sizing:border-box;display:block;width:min(900px,100%);margin:0 auto 8px;padding:11px 14px;min-height:44px;border:1px solid #956dc1;border-radius:12px;background:#1b112a;color:#f6eaff;font:500 16px Rajdhani,Arial,sans-serif}.rift-art-count{max-width:900px;margin:0 auto 12px;color:#cbb1e0;font-size:.8rem}.rift-art-card[hidden]{display:none!important}</style>
 <style>.rift-signature-heading{max-width:900px;margin:10px auto;color:#efddff;font:1.1rem Bangers,Impact;letter-spacing:1px}.rift-more{max-width:900px;margin:22px auto}.rift-more summary{cursor:pointer;padding:12px 14px;min-height:44px;box-sizing:border-box;background:#28183b;border:1px solid #755090;border-radius:10px;color:#ebd5ff;font:700 1rem Rajdhani,Arial,sans-serif}.rift-more>.shop-grid{margin-top:12px}.rift-inspiration{color:#eed59b!important;font-size:.76rem!important;font-weight:800}.rift-more[hidden]{display:none!important}</style>
 <style>.apex-rift{border-width:2px!important;border-color:#ffe3a3!important;background:linear-gradient(150deg,#3a2647,#231624)!important}.apex-rift-label{color:#ffe3a3;font-size:.8rem;letter-spacing:1.5px;text-align:center}.apex-rift .shop-card-name{color:#fff0bd!important}.apex-rift .shop-card-btn{background:#d8b56e!important;color:#22162b!important;font-weight:900}</style>
+<style id="sw-launch-intro-style">
+#swLaunchIntro{position:fixed;inset:0;z-index:2147483600;overflow:hidden;background:#0b0811;color:#fff;display:grid;place-items:center;font-family:Rajdhani,Arial,sans-serif;isolation:isolate;touch-action:manipulation;animation:swIntroExit .45s 5s ease both}
+#swLaunchIntro *{box-sizing:border-box}
+#swLaunchIntro .intro-light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#38204b66,transparent 65%);animation:swIntroAmbient 2s ease both}
+#swLaunchIntro .intro-line{position:absolute;top:50%;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,#a66cd1,transparent);animation:swIntroLine 2.9s ease both}
+#swLaunchIntro .intro-mark{position:relative;text-align:center;padding:20px;max-width:96vw;animation:swIntroTitleOut .6s 2.8s ease both}
+#swLaunchIntro .intro-logo{margin:0;transform:skew(-7deg);font:400 clamp(44px,11vw,132px)/.9 Bangers,Impact,sans-serif;letter-spacing:.04em;text-shadow:0 4px 0 #372044}
+#swLaunchIntro .intro-logo span{display:block;color:#f5edff;animation:swIntroWordTop 1s .2s cubic-bezier(.16,.8,.2,1) both}
+#swLaunchIntro .intro-logo strong{display:block;color:#b57de5;font-weight:inherit;font-size:1.32em;letter-spacing:.12em;margin-left:.12em;animation:swIntroWordBottom 1s .4s cubic-bezier(.16,.8,.2,1) both}
+#swLaunchIntro .intro-rule{width:min(380px,60vw);height:3px;margin:24px auto 0;background:#a86ed3;clip-path:polygon(2% 0,100% 0,98% 100%,0 100%);animation:swIntroRule .8s .7s both}
+#swLaunchIntro .intro-credit{position:absolute;left:16px;right:16px;top:50%;margin:0;text-align:center;color:#eee0f7;font:600 clamp(20px,3.2vw,36px)/1.5 Rajdhani,Arial,sans-serif;letter-spacing:.10em;animation:swIntroCredit .8s 3.1s both}
+#swLaunchIntro .intro-credit strong{color:#c496ec;font-weight:900}
+#swLaunchIntro .intro-skip{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));min-height:44px;padding:10px 18px;border:1px solid #604577;border-radius:9px;background:#1d1428;color:#d9c5e8;font:700 14px Rajdhani,Arial,sans-serif;letter-spacing:.1em;cursor:pointer}
+#swLaunchIntro .intro-skip:hover,#swLaunchIntro .intro-skip:focus-visible{background:#39234b;outline:2px solid #d5a7ff;outline-offset:3px}
+@keyframes swIntroWordTop{from{opacity:0;transform:translateX(-65px)}to{opacity:1;transform:translateX(0)}}
+@keyframes swIntroWordBottom{from{opacity:0;transform:translateX(65px)}to{opacity:1;transform:translateX(0)}}
+@keyframes swIntroRule{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+@keyframes swIntroTitleOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.035)}}
+@keyframes swIntroCredit{from{opacity:0;transform:translateY(calc(-50% + 8px))}to{opacity:1;transform:translateY(-50%)}}
+@keyframes swIntroAmbient{from{opacity:0}to{opacity:1}}
+@keyframes swIntroLine{0%{opacity:0;transform:scaleX(.1)}25%{opacity:.65;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}
+@keyframes swIntroExit{from{opacity:1}to{opacity:0}}
+@media(max-height:440px){#swLaunchIntro .intro-logo{font-size:clamp(40px,15vh,70px)}#swLaunchIntro .intro-rule{margin-top:16px}}
+@media(prefers-reduced-motion:reduce){#swLaunchIntro,#swLaunchIntro *{animation:none!important}#swLaunchIntro .intro-line{display:none}#swLaunchIntro .intro-credit{top:auto;bottom:15%;transform:none}}
+</style>
+<script>
+// Versioned independently of account saves: one intro per browser after this update.
+(function(){
+  const KEY='sw_intro_seen_2026_12_15_v2';
+  try{if(localStorage.getItem(KEY)==='1')return;}catch(e){}
+  const overlay=document.createElement('section');overlay.id='swLaunchIntro';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Stickman Wars introduction');
+  overlay.innerHTML=`<div class="intro-light" aria-hidden="true"></div><div class="intro-line" aria-hidden="true"></div>
+    <div class="intro-mark"><h1 class="intro-logo"><span>STICKMAN</span><strong>WARS</strong></h1><div class="intro-rule" aria-hidden="true"></div></div>
+    <p class="intro-credit">Made By <strong>Vortexx</strong></p><button class="intro-skip" type="button">SKIP INTRO ›</button>`;
+  const focusBefore=document.activeElement,blocked=[];
+  for(const el of document.body.children){if(el instanceof HTMLElement&&!['SCRIPT','STYLE'].includes(el.tagName)){blocked.push([el,el.inert]);el.inert=true;}}
+  document.body.appendChild(overlay);
+  const skip=overlay.querySelector('button');let finished=false,timer;
+  function finish(){
+    if(finished)return;finished=true;clearTimeout(timer);
+    try{localStorage.setItem(KEY,'1');}catch(e){}
+    document.removeEventListener('keydown',onKey,true);overlay.remove();
+    for(const [el,inert]of blocked)el.inert=inert;
+    if(focusBefore?.isConnected&&typeof focusBefore.focus==='function')focusBefore.focus({preventScroll:true});
+    window.dispatchEvent(new Event('sw-intro-complete'));
+  }
+  function onKey(event){
+    if(event.key==='Escape'||event.key==='Enter'||event.key===' '){event.preventDefault();event.stopImmediatePropagation();finish();}
+    else if(event.key==='Tab'){event.preventDefault();event.stopImmediatePropagation();skip.focus();}
+    else event.stopImmediatePropagation();
+  }
+  document.addEventListener('keydown',onKey,true);skip.addEventListener('click',finish);skip.focus({preventScroll:true});
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduced)overlay.style.animation='none';
+  timer=setTimeout(finish,reduced?3200:5500);
+})();
+</script>
 </body>
 
 </html>
