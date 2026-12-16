@@ -5839,7 +5839,7 @@ function paintDomainClashHud() {
     if(bar.style.width!==clash.scores[i]+'%'){bar.style.width=clash.scores[i]+'%';bar.parentElement.setAttribute('aria-valuenow',String(clash.scores[i]));}
   }
 }
-function finishDomainClash(index) {
+function finishDomainClash(index,deployment=null) {
   const clash=domainClash;if(!clash)return;
   if(window.swOnline&&!window.swOnlineRiftAuthority?.())return;
   if(window.swOnline)window.swOnlinePublishClash?.('end',clash,index);
@@ -5854,6 +5854,18 @@ function finishDomainClash(index) {
   if(!loser.dead&&loser.visible&&!winner.dead&&(!window.swOnline||!loser.isRemote)){
     loser.invincible=false;loser.invincibleTimer=0;
     loser.hit('riftclash',winner);
+  }
+  if(!winner.dead&&winner.visible){
+    const art=clash.arts?.[index]||getRiftArt(winner);
+    const origin=deployment||{x:winner.cx,y:winner.cy};
+    rangedDomains=rangedDomains.filter(field=>field.owner!==winner&&field.owner!==loser);
+    if(art.apex)rangedDomains=[];
+    const scenery=clash.realms?.[index];
+    rangedDomains.push({owner:winner,art,x:origin.x,y:origin.y,radius:25,age:0,life:art.duration,tick:art.interval,pulseAge:0,stocks:winner.stocks,scenery:scenery?.scenery,sceneryKey:scenery?.sceneryKey});
+    winner.castArtId=art.id;winner.domainCastTimer=.9;winner.attackType='ultimate';winner.attackTimer=.9;winner.attackDuration=.9;
+    winner.attackCooldown=Math.max(winner.attackCooldown||0,.6);
+    spawnImpactRing(origin.x,origin.y,art.color,{maxRadius:180,lineWidth:4,life:.55});
+    playAttackWhoosh('ultimate');
   }
 }
 function updateDomainClash(dt) {
@@ -13028,7 +13040,8 @@ window.swOnlinePublishClash=(phase,clash,index)=>{
   const o=online;if(!o||o.role!=='host'||o.applyingClash||o.over)return;
   if(phase==='begin')o.clashId=(o.clashId||0)+1;
   const scores={},arts={};clash.fighters.forEach((f,i)=>{scores[netRiftKey(f)]=clash.scores[i];arts[netRiftKey(f)]=clash.arts[i].id;});
-  sendCtl({t:'riftClash',phase,id:o.clashId,seq:o.clashSeq=(o.clashSeq||0)+1,scores,arts,time:clash.time,age:clash.age,winner:Number.isInteger(index)?netRiftKey(clash.fighters[index]):null});
+  const deploy=phase==='end'&&Number.isInteger(index)?{x:clash.fighters[index].cx,y:clash.fighters[index].cy}:null;
+  sendCtl({t:'riftClash',phase,id:o.clashId,seq:o.clashSeq=(o.clashSeq||0)+1,scores,arts,time:clash.time,age:clash.age,winner:Number.isInteger(index)?netRiftKey(clash.fighters[index]):null,deploy});
 };
 function receiveOnlineClash(o,m){
   if(o.role!=='guest'||!o.started||o.over||!Number.isSafeInteger(m.seq)||m.seq<=(o.clashRx||0)||!Number.isSafeInteger(m.id)||m.id<1)return;
@@ -13036,6 +13049,7 @@ function receiveOnlineClash(o,m){
   if(!m.scores||!['host','guest'].every(key=>Number.isFinite(m.scores[key])&&m.scores[key]>=0&&m.scores[key]<=100))return;
   if(!Number.isFinite(m.time)||m.time<0||m.time>15||!Number.isFinite(m.age)||m.age<0||m.age>16)return;
   if(m.winner!==null&&!['host','guest'].includes(m.winner))return;
+  if(m.deploy&&(!Number.isFinite(m.deploy.x)||!Number.isFinite(m.deploy.y)||Math.abs(m.deploy.x)>STAGE_W+400||Math.abs(m.deploy.y)>STAGE_H+600))return;
   o.clashRx=m.seq;o.applyingClash=true;
   try{
     if(m.phase==='cancel'){resetDomainClash();o.finishedClashId=m.id;return;}
@@ -13048,7 +13062,7 @@ function receiveOnlineClash(o,m){
     o.clashId=m.id;
     clash.fighters.forEach((f,i)=>{const value=m.scores[netRiftKey(f)];if(value>clash.scores[i]){clash.pulse=1;clash.lastHit=i;}clash.scores[i]=value;});
     clash.time=m.time;clash.age=Math.max(clash.age,m.age);paintDomainClashHud();
-    if(m.phase==='end'){const index=m.winner===null?null:clash.fighters.findIndex(f=>netRiftKey(f)===m.winner);finishDomainClash(index);o.finishedClashId=m.id;}
+    if(m.phase==='end'){const index=m.winner===null?null:clash.fighters.findIndex(f=>netRiftKey(f)===m.winner);finishDomainClash(index,m.deploy);o.finishedClashId=m.id;}
   }finally{o.applyingClash=false;}
 }
 function powerNetPose(f){return{x:f.x,y:f.y,vx:f.vx,vy:f.vy,facing:f.facing,damage:f.damage,teleportSeq:f.teleportSeq||0};}
