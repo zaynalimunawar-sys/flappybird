@@ -4084,6 +4084,7 @@ class Fighter {
     this.counterActive = false;
     this.counterTimer = 0;
     this.powerCooldown = 0;
+    this.teleportSeq = 0;
     this.powerShieldTimer = 0;
     this.powerShieldHits = 0;
     this.timeSnared = 0;
@@ -4417,7 +4418,7 @@ class Fighter {
       if (Math.random() < powerDt * 18) spawnParticles(this.cx, this.cy - this.h * .55, '#ff9a44', 1);
       if (!this.meteorTimer) {
         const owner = this.meteorOwner; this.meteorOwner = null;
-        if (owner && !this.dead && this.visible) {
+        if (owner && !this.isRemote && !this.dead && this.visible) {
           const cleanHit = !this.invincible && !this.airDodging && !(this.blocking && this.blockTimer > 0) && !this.counterActive;
           this.hit('special', owner);
           if (cleanHit) { this.vy = -1080; this.vx = Math.sign(this.cx - owner.cx || owner.facing) * 500; this.stunTimer = Math.max(this.stunTimer, .42); }
@@ -4468,7 +4469,8 @@ class Fighter {
     if (this.counterTimer > 0) { this.counterTimer -= dt; if (this.counterTimer <= 0) this.counterActive = false; }
     if (this.landSquashTimer > 0) this.landSquashTimer -= dt;
     if (this.jumpStretchTimer > 0) this.jumpStretchTimer -= dt;
-    if (this.dashPunchTimer > 0) {
+    if(this.isRemote&&this.dashPunchTimer>0)this.dashPunchTimer=Math.max(0,this.dashPunchTimer-dt);
+    if (this.dashPunchTimer > 0 && !this.isRemote) {
       this.dashPunchTimer -= dt;
       this.vx = this.facing * 620 * (this.dashPunchTimer/0.5 + 0.3);
       for (const e of enemies) {
@@ -5185,21 +5187,26 @@ class Fighter {
   }
 }
 
-function activateEquippedPower(player, enemies) {
+function activateEquippedPower(player,enemies,netCast=null){
+  if(!player||player.dead||!player.visible||gameState!=='playing')return false;
+  if(window.swOnline)return !!window.swOnlineRunPower?.(player,enemies,netCast);
+  return executeEquippedPower(player,enemies,netCast);
+}
+function executeEquippedPower(player, enemies, netCast=null) {
   if (!player || gameState !== 'playing') return false;
-  if (window.swOnline) { showAnnouncer('BATTLE POWERS ARE OFFLINE', '#9eeeff'); return false; }
-  const power = POWERS.find(p => p.id === equipped.power);
+  const power = POWERS.find(p => p.id === (netCast?.id||equipped.power));
   if (!power || power.id === 'none') {
     spawnPopup(player.cx, player.cy - 70, 'EQUIP A POWER IN THE SHOP', { color:'#9eeeff', size:18, vy:-35, life:.8 });
     return false;
   }
-  if (player.powerCooldown > 0) {
+  if (player.powerCooldown > 0 && !netCast?.remote) {
     spawnPopup(player.cx, player.cy - 70, 'RECHARGING ' + player.powerCooldown.toFixed(1) + 's', { color:'#9eeeff', size:19, vy:-35, life:.55 });
     return false;
   }
   const rivals = (enemies || []).filter(f => f && f !== player && !f.dead && f.visible);
   const nearest = rivals.sort((a,b) => Math.hypot(a.cx-player.cx,a.cy-player.cy)-Math.hypot(b.cx-player.cx,b.cy-player.cy))[0];
-  const rangeTarget = max => nearest && Math.hypot(nearest.cx-player.cx, nearest.cy-player.cy) <= max ? nearest : null;
+  const distanceTo=target=>netCast?.remote&&target.isPlayer&&netCast.to?Math.hypot(netCast.to.cx-player.cx,netCast.to.cy-player.cy):Math.hypot(target.cx-player.cx,target.cy-player.cy);
+  const rangeTarget = max => nearest && distanceTo(nearest) <= max ? nearest : null;
   const cleanHit = target => !target.invincible && !target.airDodging && !(target.blocking && target.blockTimer > 0) && !target.counterActive;
   const landSpecial = (target, launch=false) => {
     const clean = cleanHit(target);
@@ -5218,7 +5225,7 @@ function activateEquippedPower(player, enemies) {
       if(!target){spawnPopup(player.cx,player.cy-65,'NO RIVAL IN RANGE',{color:'#ffe777',size:18,vy:-35,life:.65});return false;}
       color='#a4f5ff';
       if(orbitalStrikes.length>=3){spawnPopup(player.cx,player.cy-65,'CANNON ALREADY FIRING',{color,size:18,life:.65});return false;}
-      orbitalStrikes.push({owner:player,stocks:player.stocks,stage:currentStageIdx,target,targetStocks:target.stocks,x:target.cx,y:target.cy,age:0,fired:false});
+      orbitalStrikes.push({owner:player,stocks:player.stocks,stage:currentStageIdx,target,targetStocks:target.stocks,x:target.cx,y:target.cy,age:0,fired:false,netId:netCast?.n});
       playAttackWhoosh('ultimate');
       break;
     }
@@ -5235,7 +5242,7 @@ function activateEquippedPower(player, enemies) {
       break;
     }
     case 'gravitywell': {
-      const caught = rivals.filter(f => Math.hypot(f.cx-player.cx,f.cy-player.cy) < 720);
+      const caught = rivals.filter(f => distanceTo(f) < 720);
       if (!caught.length) { spawnPopup(player.cx, player.cy-65, 'NO RIVALS IN RANGE', { color:'#ffe777', size:18, vy:-35, life:.65 }); return false; }
       color = '#a87bff'; spawnImpactRing(player.cx, player.cy, color, { maxRadius:310, lineWidth:13, life:.7 });
       for (const target of caught) { target.vx = Math.sign(player.cx-target.cx || -target.facing) * 760; target.vy -= 170; target.stunTimer = Math.max(target.stunTimer,.28); spawnParticles(target.cx,target.cy,color,13); }
@@ -5248,6 +5255,7 @@ function activateEquippedPower(player, enemies) {
       color = '#69efff'; spawnParticles(player.cx,player.cy,color,24);
       player.x = Math.max(0,Math.min(STAGE_W-player.w,target.cx-target.facing*(target.w+player.w*.5+18)-player.w*.5));
       player.y = Math.max(20,target.y); player.facing = Math.sign(target.cx-player.cx) || 1;
+      player.teleportSeq=(player.teleportSeq||0)+1;
       spawnImpactRing(player.cx,player.cy,color,{maxRadius:115,lineWidth:8,life:.35}); spawnParticles(player.cx,player.cy,'#ffffff',20);
       const clean=landSpecial(target,true);
       spawnPopup(target.cx,target.cy-95,clean?'RIFT AMBUSH!':'RIFT BLOCKED',{color,size:24,vy:-45,life:.8});
@@ -5277,7 +5285,7 @@ function activateEquippedPower(player, enemies) {
       break;
     }
     case 'shockwave': {
-      const caught = rivals.filter(f => Math.hypot(f.cx-player.cx,f.cy-player.cy) < 255);
+      const caught = rivals.filter(f => distanceTo(f) < 255);
       if (!caught.length) { spawnPopup(player.cx, player.cy-65, 'GET CLOSER TO USE THIS', { color:'#ffe777', size:18, vy:-35, life:.65 }); return false; }
       color = '#ff9b55'; spawnImpactRing(player.cx,player.cy,color,{maxRadius:300,lineWidth:15,life:.62}); spawnParticles(player.cx,player.cy,color,40); spawnParticles(player.cx,player.cy,'#ffffff',15);
       for (const target of caught) { const clean=cleanHit(target); target.hit('punch',player); if(clean){const away=Math.sign(target.cx-player.cx)||player.facing;target.vx=away*900;target.vy=-520;target.stunTimer=Math.max(target.stunTimer,.62);} }
@@ -5296,6 +5304,7 @@ function activateEquippedPower(player, enemies) {
       if (!target) { spawnPopup(player.cx, player.cy-65, 'NO RIVAL IN RANGE', { color:'#ffe777', size:18, vy:-35, life:.65 }); return false; }
       color = '#ff79dc'; const px=player.x,py=player.y,tx=target.x,ty=target.y;
       player.x=Math.max(0,Math.min(STAGE_W-player.w,tx)); player.y=ty; target.x=Math.max(0,Math.min(STAGE_W-target.w,px)); target.y=py;
+      player.teleportSeq=(player.teleportSeq||0)+1;target.teleportSeq=(target.teleportSeq||0)+1;
       player.facing=Math.sign(target.cx-player.cx)||player.facing; spawnParticles(player.cx,player.cy,color,24); spawnParticles(target.cx,target.cy,'#ffffff',24);
       const clean=landSpecial(target,true); spawnImpactRing(target.cx,target.cy,color,{maxRadius:160,lineWidth:11,life:.48});
       spawnPopup(target.cx,target.cy-95,clean?'POSITION SWAPPED!':'SWAP BLOCKED!',{color,size:22,vy:-42,life:.8});
@@ -5321,7 +5330,7 @@ function activateEquippedPower(player, enemies) {
       break;
     }
     case 'starfall': {
-      const caught=rivals.filter(f=>Math.hypot(f.cx-player.cx,f.cy-player.cy)<570);
+      const caught=rivals.filter(f=>distanceTo(f)<570);
       if(!caught.length){spawnPopup(player.cx,player.cy-65,'NO RIVALS IN RANGE',{color:'#ffe777',size:18,vy:-35,life:.65});return false;}
       color='#bdeaff';spawnImpactRing(player.cx,player.cy,color,{maxRadius:330,lineWidth:13,life:.62});
       for(const target of caught){const clean=cleanHit(target);target.hit('punch',player);if(clean){target.vy=-1040;target.vx=(Math.sign(target.cx-player.cx)||player.facing)*360;target.stunTimer=Math.max(target.stunTimer,.35);}spawnImpactRing(target.cx,target.cy,'#d9f6ff',{maxRadius:115,lineWidth:8,life:.4});spawnParticles(target.cx,target.cy-85,'#d9f6ff',18);}
@@ -5335,7 +5344,7 @@ function activateEquippedPower(player, enemies) {
       break;
     }
     case 'chainlightning': {
-      const caught=rivals.filter(f=>Math.hypot(f.cx-player.cx,f.cy-player.cy)<860);
+      const caught=rivals.filter(f=>distanceTo(f)<860);
       if(!caught.length){spawnPopup(player.cx,player.cy-65,'NO RIVALS IN RANGE',{color:'#ffe777',size:18,vy:-35,life:.65});return false;}
       color='#7eeeff';let fromX=player.cx,fromY=player.cy;
       for(const target of caught){for(let arc=1;arc<=5;arc++){const t=arc/6;spawnParticles(fromX+(target.cx-fromX)*t,fromY+(target.cy-fromY)*t,color,2);}const clean=cleanHit(target);target.hit('punch',player);if(clean){target.stunTimer=Math.max(target.stunTimer,.2);}spawnImpactRing(target.cx,target.cy,color,{maxRadius:88,lineWidth:7,life:.38});spawnParticles(target.cx,target.cy,color,17);fromX=target.cx;fromY=target.cy;}
@@ -5382,13 +5391,14 @@ function drawStickLimb(ctx, baseX, baseY, upperAngle, lowerAngle, upperLen, lowe
 function updateOrbitalStrikes(dt,enemies){
   for(let i=orbitalStrikes.length-1;i>=0;i--){
     const strike=orbitalStrikes[i],owner=strike.owner;
-    if(window.swOnline||owner.dead||!owner.visible||owner.stocks!==strike.stocks||strike.stage!==currentStageIdx){orbitalStrikes.splice(i,1);continue;}
+    if(owner.dead||!owner.visible||owner.stocks!==strike.stocks||strike.stage!==currentStageIdx){orbitalStrikes.splice(i,1);continue;}
     strike.age+=dt;
-    if(strike.age<.6&&strike.target&&!strike.target.dead&&strike.target.visible&&strike.target.stocks===strike.targetStocks){strike.x=strike.target.cx;strike.y=strike.target.cy;}
-    if(!strike.fired&&strike.age>=.95){
+    if(!strike.locked&&strike.age<.6&&strike.target&&!strike.target.dead&&strike.target.visible&&strike.target.stocks===strike.targetStocks){strike.x=strike.target.cx;strike.y=strike.target.cy;}
+    if(!strike.locked&&strike.age>=.6){strike.locked=true;if(window.swOnline&&owner.isPlayer)window.swOnlineLockPower?.(strike);}
+    if(!strike.fired&&strike.age>=.95&&(!window.swOnline||!owner.isRemote||strike.netLocked||strike.age>=1.3)){
       strike.fired=true;
       for(const target of enemies){
-        if(target===owner||target.dead||!target.visible||target.respawnTimer>0)continue;
+        if(target===owner||target.dead||!target.visible||target.respawnTimer>0||(window.swOnline&&target.isRemote))continue;
         if(Math.hypot((target.cx-strike.x)/280,(target.cy-strike.y)/210)<=1)target.hit('orbital',owner);
       }
       spawnImpactRing(strike.x,strike.y,'#a4f5ff',{maxRadius:295,lineWidth:9,life:.55});
@@ -8566,7 +8576,7 @@ function renderShop() {
       grid.appendChild(card);
     });
   } else if (activeShopTab === 'powers') {
-    body.innerHTML = '<div class="shop-section-label">BETA · OFFLINE ONLY · CPU / LOCAL BATTLES · EQUIP ONE POWER · PRESS I / TAP POWER</div><div class="shop-grid" id="shopGrid"></div>';
+    body.innerHTML = '<div class="shop-section-label">BETA · OFFLINE + MULTIPLAYER · EQUIP ONE POWER · PRESS I / TAP POWER</div><div class="shop-grid" id="shopGrid"></div>';
     const grid = document.getElementById('shopGrid');
     POWERS.forEach(item => {
       const price = shopPrice(item.price);
@@ -12864,7 +12874,7 @@ by('npPass').onclick=()=>setTab(false);by('npCodes').onclick=()=>setTab(true);by
 /* ================= ONLINE 1v1 ================= */
 let myPid=null,inboxCh=null,online=null,onSel=null,onRows=[],pendingInvite=null,netTimer=null;
 const RTC_CFG={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
-const NET_FIELDS=['x','y','vx','vy','facing','grounded','stocks','damage','attackTimer','attackType','attackDuration','blocking','blockTimer','airDodging','airDodgeTimer','visible','dead','respawnTimer','hitFlash','stunTimer','awakeningTime','ultFlashTimer','counterActive','counterTimer','fastFalling','invincible','invincibleTimer','jumps','tumbleAngle','tumbleSpin','hitLean','ultReady','ultMeter','domainCastTimer','castArtId'];
+const NET_FIELDS=['x','y','vx','vy','facing','grounded','stocks','damage','attackTimer','attackType','attackDuration','blocking','blockTimer','airDodging','airDodgeTimer','visible','dead','respawnTimer','hitFlash','stunTimer','awakeningTime','ultFlashTimer','counterActive','counterTimer','fastFalling','invincible','invincibleTimer','jumps','tumbleAngle','tumbleSpin','hitLean','ultReady','ultMeter','domainCastTimer','castArtId','teleportSeq','powerCooldown','powerShieldHits','powerShieldTimer','timeSnared','meteorTimer','dashPunchTimer'];
 const HIT_TYPES=['punch','kick','smashForward','smashUp','smashDown','special','ultimate','dashhit','projectile'];
 const myName=()=>(typeof playerUsername==='string'&&playerUsername.trim())||'Player';
 const setOnStatus=t=>{const e=by('onStatus');if(e)e.textContent=t;};
@@ -12928,13 +12938,15 @@ if(m.t==='ice'){if(o.pc&&o.remoteSet)await o.pc.addIceCandidate(m.c).catch(()=>{
 }catch(e){console.warn('signal error',e);}}
 function startHandshake(){const o=online;if(!o||o.hsTimer)return;o.t0=performance.now();
 if(window.SWAccount?.getRiftLoadout)window.SWAccount.getRiftLoadout().then(data=>{if(online===o)o.cloudRiftLoadout=data;}).catch(()=>{});
-const hello=()=>{let ch=null,col=null,title=null;try{ch=getChar().id;}catch(e){}try{col=getEquippedSkinColor();}catch(e){}try{const t=getTitle(equippedTitle)||getTitle('none');if(t&&t.id!=='none')title={id:String(t.id).slice(0,48),name:String(t.name||'').slice(0,28),icon:String(t.icon||'').slice(0,8),color:/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:'#ffffff'};}catch(e){}return {t:'hello',host:o.role==='host',name:myName(),char:ch,color:col,skin:(equipped&&equipped.skin)||'default',title,cape:(equipped&&equipped.cape)||'none',riftProtocol:1,riftArt:getRiftArt({isPlayer:true}).id,riftOwned:[...new Set([RIFT_STARTER_ID,...(ownedItems.riftArts||[]),...(o.cloudRiftLoadout?.owned||[])])].filter(id=>RIFT_ARTS.some(a=>a.id===id)),stage:currentStageIdx<BUILTIN_STAGE_COUNT?currentStageIdx:0};};
+const hello=()=>{let ch=null,col=null,title=null;try{ch=getChar().id;}catch(e){}try{col=getEquippedSkinColor();}catch(e){}try{const t=getTitle(equippedTitle)||getTitle('none');if(t&&t.id!=='none')title={id:String(t.id).slice(0,48),name:String(t.name||'').slice(0,28),icon:String(t.icon||'').slice(0,8),color:/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:'#ffffff'};}catch(e){}return {t:'hello',host:o.role==='host',name:myName(),char:ch,color:col,skin:(equipped&&equipped.skin)||'default',title,cape:(equipped&&equipped.cape)||'none',powerProtocol:1,power:equipped.power||'none',powerOwned:(ownedItems.powers||['none']).filter(id=>POWERS.some(p=>p.id===id)),riftProtocol:1,riftArt:getRiftArt({isPlayer:true}).id,riftOwned:[...new Set([RIFT_STARTER_ID,...(ownedItems.riftArts||[]),...(o.cloudRiftLoadout?.owned||[])])].filter(id=>RIFT_ARTS.some(a=>a.id===id)),stage:currentStageIdx<BUILTIN_STAGE_COUNT?currentStageIdx:0};};
 o.hsTimer=setInterval(()=>{if(online!==o||o.gotState||o.over){clearInterval(o.hsTimer);return;}if(performance.now()-o.t0>20000){clearInterval(o.hsTimer);endSession('Could not connect to '+o.opp.name+'.');return;}sendCtl(hello());},600);}
 function onGame(m){const o=online;if(!o||!m)return;o.lastRx=performance.now();
 if(m.t==='hello'){o.oppInfo=m;if(!o.started&&(o.role==='host'||m.host))startOnlineMatch();}
 else if(m.t==='s'){queueNetState(o,m);}
 else if(m.t==='rift'){receiveOnlineRift(o,m);}
 else if(m.t==='riftClash'){receiveOnlineClash(o,m);}
+else if(m.t==='power'){receiveOnlinePower(o,m);}
+else if(m.t==='powerLock'){receiveOnlinePowerLock(o,m);}
 else if(m.t==='hit'){if(m.clash&&(!domainClash||m.clash!==o.clashId))return;if(o.started&&!o.over&&HIT_TYPES.includes(m.type)){const me=fighters[0],pu=fighters[1];if(me&&pu&&!me.dead&&me.visible)me.hit(m.type,pu);}}
 else if(m.t==='proj'){if(o.started&&!o.over&&fighters[1])projectiles.push({x:m.x,y:m.y,vx:m.vx,vy:m.vy||0,dir:m.dir,owner:fighters[1],life:m.life,w:m.w,h:m.h,color:m.color,isBullet:!!m.isBullet,visual:true});}
 else if(m.t==='end'){if(!o.over)finishOnline(m.res==='win'?'lose':m.res==='lose'?'win':'draw',m.why,true);}}
@@ -12994,7 +13006,68 @@ function receiveOnlineClash(o,m){
     if(m.phase==='end'){const index=m.winner===null?null:clash.fighters.findIndex(f=>netRiftKey(f)===m.winner);finishDomainClash(index);o.finishedClashId=m.id;}
   }finally{o.applyingClash=false;}
 }
+function powerNetPose(f){return{x:f.x,y:f.y,vx:f.vx,vy:f.vy,facing:f.facing,damage:f.damage,teleportSeq:f.teleportSeq||0};}
+function validPowerPose(p){
+  return p&&['x','y','vx','vy','damage'].every(k=>Number.isFinite(p[k]))&&Math.abs(p.x)<=STAGE_W+1000&&Math.abs(p.y)<=STAGE_H+1500&&Math.abs(p.vx)<=50000&&Math.abs(p.vy)<=50000&&p.damage>=0&&p.damage<=999&&[-1,1].includes(p.facing)&&Number.isSafeInteger(p.teleportSeq)&&p.teleportSeq>=0&&p.teleportSeq<=1000000;
+}
+function seedPowerTeleport(o,f,pose,ts){
+  if(!pose)return;
+  if(pose.teleportSeq<=(o.pkt?.teleportSeq||0)){f.x=o.pkt.x;f.y=o.pkt.y;f.teleportSeq=o.pkt.teleportSeq;return;}
+  o.expectedRemoteTeleport=pose.teleportSeq;o.powerTeleportUntil=performance.now()+1000;
+  const at=Math.max(o.lastSampleAt??-Infinity,Number.isFinite(ts)?ts:performance.now()-(o.clockOffset||0));
+  const p={...(o.pkt||{}),...pose,stocks:f.stocks,visible:f.visible,dead:f.dead};
+  o.pkt=p;o.samples=[{at,p}];o.renderTime=null;o.snapRemote=true;o.fresh=false;
+  f.x=pose.x;f.y=pose.y;f.teleportSeq=pose.teleportSeq;
+}
+window.swOnlineRunPower=(player,enemies,netCast)=>{
+  const o=online;if(!o?.started||o.over)return false;
+  const incoming=netCast?.remote===true;
+  if(incoming&&player!==fighters[1])return false;
+  if(!incoming){
+    if(player!==fighters[0])return false;
+    if(o.oppInfo?.powerProtocol!==1){showAnnouncer('BOTH PLAYERS NEED THE LATEST VERSION','#b9eaff');return false;}
+    const power=POWERS.find(p=>p.id===equipped.power);
+    if(power&&power.id!=='none'&&!ownedItems.powers?.includes(power.id)){showAnnouncer('UNLOCK THIS POWER FIRST','#b9eaff');return false;}
+    const target=(enemies||[]).find(f=>f!==player&&!f.dead&&f.visible);
+    netCast={id:equipped.power,n:(o.powerTx||0)+1,ts:performance.now(),room:o.room,stocks:player.stocks,stage:currentStageIdx,from:powerNetPose(player),to:target?{...powerNetPose(target),cx:target.cx,cy:target.cy}:null};
+  }
+  const previous=o.powerApplying;o.powerApplying=incoming?'remote':'local';
+  try{
+    const worked=executeEquippedPower(player,enemies,netCast);
+    if(worked&&!incoming){
+      o.powerTx=netCast.n;
+      const target=(enemies||[]).find(f=>f!==player);
+      netCast.after=powerNetPose(player);netCast.t='power';
+      if(target&&(target.teleportSeq||0)>(netCast.to?.teleportSeq||0))seedPowerTeleport(o,target,powerNetPose(target),undefined);
+      sendCtl(netCast);
+    }
+    return worked;
+  }finally{o.powerApplying=previous;}
+};
+function receiveOnlinePower(o,m){
+  if(!o.started||o.over||m.room!==o.room||o.oppInfo?.powerProtocol!==1||!Number.isSafeInteger(m.n)||m.n<1||m.n<=(o.powerRx||0)||!Number.isFinite(m.ts))return;
+  const power=POWERS.find(p=>p.id===m.id),player=fighters[1],target=fighters[0];
+  if(!power||power.id==='none'||!Array.isArray(o.oppInfo.powerOwned)||!o.oppInfo.powerOwned.includes(power.id))return;
+  if(!player||!target||player.dead||!player.visible||!Number.isInteger(m.stocks)||m.stocks<1||m.stocks>player.stocks||m.stage!==currentStageIdx||!validPowerPose(m.from)||!validPowerPose(m.after))return;
+  if(m.to&&(!validPowerPose(m.to)||!Number.isFinite(m.to.cx)||!Number.isFinite(m.to.cy)||Math.abs(m.to.cx)>STAGE_W+1000||Math.abs(m.to.cy)>STAGE_H+1500))return;
+  if(o.remotePowerAt!==undefined&&(m.ts-o.remotePowerAt)<o.remotePowerCooldown*850)return;
+  o.powerRx=m.n;o.remotePowerAt=m.ts;o.remotePowerCooldown=power.cooldown;
+  const latest={x:player.x,y:player.y};
+  Object.assign(player,m.from);player.stocks=m.stocks;
+  activateEquippedPower(player,[player,target],{...m,remote:true});
+  if(m.after.teleportSeq>m.from.teleportSeq){
+    seedPowerTeleport(o,player,m.after,m.ts);
+  }else{player.x=latest.x;player.y=latest.y;}
+}
+window.swOnlineLockPower=strike=>{if(online&&!online.over&&Number.isSafeInteger(strike.netId))sendCtl({t:'powerLock',room:online.room,n:strike.netId,x:strike.x,y:strike.y});};
+function receiveOnlinePowerLock(o,m){
+  if(!o.started||o.over||m.room!==o.room||m.n!==o.powerRx||!Number.isFinite(m.x)||!Number.isFinite(m.y)||Math.abs(m.x)>STAGE_W+1000||Math.abs(m.y)>STAGE_H+1500)return;
+  const strike=orbitalStrikes.find(s=>s.owner===fighters[1]&&s.netId===m.n&&!s.fired);
+  if(strike){strike.x=m.x;strike.y=m.y;strike.locked=true;strike.netLocked=true;}
+}
 function queueNetState(o,p){
+  if(o.expectedRemoteTeleport&&(p.teleportSeq||0)<o.expectedRemoteTeleport&&performance.now()<o.powerTeleportUntil)return;
+  if((p.teleportSeq||0)>=(o.expectedRemoteTeleport||0))o.expectedRemoteTeleport=0;
   if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.vx)||!Number.isFinite(p.vy))return;
   if(Number.isSafeInteger(p.n)){
     if(o.lastStateSeq!==undefined&&p.n<=o.lastStateSeq)return;
@@ -13006,7 +13079,7 @@ function queueNetState(o,p){
   if(o.lastSampleAt!==undefined&&at<=o.lastSampleAt)return;
   const offset=now-at;
   o.clockOffset=o.clockOffset===undefined?offset:Math.min(o.clockOffset,offset);
-  const reset=!previous||p.stocks!==previous.stocks||p.visible!==previous.visible||p.dead!==previous.dead;
+  const reset=!previous||p.stocks!==previous.stocks||p.visible!==previous.visible||p.dead!==previous.dead||(p.teleportSeq||0)!==(previous.teleportSeq||0);
   if(!o.samples||reset){o.samples=[];o.renderTime=null;o.snapRemote=true;}
   if(o.lastStateAt!==undefined){
     const sentGap=at-o.lastSampleAt,receivedGap=now-o.lastStateAt;
@@ -13056,7 +13129,7 @@ const me=fighters[0],old=fighters[1];const oc=CHARACTERS.find(c=>c.id===oi.char)
 const pu=new Fighter(1,old.x,false,'easy',oc);pu.name=String(oi.name||o.opp.name||'Player').slice(0,16).toUpperCase();pu.color=(oi.color&&/^#[0-9a-f]{6}$/i.test(oi.color))?oi.color:(me.color==='#ff5566'?'#55aaff':'#ff5566');pu.skinId=String(oi.skin||'default').slice(0,48);pu.netTitle=oi.title&&oi.title.id&&oi.title.id!=='none'?{id:String(oi.title.id).slice(0,48),name:String(oi.title.name||'').slice(0,28),icon:String(oi.title.icon||'').slice(0,8),color:/^#[0-9a-f]{6}$/i.test(oi.title.color||'')?oi.title.color:'#ffffff'}:null;pu.equippedCape=oi.cape||'none';pu.facing=-1;pu.isRemote=true;
 pu.netRiftArt=RIFT_ARTS.some(a=>a.id===oi.riftArt)?oi.riftArt:RIFT_STARTER_ID;
 pu.handleAI=function(){};pu.checkBlastZone=function(){};
-const baseHit=Fighter.prototype.hit;pu.hit=function(type,attacker){if(this.dead||!this.visible||o.over)return;sendCtl({t:'hit',type,clash:domainClash?o.clashId:null});const sc=this.counterActive;this.counterActive=false;try{baseHit.call(this,type,attacker||fighters[0]);}catch(e){spawnParticles(this.cx,this.cy,'#ffffff',6);}this.counterActive=sc;};
+const baseHit=Fighter.prototype.hit;pu.hit=function(type,attacker){if(this.dead||!this.visible||o.over)return;if(o.powerApplying!=='local')sendCtl({t:'hit',type,clash:domainClash?o.clashId:null});const sc=this.counterActive;this.counterActive=false;try{baseHit.call(this,type,attacker||fighters[0]);}catch(e){spawnParticles(this.cx,this.cy,'#ffffff',6);}this.counterActive=sc;};
 const upd=Fighter.prototype.update;pu.update=function(dt,en){applyNet(this);const x=this.x,y=this.y;upd.call(this,dt,en);this.x=x;this.y=y;};
 fighters[1]=pu;if(o.role==='guest'){const lx=me.x;me.x=pu.x;pu.x=lx;me.facing=-1;pu.facing=1;}
 guns.length=0;gunSpawnTimer=1e9;try{meleeClock=1e9;meleeDrops=[];}catch(e){}
