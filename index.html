@@ -2751,6 +2751,7 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
   })();
   window.SWAccount={
     resetOwnProgress,
+    getRiftLoadout:async()=>{if(!session)throw new Error('Sign in first.');return cloudCall('game_rift_loadout',{p_token:session.token});},
     open:openGate,getActiveName:()=>session?.username||'',getActiveId:()=>activeId,
     chat:async(fn,args={})=>{
       if(!session)throw new Error('Sign in to use Global Chat.');
@@ -3474,6 +3475,7 @@ let domainClash = null;
 let riftCollisionOutro = null;
 let domainClashCooldown = 0;
 let rangedDomains = [];
+let orbitalStrikes = [];
 let camera = { x: 0, y: 0, shake: 0 };
 let stageTimer = 180;
 let timerAccum = 0;
@@ -4275,6 +4277,7 @@ class Fighter {
     let baseDmg = attackType === 'punch' ? 8 : attackType === 'kick' ? 13 : attackType.startsWith('smash') ? 18 : 22;
     if (attackType === 'dashhit') baseDmg = 6;
     if (attackType === 'projectile') baseDmg = 10;
+    if (attackType === 'orbital') baseDmg = 75;
     if (attackType === 'ultimate') baseDmg = 38;
     if (attackType === 'domain') baseDmg = Number.isFinite(attacker.riftStrikeDamage) ? Math.max(1,Math.min(40,attacker.riftStrikeDamage)) : 8;
     if (attackType === 'riftfinish') baseDmg = Number.isFinite(attacker.riftFinishDamage) ? Math.max(1,Math.min(160,attacker.riftFinishDamage)) : 34;
@@ -4294,7 +4297,7 @@ class Fighter {
     const rage = 1 + Math.min(attacker.damage, 150) * 0.0035;
     const pctFactor = 0.35 + Math.pow(this.damage / 100, 1.6) * 0.9;
     const smashFactor = attackType.startsWith('smash') ? 1.3 : 1;
-    const kb = pctFactor * (attackType === 'domain' ? .18 : attackType === 'riftfinish' ? 2.5 : attackType === 'ultimate' ? 3.1 : attackType === 'special'||clashFinish ? 1.9 : 1) * smashFactor * rage * (this.passive === 'titanArmor' ? 0.72 : 1);
+    const kb = pctFactor * (attackType === 'orbital' ? 2.6 : attackType === 'domain' ? .18 : attackType === 'riftfinish' ? 2.5 : attackType === 'ultimate' ? 3.1 : attackType === 'special'||clashFinish ? 1.9 : 1) * smashFactor * rage * (this.passive === 'titanArmor' ? 0.72 : 1);
     this.vx = dirAway * kb * 1150;
     this.vy = -kb * 680;
     this.stunTimer = 0.18 + this.damage * 0.0008;
@@ -4743,17 +4746,17 @@ class Fighter {
   }
 
   useRangedDomain(enemies) {
-    if (!this.ultReady || this.dead || !this.visible || this.isRemote || this.riftSilenceTimer>0 || window.swOnline || domainClash) return false;
+    if (!this.ultReady || this.dead || !this.visible || this.isRemote || this.riftSilenceTimer>0 || domainClash) return false;
+    if(window.swOnline&&!window.swOnlineRiftReady?.())return false;
     this.ultReady=false;this.ultMeter=0;this.domainCastTimer=.9;
     const art=getRiftArt(this);this.castArtId=art.id;
     this.attackType='ultimate';this.attackTimer=.9;this.attackDuration=.9;
     this.attackCooldown=.6;this.specialCooldown=1.35;this.hasHitThisAttack=false;
     this.vx*=.2;
     if(art.apex){rangedDomains=[];this.invincible=true;this.invincibleTimer=Math.max(this.invincibleTimer||0,.25);}
-    const opposing=rangedDomains.find(field=>field.owner!==this && field.life>0 && !field.owner.dead && Math.hypot(field.x-this.cx,field.y-this.cy)<field.radius+420);
-    if(opposing && domainClashCooldown<=0){beginDomainClash(this,opposing.owner);return true;}
     if(rangedDomains.length>=4)rangedDomains.shift();
     rangedDomains.push({owner:this,art,x:this.cx,y:this.cy,radius:25,age:0,life:art.duration,tick:art.interval,pulseAge:0,stocks:this.stocks});
+    if(window.swOnline)window.swOnlineSendRift?.(this,art);
     playAttackWhoosh('ultimate');playCombatImpact(art.apex?1.3:.8,true);
     spawnImpactRing(this.cx,this.cy,art.color,{maxRadius:180,lineWidth:4,life:.55});
     spawnAttackClash(this.cx,this.cy,true,false);
@@ -5210,6 +5213,15 @@ function activateEquippedPower(player, enemies) {
   };
   let color = '#8ffcff';
   switch (power.id) {
+    case 'orbitalstrike': {
+      const target=rangeTarget(1400);
+      if(!target){spawnPopup(player.cx,player.cy-65,'NO RIVAL IN RANGE',{color:'#ffe777',size:18,vy:-35,life:.65});return false;}
+      color='#a4f5ff';
+      if(orbitalStrikes.length>=3){spawnPopup(player.cx,player.cy-65,'CANNON ALREADY FIRING',{color,size:18,life:.65});return false;}
+      orbitalStrikes.push({owner:player,stocks:player.stocks,stage:currentStageIdx,target,targetStocks:target.stocks,x:target.cx,y:target.cy,age:0,fired:false});
+      playAttackWhoosh('ultimate');
+      break;
+    }
     case 'thunderbolt': {
       const target = rangeTarget(560);
       if (!target) { spawnPopup(player.cx, player.cy-65, 'NO RIVAL IN RANGE', { color:'#ffe777', size:18, vy:-35, life:.65 }); return false; }
@@ -5367,6 +5379,52 @@ function drawStickLimb(ctx, baseX, baseY, upperAngle, lowerAngle, upperLen, lowe
 }
 
 // Jagged spike burst for hit impacts — the classic stickman-fighter "star" flash.
+function updateOrbitalStrikes(dt,enemies){
+  for(let i=orbitalStrikes.length-1;i>=0;i--){
+    const strike=orbitalStrikes[i],owner=strike.owner;
+    if(window.swOnline||owner.dead||!owner.visible||owner.stocks!==strike.stocks||strike.stage!==currentStageIdx){orbitalStrikes.splice(i,1);continue;}
+    strike.age+=dt;
+    if(strike.age<.6&&strike.target&&!strike.target.dead&&strike.target.visible&&strike.target.stocks===strike.targetStocks){strike.x=strike.target.cx;strike.y=strike.target.cy;}
+    if(!strike.fired&&strike.age>=.95){
+      strike.fired=true;
+      for(const target of enemies){
+        if(target===owner||target.dead||!target.visible||target.respawnTimer>0)continue;
+        if(Math.hypot((target.cx-strike.x)/280,(target.cy-strike.y)/210)<=1)target.hit('orbital',owner);
+      }
+      spawnImpactRing(strike.x,strike.y,'#a4f5ff',{maxRadius:295,lineWidth:9,life:.55});
+      spawnImpactRing(strike.x,strike.y,'#bb8cff',{maxRadius:210,lineWidth:4,life:.45});
+      spawnParticles(strike.x,strike.y,['#a4f5ff','#bb8cff','#fff6dc'],combatFxQuality<.65?16:32);
+      camera.shake=Math.max(camera.shake,14);playCombatImpact(1.6,true);
+    }
+    if(strike.age>=1.7)orbitalStrikes.splice(i,1);
+  }
+}
+function drawOrbitalStrikes(){
+  const s=scale(),reduced=combatMotionPreference.matches;
+  for(const strike of orbitalStrikes){
+    const x=sx(strike.x),y=sy(strike.y),age=strike.age,top=sy(Math.max(15,strike.y-650));
+    ctx.save();ctx.shadowBlur=0;ctx.translate(x,y);
+    if(!strike.fired){
+      const locked=age>=.6,r=(48+(1-Math.min(1,age/.6))*60)*s;
+      ctx.strokeStyle=locked?'#ffe5a1':'#a4f5ff';ctx.lineWidth=2*s;ctx.globalAlpha=.85;
+      ctx.save();ctx.rotate(reduced?0:age*1.8);ctx.setLineDash([12*s,8*s]);ctx.beginPath();ctx.ellipse(0,25*s,r,r*.35,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+      ctx.beginPath();ctx.moveTo(-r-12*s,25*s);ctx.lineTo(-r+10*s,25*s);ctx.moveTo(r-10*s,25*s);ctx.lineTo(r+12*s,25*s);ctx.moveTo(0,25*s-r*.5);ctx.lineTo(0,25*s+r*.5);ctx.stroke();
+      ctx.font='bold '+12*s+'px Rajdhani,Arial,sans-serif';ctx.fillStyle=locked?'#ffe5a1':'#d8faff';ctx.textAlign='center';ctx.fillText(locked?'TARGET LOCKED':'ORBITAL TARGETING',0,-65*s);
+      ctx.globalAlpha=.3;ctx.lineWidth=s;ctx.beginPath();ctx.moveTo(0,top-y+30*s);ctx.lineTo(0,0);ctx.stroke();
+    }else{
+      const phase=Math.min(1,(age-.95)/.75),fade=1-phase,width=(reduced?33:24+Math.sin(Math.min(1,phase*5)*Math.PI)*20)*s;
+      const beam=ctx.createLinearGradient(-width,0,width,0);beam.addColorStop(0,'#8b61ff00');beam.addColorStop(.25,'#9678ff80');beam.addColorStop(.43,'#8df4ff');beam.addColorStop(.5,'#ffffff');beam.addColorStop(.57,'#8df4ff');beam.addColorStop(.75,'#9678ff80');beam.addColorStop(1,'#8b61ff00');
+      ctx.globalAlpha=fade;ctx.fillStyle=beam;ctx.fillRect(-width,top-y,width*2,y-top+30*s);
+      ctx.strokeStyle='#eaffff';ctx.lineWidth=2*s;ctx.beginPath();ctx.moveTo(-width*.4,top-y);ctx.lineTo(-width*.4,0);ctx.moveTo(width*.4,top-y);ctx.lineTo(width*.4,0);ctx.stroke();
+      ctx.strokeStyle='#b8faff';ctx.lineWidth=3*s;ctx.beginPath();ctx.ellipse(0,25*s,(40+phase*240)*s,(10+phase*65)*s,0,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.translate(0,top-y);ctx.globalAlpha=strike.fired?Math.max(0,1-(age-.95)/.75):Math.min(1,age/.2);
+    ctx.fillStyle='#302343';ctx.strokeStyle='#c9c1ee';ctx.lineWidth=2*s;
+    ctx.beginPath();ctx.moveTo(-34*s,-10*s);ctx.lineTo(-19*s,-26*s);ctx.lineTo(19*s,-26*s);ctx.lineTo(34*s,-10*s);ctx.lineTo(13*s,8*s);ctx.lineTo(-13*s,8*s);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#a4f5ff';ctx.fillRect(-8*s,-9*s,16*s,19*s);
+    ctx.strokeStyle='#9270cc';ctx.beginPath();ctx.ellipse(0,-8*s,53*s,14*s,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+  }
+}
 function drawImpactSpikes(ctx, x, y, color, alpha, s, dir) {
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -5669,7 +5727,8 @@ function resetDomainClash() {
   document.getElementById('domainClashHud')?.setAttribute('hidden','');
 }
 function beginDomainClash(a, b) {
-  if (domainClash || a.isRemote || b.isRemote) return;
+  if (domainClash || (!window.swOnline&&(a.isRemote||b.isRemote))) return;
+  if(window.swOnline&&!window.swOnlineRiftAuthority?.())return;
   if(rangedDomains.some(field=>field.art?.apex&&field.life>0&&(field.owner===a||field.owner===b)))return;
   const castArts=new Map([a,b].map(f=>[f,rangedDomains.find(field=>field.owner===f)?.art||getRiftArt(f)]));
   rangedDomains=rangedDomains.filter(field=>field.owner!==a&&field.owner!==b);
@@ -5690,6 +5749,7 @@ function beginDomainClash(a, b) {
   if(hud){hud.hidden=false;hud.querySelector('[data-domain-name="0"]').textContent=pair[0].isPlayer?'YOU':pair[0].name;
     hud.querySelector('[data-domain-name="1"]').textContent=pair[1].isPlayer?'YOU':pair[1].name;}
   paintDomainClashHud();
+  if(window.swOnline)window.swOnlinePublishClash?.('begin',domainClash);
     showAnnouncer('RIFT COLLISION!', '#dab9ff');
 }
 function recordDomainClashHit(defender, attacker) {
@@ -5697,6 +5757,7 @@ function recordDomainClashHit(defender, attacker) {
   if(!clash)return false;
   const index=clash.fighters.indexOf(attacker);
   if(index<0||clash.fighters[1-index]!==defender)return false;
+  if(window.swOnline&&!window.swOnlineRiftHost?.())return true;
   if(clash.hitLocks[index]<=0 && clash.pendingWinner===null){
     clash.hitLocks[index]=.16;
     clash.scores[index]=Math.min(100,clash.scores[index]+6.25);
@@ -5704,6 +5765,7 @@ function recordDomainClashHit(defender, attacker) {
     spawnAttackClash((attacker.cx+defender.cx)/2,(attacker.cy+defender.cy)/2,false);
     if(clash.scores[index]>=100)clash.pendingWinner=index;
     paintDomainClashHud();
+    if(window.swOnline)window.swOnlinePublishClash?.('state',clash);
   }
   // During the contest, caster hits earn influence instead of stun-locking a rival.
   return true;
@@ -5724,6 +5786,8 @@ function paintDomainClashHud() {
 }
 function finishDomainClash(index) {
   const clash=domainClash;if(!clash)return;
+  if(window.swOnline&&!window.swOnlineRiftAuthority?.())return;
+  if(window.swOnline)window.swOnlinePublishClash?.('end',clash,index);
   resetDomainClash();domainClashCooldown=8;
   const [a,b]=clash.fighters;
   riftCollisionOutro={x:(a.cx+b.cx)/2,y:(a.cy+b.cy)/2+30,age:0,color:clash.colors?.[index??0]||'#dab9ff',realm:index===null?null:clash.realms?.[index]};
@@ -5732,7 +5796,7 @@ function finishDomainClash(index) {
   if(index===null){showAnnouncer('RIFT STALEMATE!','#e6d5ff');return;}
   const winner=clash.fighters[index],loser=clash.fighters[1-index];
   showAnnouncer((winner.isPlayer?'YOU':winner.name)+' WON THE RIFT!',winner.isPlayer?'#c6a2ff':'#ffcf87');
-  if(!loser.dead&&loser.visible&&!winner.dead){
+  if(!loser.dead&&loser.visible&&!winner.dead&&(!window.swOnline||!loser.isRemote)){
     loser.invincible=false;loser.invincibleTimer=0;
     loser.hit('riftclash',winner);
   }
@@ -5742,12 +5806,18 @@ function updateDomainClash(dt) {
   domainClashCooldown=Math.max(0,domainClashCooldown-dt);
   const clash=domainClash;if(!clash)return;
   if(clash.fighters.some((f,i)=>f.dead||!f.visible||f.stocks!==clash.stocks[i])){
+    if(window.swOnline)window.swOnlinePublishClash?.('cancel',clash);
     resetDomainClash();domainClashCooldown=8;return;
   }
   clash.age+=dt;clash.time=Math.max(0,clash.time-dt);
   clash.pulse=Math.max(0,(clash.pulse||0)-dt*4);
   clash.visualLead=((clash.visualLead||0)+((clash.scores[0]-clash.scores[1])/100-(clash.visualLead||0))*Math.min(1,dt*8));
   clash.hitLocks=clash.hitLocks.map(value=>Math.max(0,value-dt));
+  if(window.swOnline){
+    if(!window.swOnlineRiftHost?.()){paintDomainClashHud();return;}
+    clash.netClock=(clash.netClock||0)+dt;
+    if(clash.netClock>=.25){clash.netClock=0;window.swOnlinePublishClash?.('state',clash);}
+  }
   if(clash.pendingWinner!==null){finishDomainClash(clash.pendingWinner);return;}
   if(clash.time<=0){finishDomainClash(clash.scores[0]===clash.scores[1]?null:clash.scores[0]>clash.scores[1]?0:1);return;}
   paintDomainClashHud();
@@ -7318,6 +7388,7 @@ function normalizeRiftLoadout(){
 
 
 function getRiftArt(fighter){
+  if(fighter?.isRemote)return RIFT_ARTS.find(art=>art.id===fighter.netRiftArt)||RIFT_ARTS.find(art=>art.id===RIFT_STARTER_ID);
   if(!fighter?.isPlayer){const pool=RIFT_ARTS.filter(art=>!art.playerOnly);return pool[Math.abs(fighter?.id||0)%pool.length];}
   const id=equipped.riftArt||RIFT_STARTER_ID;
   return RIFT_ARTS.find(art=>art.id===id&&(art.price===0||ownedItems.riftArts?.includes(id)))||RIFT_ARTS.find(art=>art.id===RIFT_STARTER_ID);
@@ -7374,7 +7445,7 @@ function riftArtEmblem(art){
   return '<svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="'+art.color+'" stroke-width="2"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="39" stroke-dasharray="3 6"/><path d="'+path+'"/><circle cx="50" cy="50" r="10" fill="'+art.color+'" fill-opacity=".25"/></svg>';
 }
 function renderRiftArtShop(body){
-  body.innerHTML='<div class="rift-art-intro"><h2>RIFT ARTS</h2><p>Stronger Arts cost more. Start free with NOOBS Art.</p><small>Full ultimate meter · Offline only · PC: J + K · Touch: Punch + Kick</small></div><h3 class="rift-signature-heading">SIGNATURE ARTS</h3><div class="shop-grid" id="riftArtGrid"></div><details class="rift-more"><summary>Other Rift Arts (3)</summary><div class="shop-grid" id="riftMoreGrid"></div></details>';
+  body.innerHTML='<div class="rift-art-intro"><h2>RIFT ARTS</h2><p>Stronger Arts cost more. Start free with NOOBS Art.</p><small>Full ultimate meter · Offline + Multiplayer · PC: J + K · Touch: Punch + Kick</small></div><h3 class="rift-signature-heading">SIGNATURE ARTS</h3><div class="shop-grid" id="riftArtGrid"></div><details class="rift-more"><summary>Other Rift Arts (3)</summary><div class="shop-grid" id="riftMoreGrid"></div></details>';
   normalizeRiftLoadout();
   const grid=body.querySelector('#riftArtGrid');
   const moreGrid=body.querySelector('#riftMoreGrid'),more=body.querySelector('.rift-more');
@@ -7731,6 +7802,7 @@ const POWERUPS = [
 ];
 
 const POWERS = [
+  { id:'orbitalstrike', name:'Orbital Strike Cannon', price:35000, icon:'🛰️', rarity:'legendary', desc:'Track a rival, lock the target point, then fire a devastating orbital beam. 75 base damage in a larger blast area with heavier knockback. 18-second cooldown.', cooldown:18 },
   { id:'none', name:'No Power', price:0, icon:'🚫', rarity:'common', desc:'Unequip your battle power.', cooldown:0 },
   { id:'thunderbolt', name:'Thunderbolt', price:1800, icon:'⚡', rarity:'epic', desc:'Strike the nearest rival within 560 range. A clean hit briefly stuns them for 0.8 seconds.', cooldown:18 },
   { id:'gravitywell', name:'Gravity Well', price:1600, icon:'🌀', rarity:'rare', desc:'Drag every rival toward you, then launch them into a brief stumble.', cooldown:10 },
@@ -9693,6 +9765,7 @@ setInterval(() => {
 
 // ─── GAME INIT ────────────────────────────────────────────────────────────────
 function startGame() {
+  orbitalStrikes=[];
   lastArenaSnapshot=-Infinity;
   rangedDomains=[];
   resetDomainClash();domainClashCooldown=0;
@@ -9762,6 +9835,7 @@ function startGame() {
 }
 
 function goToMenu() {
+  orbitalStrikes=[];
   rangedDomains=[];
   resetDomainClash();
   if (window.swOnlineLeave) window.swOnlineLeave();
@@ -9990,7 +10064,8 @@ function gameLoop(timestamp) {
   updateGuns(dt);
   fighters.forEach(f => f.update(dt, fighters));
   updateDomainClash(dt);
-  updateRangedDomains(dt,fighters);
+  updateRangedDomains(dt,window.swOnline?fighters.filter(f=>f.isPlayer):fighters);
+  updateOrbitalStrikes(dt,fighters);
   updateProjectiles(dt, fighters);
   updateParticles(effectsDt);
   updateImpactRings(effectsDt);
@@ -10033,7 +10108,7 @@ function drawMatchFrame() {
     ctx.save();
     if(zoomAmount>.001){const x=canvas._logicalW/2,y=canvas._logicalH/2;ctx.translate(x,y);ctx.scale(1+zoomAmount,1+zoomAmount);ctx.translate(-x,-y);}
     drawStage();
-    drawDomainClash();drawRangedDomains();drawGuns();
+    drawDomainClash();drawRangedDomains();drawOrbitalStrikes();drawGuns();
     drawParticles();drawImpactRings();drawProjectiles();
     fighters.forEach(f=>f.draw(ctx));drawRiftFronts();drawAttackClashes();
     fighters.forEach(f=>f.drawNoobSpeech(ctx));
@@ -12789,7 +12864,7 @@ by('npPass').onclick=()=>setTab(false);by('npCodes').onclick=()=>setTab(true);by
 /* ================= ONLINE 1v1 ================= */
 let myPid=null,inboxCh=null,online=null,onSel=null,onRows=[],pendingInvite=null,netTimer=null;
 const RTC_CFG={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
-const NET_FIELDS=['x','y','vx','vy','facing','grounded','stocks','damage','attackTimer','attackType','attackDuration','blocking','blockTimer','airDodging','airDodgeTimer','visible','dead','respawnTimer','hitFlash','stunTimer','awakeningTime','ultFlashTimer','counterActive','counterTimer','fastFalling','invincible','invincibleTimer','jumps','tumbleAngle','tumbleSpin','hitLean','ultReady','ultMeter'];
+const NET_FIELDS=['x','y','vx','vy','facing','grounded','stocks','damage','attackTimer','attackType','attackDuration','blocking','blockTimer','airDodging','airDodgeTimer','visible','dead','respawnTimer','hitFlash','stunTimer','awakeningTime','ultFlashTimer','counterActive','counterTimer','fastFalling','invincible','invincibleTimer','jumps','tumbleAngle','tumbleSpin','hitLean','ultReady','ultMeter','domainCastTimer','castArtId'];
 const HIT_TYPES=['punch','kick','smashForward','smashUp','smashDown','special','ultimate','dashhit','projectile'];
 const myName=()=>(typeof playerUsername==='string'&&playerUsername.trim())||'Player';
 const setOnStatus=t=>{const e=by('onStatus');if(e)e.textContent=t;};
@@ -12824,7 +12899,7 @@ function sendState(packet){
 }
 function startSession(role,room,opp){online={role,room,opp,iceQ:[],remoteSet:false,rt:0,joined:false,started:false,over:false,gotState:false,restoreStage:currentStageIdx,lastRx:performance.now()};
 online.mch=sb.channel('match:'+room,{config:{broadcast:{self:false}}}).on('broadcast',{event:'m'},m=>onSig(m.payload)).on('broadcast',{event:'g'},m=>onGame(m.payload)).subscribe(st=>{if(st==='SUBSCRIBED'&&online&&online.role==='guest'&&!online.joinSent){online.joinSent=true;sig({t:'join'});startHandshake();}});}
-function endSession(msg){const o=online;if(o){clearInterval(o.hsTimer);clearTimeout(o.inviteTimer);try{o.pc&&o.pc.close();}catch(e){}try{o.mch&&sb&&sb.removeChannel(o.mch);}catch(e){}if(o.started){try{currentStageIdx=o.restoreStage;}catch(e){}}}
+function endSession(msg){rangedDomains=[];resetDomainClash();const o=online;if(o){clearInterval(o.hsTimer);clearTimeout(o.inviteTimer);try{o.pc&&o.pc.close();}catch(e){}try{o.mch&&sb&&sb.removeChannel(o.mch);}catch(e){}if(o.started){try{currentStageIdx=o.restoreStage;}catch(e){}}}
 online=null;window.swOnline=false;clearInterval(netTimer);window._swTx=window._swTx&&window._swTxKeep?window._swTx:null;showOverlay('',false);by('onLeaveBtn').classList.remove('on');
 ['rematchBtn','goShopBtn','goCoinsEarned'].forEach(i=>{const e=by(i);if(e)e.style.display='';});
 if(msg){setOnStatus(msg);showAdminBroadcast(msg,'Multiplayer');}else if(myPid)setOnStatus('🟢 Online as '+myName());by('onInviteBtn').disabled=!(onSel&&onSel.online&&myPid);}
@@ -12852,14 +12927,73 @@ if(m.t==='answer'&&o.role==='host'){await o.pc.setRemoteDescription(m.d);o.remot
 if(m.t==='ice'){if(o.pc&&o.remoteSet)await o.pc.addIceCandidate(m.c).catch(()=>{});else o.iceQ.push(m.c);}
 }catch(e){console.warn('signal error',e);}}
 function startHandshake(){const o=online;if(!o||o.hsTimer)return;o.t0=performance.now();
-const hello=()=>{let ch=null,col=null,title=null;try{ch=getChar().id;}catch(e){}try{col=getEquippedSkinColor();}catch(e){}try{const t=getTitle(equippedTitle)||getTitle('none');if(t&&t.id!=='none')title={id:String(t.id).slice(0,48),name:String(t.name||'').slice(0,28),icon:String(t.icon||'').slice(0,8),color:/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:'#ffffff'};}catch(e){}return {t:'hello',host:o.role==='host',name:myName(),char:ch,color:col,skin:(equipped&&equipped.skin)||'default',title,cape:(equipped&&equipped.cape)||'none',stage:currentStageIdx<BUILTIN_STAGE_COUNT?currentStageIdx:0};};
+if(window.SWAccount?.getRiftLoadout)window.SWAccount.getRiftLoadout().then(data=>{if(online===o)o.cloudRiftLoadout=data;}).catch(()=>{});
+const hello=()=>{let ch=null,col=null,title=null;try{ch=getChar().id;}catch(e){}try{col=getEquippedSkinColor();}catch(e){}try{const t=getTitle(equippedTitle)||getTitle('none');if(t&&t.id!=='none')title={id:String(t.id).slice(0,48),name:String(t.name||'').slice(0,28),icon:String(t.icon||'').slice(0,8),color:/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:'#ffffff'};}catch(e){}return {t:'hello',host:o.role==='host',name:myName(),char:ch,color:col,skin:(equipped&&equipped.skin)||'default',title,cape:(equipped&&equipped.cape)||'none',riftProtocol:1,riftArt:getRiftArt({isPlayer:true}).id,riftOwned:[...new Set([RIFT_STARTER_ID,...(ownedItems.riftArts||[]),...(o.cloudRiftLoadout?.owned||[])])].filter(id=>RIFT_ARTS.some(a=>a.id===id)),stage:currentStageIdx<BUILTIN_STAGE_COUNT?currentStageIdx:0};};
 o.hsTimer=setInterval(()=>{if(online!==o||o.gotState||o.over){clearInterval(o.hsTimer);return;}if(performance.now()-o.t0>20000){clearInterval(o.hsTimer);endSession('Could not connect to '+o.opp.name+'.');return;}sendCtl(hello());},600);}
 function onGame(m){const o=online;if(!o||!m)return;o.lastRx=performance.now();
 if(m.t==='hello'){o.oppInfo=m;if(!o.started&&(o.role==='host'||m.host))startOnlineMatch();}
 else if(m.t==='s'){queueNetState(o,m);}
-else if(m.t==='hit'){if(o.started&&!o.over&&HIT_TYPES.includes(m.type)){const me=fighters[0],pu=fighters[1];if(me&&pu&&!me.dead&&me.visible)me.hit(m.type,pu);}}
+else if(m.t==='rift'){receiveOnlineRift(o,m);}
+else if(m.t==='riftClash'){receiveOnlineClash(o,m);}
+else if(m.t==='hit'){if(m.clash&&(!domainClash||m.clash!==o.clashId))return;if(o.started&&!o.over&&HIT_TYPES.includes(m.type)){const me=fighters[0],pu=fighters[1];if(me&&pu&&!me.dead&&me.visible)me.hit(m.type,pu);}}
 else if(m.t==='proj'){if(o.started&&!o.over&&fighters[1])projectiles.push({x:m.x,y:m.y,vx:m.vx,vy:m.vy||0,dir:m.dir,owner:fighters[1],life:m.life,w:m.w,h:m.h,color:m.color,isBullet:!!m.isBullet,visual:true});}
 else if(m.t==='end'){if(!o.over)finishOnline(m.res==='win'?'lose':m.res==='lose'?'win':'draw',m.why,true);}}
+const netRiftKey=f=>f.isRemote?(online.role==='host'?'guest':'host'):online.role;
+window.swOnlineRiftReady=()=>{
+  const ready=!!(online?.started&&!online.over&&online.oppInfo?.riftProtocol===1);
+  if(!ready)showAnnouncer('BOTH PLAYERS NEED THE LATEST VERSION','#d6b8ff');return ready;
+};
+window.swOnlineRiftHost=()=>online?.role==='host';
+window.swOnlineRiftAuthority=()=>online?.role==='host'||!!online?.applyingClash;
+window.swOnlineSendRift=(owner,art)=>{
+  const o=online;if(!o||o.over)return;
+  sendCtl({t:'rift',n:o.riftTx=(o.riftTx||0)+1,art:art.id,x:owner.cx,y:owner.cy,stocks:owner.stocks,ts:performance.now(),stateSeq:o.txSeq||0});
+};
+function receiveOnlineRift(o,m){
+  if(!o.started||o.over||o.oppInfo?.riftProtocol!==1||!Number.isSafeInteger(m.n)||m.n<1||m.n<=(o.riftRx||0))return;
+  const art=RIFT_ARTS.find(a=>a.id===m.art),owner=fighters[1];
+  if(!art||!owner||!Number.isFinite(m.x)||!Number.isFinite(m.y)||Math.abs(m.x)>STAGE_W+400||Math.abs(m.y)>STAGE_H+600)return;
+  if(!Number.isInteger(m.stocks)||m.stocks<1||m.stocks>5||m.stocks>owner.stocks)return;
+  const allowed=Array.isArray(o.oppInfo.riftOwned)?o.oppInfo.riftOwned:[RIFT_STARTER_ID];
+  if(art.id!==RIFT_STARTER_ID&&!allowed.includes(art.id))return;
+  o.riftRx=m.n;
+  const elapsed=Number.isFinite(m.ts)&&Number.isFinite(o.clockOffset)?Math.max(0,Math.min(art.duration,(performance.now()-o.clockOffset-m.ts)/1000)):0;
+  if(elapsed>=art.duration)return;
+  owner.stocks=m.stocks;owner.netRiftArt=art.id;owner.castArtId=art.id;owner.domainCastTimer=Math.max(0,.9-elapsed);
+  owner.ultReady=false;owner.ultMeter=0;
+  if(Number.isSafeInteger(m.stateSeq)){o.lastStateSeq=Math.max(o.lastStateSeq||0,m.stateSeq);o.fresh=false;}
+  if(art.apex)rangedDomains=[];
+  if(rangedDomains.length>=4)rangedDomains.shift();
+  rangedDomains.push({owner,art,x:m.x,y:m.y,radius:Math.min(art.radius,25+elapsed*600),age:elapsed,life:art.duration-elapsed,tick:art.interval,pulseAge:0,stocks:m.stocks});
+  playAttackWhoosh('ultimate');spawnAttackClash(m.x,m.y,true,false);
+}
+window.swOnlinePublishClash=(phase,clash,index)=>{
+  const o=online;if(!o||o.role!=='host'||o.applyingClash||o.over)return;
+  if(phase==='begin')o.clashId=(o.clashId||0)+1;
+  const scores={},arts={};clash.fighters.forEach((f,i)=>{scores[netRiftKey(f)]=clash.scores[i];arts[netRiftKey(f)]=clash.arts[i].id;});
+  sendCtl({t:'riftClash',phase,id:o.clashId,seq:o.clashSeq=(o.clashSeq||0)+1,scores,arts,time:clash.time,age:clash.age,winner:Number.isInteger(index)?netRiftKey(clash.fighters[index]):null});
+};
+function receiveOnlineClash(o,m){
+  if(o.role!=='guest'||!o.started||o.over||!Number.isSafeInteger(m.seq)||m.seq<=(o.clashRx||0)||!Number.isSafeInteger(m.id)||m.id<1)return;
+  if(m.id<=(o.finishedClashId||0)||!['begin','state','end','cancel'].includes(m.phase))return;
+  if(!m.scores||!['host','guest'].every(key=>Number.isFinite(m.scores[key])&&m.scores[key]>=0&&m.scores[key]<=100))return;
+  if(!Number.isFinite(m.time)||m.time<0||m.time>15||!Number.isFinite(m.age)||m.age<0||m.age>16)return;
+  if(m.winner!==null&&!['host','guest'].includes(m.winner))return;
+  o.clashRx=m.seq;o.applyingClash=true;
+  try{
+    if(m.phase==='cancel'){resetDomainClash();o.finishedClashId=m.id;return;}
+    if(!domainClash){
+      if(!fighters[0]||!fighters[1])return;
+      const remote=RIFT_ARTS.find(a=>a.id===m.arts?.host);if(remote)fighters[1].netRiftArt=remote.id;
+      beginDomainClash(fighters[0],fighters[1]);
+    }
+    const clash=domainClash;if(!clash)return;
+    o.clashId=m.id;
+    clash.fighters.forEach((f,i)=>{const value=m.scores[netRiftKey(f)];if(value>clash.scores[i]){clash.pulse=1;clash.lastHit=i;}clash.scores[i]=value;});
+    clash.time=m.time;clash.age=Math.max(clash.age,m.age);paintDomainClashHud();
+    if(m.phase==='end'){const index=m.winner===null?null:clash.fighters.findIndex(f=>netRiftKey(f)===m.winner);finishDomainClash(index);o.finishedClashId=m.id;}
+  }finally{o.applyingClash=false;}
+}
 function queueNetState(o,p){
   if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.vx)||!Number.isFinite(p.vy))return;
   if(Number.isSafeInteger(p.n)){
@@ -12920,8 +13054,9 @@ const oi=o.oppInfo||{};const savedCpu=cpuCount;currentStageIdx=(o.role==='host')
 try{startGame();}finally{cpuCount=savedCpu;}
 const me=fighters[0],old=fighters[1];const oc=CHARACTERS.find(c=>c.id===oi.char)||CHARACTERS[0];
 const pu=new Fighter(1,old.x,false,'easy',oc);pu.name=String(oi.name||o.opp.name||'Player').slice(0,16).toUpperCase();pu.color=(oi.color&&/^#[0-9a-f]{6}$/i.test(oi.color))?oi.color:(me.color==='#ff5566'?'#55aaff':'#ff5566');pu.skinId=String(oi.skin||'default').slice(0,48);pu.netTitle=oi.title&&oi.title.id&&oi.title.id!=='none'?{id:String(oi.title.id).slice(0,48),name:String(oi.title.name||'').slice(0,28),icon:String(oi.title.icon||'').slice(0,8),color:/^#[0-9a-f]{6}$/i.test(oi.title.color||'')?oi.title.color:'#ffffff'}:null;pu.equippedCape=oi.cape||'none';pu.facing=-1;pu.isRemote=true;
+pu.netRiftArt=RIFT_ARTS.some(a=>a.id===oi.riftArt)?oi.riftArt:RIFT_STARTER_ID;
 pu.handleAI=function(){};pu.checkBlastZone=function(){};
-const baseHit=Fighter.prototype.hit;pu.hit=function(type,attacker){if(this.dead||!this.visible||o.over)return;sendCtl({t:'hit',type});const sc=this.counterActive;this.counterActive=false;try{baseHit.call(this,type,attacker||fighters[0]);}catch(e){spawnParticles(this.cx,this.cy,'#ffffff',6);}this.counterActive=sc;};
+const baseHit=Fighter.prototype.hit;pu.hit=function(type,attacker){if(this.dead||!this.visible||o.over)return;sendCtl({t:'hit',type,clash:domainClash?o.clashId:null});const sc=this.counterActive;this.counterActive=false;try{baseHit.call(this,type,attacker||fighters[0]);}catch(e){spawnParticles(this.cx,this.cy,'#ffffff',6);}this.counterActive=sc;};
 const upd=Fighter.prototype.update;pu.update=function(dt,en){applyNet(this);const x=this.x,y=this.y;upd.call(this,dt,en);this.x=x;this.y=y;};
 fighters[1]=pu;if(o.role==='guest'){const lx=me.x;me.x=pu.x;pu.x=lx;me.facing=-1;pu.facing=1;}
 guns.length=0;gunSpawnTimer=1e9;try{meleeClock=1e9;meleeDrops=[];}catch(e){}
@@ -12934,7 +13069,7 @@ window.swOnlineCheck=function(){const o=online;if(!o||o.over||!o.started)return;
 if(me.dead&&op.dead)res='draw';else if(me.dead)res='lose';else if(op.dead)res='win';
 else if(stageTimer<=0){if(me.stocks!==op.stocks)res=me.stocks>op.stocks?'win':'lose';else if(Math.abs(me.damage-op.damage)<1)res='draw';else res=me.damage<op.damage?'win':'lose';}
 if(res)finishOnline(res);};
-function finishOnline(res,why,fromRemote){const o=online;if(!o||o.over)return;o.over=true;if(!fromRemote)sendCtl({t:'end',res,why});
+function finishOnline(res,why,fromRemote){const o=online;if(!o||o.over)return;rangedDomains=[];resetDomainClash();o.over=true;if(!fromRemote)sendCtl({t:'end',res,why});
 gameState='gameover';const me=fighters[0]||{},op=fighters[1]||{};
 const title=by('go-title');title.textContent=res==='win'?'YOU WIN!':res==='lose'?'YOU LOSE':'DRAW!';title.style.color=res==='win'?'#ffd700':res==='lose'?'#ff5566':'#ffffff';
 by('go-sub').textContent=why||('Online match vs '+o.opp.name);by('go-badge').textContent=res==='win'?'🏆':res==='lose'?'💀':'🤝';
@@ -13374,13 +13509,13 @@ const phone=()=>document.body.classList.contains('is-phone')||document.body.clas
 const pcSteps=[
  {title:'Move and jump',copy:'Learn to move around the arena and get above your opponent.',rows:[['A / D or ← / →','Move left and right'],['W / SPACE / ↑','Jump; press again in the air for a double jump'],['S / ↓','Fast-fall while airborne']],tip:'Stay on the platforms and watch your position near the edge.'},
  {title:'Attack and defend',copy:'Use a mix of attacks, and block when your opponent swings. Direction plus K makes a stronger Smash attack while grounded.',rows:[['J','Punch'],['K','Kick'],['W / SPACE / ↑ + K','Up Smash'],['S / ↓ + K','Down Smash'],['A / D / ← / → + K','Forward Smash'],['SHIFT','Hold to block on the ground; tap in the air to dodge']],tip:'Smash attacks hit harder if they land.'},
-  {title:'Use your powers',copy:'Every fighter has a unique special move. Build your ultimate meter by fighting, and equip a battle power in the shop.',rows:[['L','Use your fighter’s special move; use your ultimate when it is ready'],['J + K','With a full ultimate meter: cast your equipped Rift Art (offline)'],['Q','Activate Awakening when available'],['I','Use your equipped battle power']],tip:'Battle powers recharge after use. Try different fighters to discover their special moves.'},
+  {title:'Use your powers',copy:'Every fighter has a unique special move. Build your ultimate meter by fighting, and equip a battle power in the shop.',rows:[['L','Use your fighter’s special move; use your ultimate when it is ready'],['J + K','With a full ultimate meter: cast your equipped Rift Art'],['Q','Activate Awakening when available'],['I','Use your equipped battle power']],tip:'Battle powers recharge after use. Try different fighters to discover their special moves.'},
  {title:'Ready to fight?',copy:'Pick a fighter and stage, then choose Match for a CPU battle or Career to play through the campaign.',rows:[['TIP','Start on Easy if you are new. You can change the difficulty any time.']],tip:'You can open the controls again from the menu’s How to Play button.'}
 ];
 const phoneSteps=[
  {title:'Move and jump',copy:'Use the on-screen controls to move around and reach higher platforms.',rows:[['JOYSTICK','Move left and right'],['JUMP','Tap to jump; tap again in the air for a double jump']],tip:'Hold the joystick toward the arena to stay on the platforms.'},
  {title:'Attack and defend',copy:'The action buttons sit on the right side of your screen. Combine movement with Kick for a Smash attack.',rows:[['PUNCH','Quick close-range attack'],['KICK','Kick; combine with a direction for a Smash attack'],['JUMP + KICK','Up Smash'],['BLOCK','Defend against attacks']],tip:'Move the joystick left/right or down while tapping Kick to aim your Smash.'},
-  {title:'Use your powers',copy:'Each fighter has a unique special. Build your ultimate meter and equip a battle power in the shop.',rows:[['SPECIAL','Use your fighter’s special move; use your ultimate when ready'],['PUNCH + KICK','Hold both together with a full ultimate meter for your equipped Rift Art (offline)'],['AWAKEN','Tap the purple button when Awakening is available'],['POWER','Tap the ⚡ Power button for your equipped power']],tip:'Battle powers recharge after use. Try different fighters to discover their special moves.'},
+  {title:'Use your powers',copy:'Each fighter has a unique special. Build your ultimate meter and equip a battle power in the shop.',rows:[['SPECIAL','Use your fighter’s special move; use your ultimate when ready'],['PUNCH + KICK','Hold both together with a full ultimate meter for your equipped Rift Art'],['AWAKEN','Tap the purple button when Awakening is available'],['POWER','Tap the ⚡ Power button for your equipped power']],tip:'Battle powers recharge after use. Try different fighters to discover their special moves.'},
  {title:'Ready to fight?',copy:'Pick a fighter and stage, then choose Match for a CPU battle or Career to play through the campaign.',rows:[['TIP','Start on Easy if you are new. You can change the difficulty any time.']],tip:'Hold the joystick and tap attack buttons together for moving attacks.'}
 ];
 let step=0,steps=pcSteps;
