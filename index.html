@@ -3,7 +3,7 @@
 <head>
 
 <!-- ============================================================ -->
-<!-- SUPABASE SETTINGS  (search this file for: SW_SUPABASE_KEY)   -->
+<!-- PUBLIC SUPABASE SETTINGS: publishable/anon keys only. Never put secret or service-role keys in this file. -->
 <!-- Replace PASTE_PUBLISHABLE_KEY_HERE with your publishable key -->
 <!-- ============================================================ -->
 <script>
@@ -3042,6 +3042,10 @@ body.is-phone #hud{padding:max(8px,env(safe-area-inset-top)) 8px 0;gap:5px}body.
   <div class="profile-body">
     <div class="profile-avatar-wrap" id="profileAvatar">🥋</div>
     <input class="profile-name-input" id="profileNameInput" maxlength="14" value="Player">
+    <div style="max-width:460px;width:100%;margin:8px 0;text-align:center">
+      <small style="display:block;color:#bca7d4;font-weight:800;letter-spacing:1px">PLAYER ID</small>
+      <code id="profilePlayerId" style="display:block;padding:6px;color:#eee1ff;font-size:12px;overflow-wrap:anywhere;user-select:text;cursor:text">Sign in to view your ID</code>
+    </div>
     <button type="button" id="profileSwitchAccountBtn" class="profile-delete-btn" style="margin-top:10px;border-color:#bd8aff;color:#f1dcff;background:linear-gradient(120deg,#45216d,#231137)">SWITCH PLAYER PROFILE</button>
     <button type="button" id="profileChangePwBtn" class="profile-delete-btn" style="margin-top:8px;border-color:#7dffb0;color:#dcffe9;background:linear-gradient(120deg,#12633a,#0a2f1c)">CHANGE PASSWORD</button>
     <small id="account-sync-status" style="display:block;margin:8px 0;color:#a9ffc9;font-weight:800">Connecting to cloud…</small>
@@ -9439,7 +9443,21 @@ function updateTrophyUI() {
 }
 
 // ─── ADMIN PANEL ──────────────────────────────────────────────────────────────
-const ADMIN_PASSWORD = 'ZAYN2015';
+// These verifiers hide readable shortcuts; client code is never a permission boundary.
+const SW_LOCAL_PASSWORDS = {"admin":{"salt":"2d102f48a049bf43051438a91cf3aa3e","hash":"27026164066e3aa5a5df002dab6352e1be215645931ae5d3c23c49265f3c3efc"},"owner":{"salt":"51849291eb6c83455a57bc6b26b0b326","hash":"4a5c074ee3767c8756e020c8b29ae9e2b19f6489d0f2486e7a3f2a85984356b7"},"ban":{"salt":"a0b372d54435a12ca488cee3f10225b6","hash":"7a884ba7526b806887229b0ce72317bd17a66c09e82af38772b70e4bc14e8c9a"}};
+async function verifyLocalPassword(value, kind) {
+  const record = SW_LOCAL_PASSWORDS[kind];
+  if (!record || typeof value !== 'string' || value.length > 128) return false;
+  if (!globalThis.crypto?.subtle) throw new Error('Secure password checks need HTTPS or a supported local browser.');
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(value), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt:new TextEncoder().encode(record.salt), iterations:600000}, key, 256);
+  const expected = record.hash.match(/../g).map(hex => parseInt(hex, 16));
+  const actual = new Uint8Array(bits);
+  let difference = actual.length ^ expected.length;
+  for (let i=0;i<actual.length;i++) difference |= actual[i] ^ expected[i];
+  return difference === 0;
+}
+let adminLoginChecking = false;
 const adminSaveKey='stickman_admin_verified_v1';
 let adminUnlocked=savedAdminFlag;try{adminUnlocked=adminUnlocked||localStorage.getItem(adminSaveKey)==='yes';if(adminUnlocked)localStorage.setItem(adminSaveKey,'yes');}catch(e){}
 function restoreAdminUnlock(){
@@ -9464,9 +9482,18 @@ function openAdminLogin() {
 function closeAdminLogin() {
   document.getElementById('admin-login-screen').classList.remove('active');
 }
-function tryAdminLogin() {
-  const val = document.getElementById('adminPasswordInput').value;
-  if (val === ADMIN_PASSWORD) {
+async function tryAdminLogin() {
+  if (adminLoginChecking) return;
+  const input = document.getElementById('adminPasswordInput'), button = document.getElementById('adminLoginSubmit');
+  const error = document.getElementById('adminLoginError');
+  let val = input.value;
+  input.value = '';
+  adminLoginChecking = true;
+  button.disabled = true;
+  error.style.display = 'none';
+  try {
+  if (await verifyLocalPassword(val, 'admin')) {
+    if (!document.getElementById('admin-login-screen').classList.contains('active')) return;
     adminUnlocked = true;
     try{localStorage.setItem(adminSaveKey,'yes');}catch(e){}
     saveShop();
@@ -9478,11 +9505,21 @@ function tryAdminLogin() {
     openAdminPanel();
     showAnnouncer('OVERLORD UNLOCKED!', '#ff0055');
   } else {
-    document.getElementById('adminLoginError').style.display = 'block';
+    error.textContent = 'Incorrect password';
+    error.style.display = 'block';
+  }
+  } catch (e) {
+    error.textContent = e.message || 'Could not verify the password. Please retry.';
+    error.style.display = 'block';
+  } finally {
+    val = '';
+    adminLoginChecking = false;
+    button.disabled = false;
   }
 }
 let ownerTitleSequence = '';
 let ownerTitleLastKey = 0;
+let ownerTitleCheckTimer = 0;
 function openAdminPanel() {
   if(!restoreAdminUnlock())return;
   ownerTitleSequence = '';
@@ -9495,6 +9532,7 @@ function openAdminPanel() {
 }
 function closeAdminPanel() {
   ownerTitleSequence = '';
+  window.swClearAdminCredential?.();
   document.getElementById('admin-panel-screen').classList.remove('active');
 }
 // Cosmetic shortcut only: this title never grants account or moderation permissions.
@@ -9515,16 +9553,25 @@ document.addEventListener('keydown', event => {
   const now = performance.now();
   if (now - ownerTitleLastKey > 5000) ownerTitleSequence = '';
   ownerTitleLastKey = now;
-  const code = 'Anilkapoor2!!';
-  ownerTitleSequence = (ownerTitleSequence + event.key).slice(-code.length);
-  if (ownerTitleSequence !== code) return;
-  ownerTitleSequence = '';
-  unlockTitle('owner', false);
-  equippedTitle = 'owner';
-  saveShop();
-  renderProfile();
-  document.getElementById('adminStatusMsg').textContent = '👑 OWNER title unlocked and equipped!';
-  showReward('👑', 'OWNER title equipped!');
+  ownerTitleSequence = (ownerTitleSequence + event.key).slice(-12);
+  clearTimeout(ownerTitleCheckTimer);
+  if (ownerTitleSequence.length !== 12) return;
+  const candidate = ownerTitleSequence;
+  ownerTitleCheckTimer = setTimeout(async () => {
+    try {
+      const valid = await verifyLocalPassword(candidate, 'owner');
+      if (!valid || candidate !== ownerTitleSequence || !adminUnlocked || !document.getElementById('admin-panel-screen').classList.contains('active')) return;
+      ownerTitleSequence = '';
+      unlockTitle('owner', false);
+      equippedTitle = 'owner';
+      saveShop();
+      renderProfile();
+      document.getElementById('adminStatusMsg').textContent = '👑 OWNER title unlocked and equipped!';
+      showReward('👑', 'OWNER title equipped!');
+    } catch (e) {
+      document.getElementById('adminStatusMsg').textContent = e.message || 'Could not verify the title shortcut.';
+    }
+  }, 180);
 }, true);
 window.addEventListener('blur', () => { ownerTitleSequence = ''; });
 function adminGiveCoins() {
@@ -9705,6 +9752,7 @@ function closeProfile() {
 }
 
 function renderProfile() {
+  renderProfilePlayerId();
   const rankIdx = getTrophyRank(trophies);
   document.getElementById('profileAvatar').style.background =
     `radial-gradient(circle at 35% 30%, ${getEquippedSkinColor()}, ${shadeColor(getEquippedSkinColor(),-40)} 70%)`;
@@ -9735,6 +9783,13 @@ function renderProfile() {
   ).join('');
 }
 
+// Display only. Server permissions must verify the session, never trust this text.
+function renderProfilePlayerId() {
+  const element = document.getElementById('profilePlayerId');
+  if (!element) return;
+  const id = window.SWAccount?.getActiveId() || '';
+  element.textContent = id || 'Sign in to view your ID';
+}
 document.getElementById('profileOpenBtn').addEventListener('click', openProfile);
 document.getElementById('profileCloseBtn').addEventListener('click', closeProfile);
 document.getElementById('profileSwitchAccountBtn')?.addEventListener('click',()=>window.SWAccount&&window.SWAccount.open());
@@ -12886,7 +12941,15 @@ function showAdminBroadcast(msg,sender){const b=by('adminBroadcastBanner');if(!b
 by('abClose')?.addEventListener('click',()=>by('adminBroadcastBanner').classList.remove('show'));
 let bc=null;try{bc=new BroadcastChannel('stickman_wars_admin_broadcast');bc.onmessage=e=>{if(e.data&&e.data.msg)showAdminBroadcast(e.data.msg,e.data.sender);};}catch(e){}
 const SUPABASE_URL=String(window.SW_SUPABASE_URL||'').trim().replace(/\/+$/,'').replace(/\/(rest|auth)\/v1.*$/,''),SUPABASE_ANON_KEY=String(window.SW_SUPABASE_KEY||'').trim();
-const SB_READY=/^https:\/\/.+\.supabase\.co$/.test(SUPABASE_URL)&&SUPABASE_ANON_KEY.length>20&&!/PASTE_/.test(SUPABASE_ANON_KEY);
+function isPublicSupabaseKey(value){
+  if(/^sb_publishable_[A-Za-z0-9_-]+$/.test(value))return value.length>20;
+  try{
+    const parts=value.split('.');if(parts.length!==3)return false;
+    const payload=parts[1].replace(/-/g,'+').replace(/_/g,'/');
+    return JSON.parse(atob(payload.padEnd(Math.ceil(payload.length/4)*4,'='))).role==='anon';
+  }catch(e){return false;}
+}
+const SB_READY=/^https:\/\/.+\.supabase\.co$/.test(SUPABASE_URL)&&isPublicSupabaseKey(SUPABASE_ANON_KEY);
 let sb=null,lastId=null,polling=false;
 let evt=null,evtSeen=null,lastGift=null,giftBusy=false;
 window.swEventMult=function(){const e=evt;if(banned||window.swOnline)return 1;if(e&&Number(e.multiplier)>1&&e.ends_at&&Date.parse(e.ends_at)>Date.now())return Number(e.multiplier);return 1;};
@@ -12930,7 +12993,22 @@ setInterval(pollNew,3000);pollEvent();pollGifts();setInterval(pollEvent,5000);se
 claimActions().then(syncPlayer).then(setupOnline);setInterval(()=>{if(!myPid)setupOnline();},20000);setInterval(claimActions,8000);setInterval(()=>{if(!banned)syncPlayer();},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkBan();pollNew();pollEvent();pollGifts();checkRevoked();claimActions();}});}catch(e){console.warn('Supabase init failed',e);}}
 if(SB_READY){const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';sc.onload=initSupabase;sc.onerror=()=>console.warn('Could not load Supabase library');document.head.appendChild(sc);}else console.warn('Supabase key not set: paste your publishable key at the top of index.html');
-async function adminCall(fn,args){if(!sb)return {ok:false,msg:'Supabase is not connected (check your URL and key).'};const key=localStorage.getItem('sw_admin_key')||prompt('Admin key:');if(!key)return {ok:false,msg:'Cancelled.'};const {data,error}=await sb.rpc(fn,Object.assign({p_key:key},args));if(error){if(/key|auth|forbid|invalid|secret/i.test(error.message))localStorage.removeItem('sw_admin_key');return {ok:false,msg:error.message};}localStorage.setItem('sw_admin_key',key);return {ok:true,data};}
+// Keep the server's admin credential in memory only; never persist it with game saves.
+let adminServerCredential = '';
+try { localStorage.removeItem('sw_admin_key'); } catch(e) {}
+window.swClearAdminCredential = () => { adminServerCredential = ''; };
+async function adminCall(fn,args){
+  if(!sb)return {ok:false,msg:'Supabase is not connected (check your URL and key).'};
+  const key=adminServerCredential||prompt('Admin key:');
+  if(!key)return {ok:false,msg:'Cancelled.'};
+  try {
+    const {data,error}=await sb.rpc(fn,Object.assign({},args,{p_key:key}));
+    if(error){if(/key|auth|forbid|invalid|secret/i.test(error.message))adminServerCredential='';return {ok:false,msg:error.message};}
+    if(data&&data.ok===false){adminServerCredential='';return {ok:false,msg:data.message||'Not authorized.'};}
+    if(adminUnlocked&&by('admin-panel-screen')?.classList.contains('active'))adminServerCredential=key;
+    return {ok:true,data};
+  }catch(e){return {ok:false,msg:e.message||'Admin request failed. Please retry.'};}
+}
 const setStatus=t=>{const st=by('adminStatusMsg');if(st)st.textContent=t;};
 document.querySelectorAll('.adm-tabbtn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.adm-tabbtn').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.adm-tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===b.dataset.tab));}));
 async function sendAdminBroadcast(){const inp=by('adminBroadcastInput');if(!inp)return;const msg=inp.value.trim();if(!msg)return;const sender=typeof playerUsername==='string'&&playerUsername.trim()?playerUsername.trim():'Admin';
@@ -12961,16 +13039,18 @@ by('econTakeGems')?.addEventListener('click',()=>{const n=econGemAmt();if(n)econ
 by('econGiveItem')?.addEventListener('click',()=>{const t=by('econItemType').value,id=by('econItemId').value;if(!id){setStatus('Pick an item.');return;}econSend('item_give',0,t,id,'Gave '+itemName(t,id));});
 by('econTakeItem')?.addEventListener('click',()=>{const t=by('econItemType').value,id=by('econItemId').value;if(!id){setStatus('Pick an item.');return;}econSend('item_take',0,t,id,'Removed '+itemName(t,id));});
 const BAN_UNLOCK_KEY='sw_ban_actions_unlocked_v1';
-function unlockBanActions(){
+async function unlockBanActions(){
   try{if(localStorage.getItem(BAN_UNLOCK_KEY)==='yes')return true;}catch(e){}
   const entered=prompt('Enter the ban password to unlock ban actions on this browser:');
   if(entered===null)return false;
-  if(entered!=='cookie4life'){setStatus('Incorrect ban password.');return false;}
+  try{if(!await verifyLocalPassword(entered,'ban')){setStatus('Incorrect ban password.');return false;}}
+  catch(e){setStatus(e.message||'Could not verify the ban password.');return false;}
+  if(!adminUnlocked||!by('admin-panel-screen')?.classList.contains('active'))return false;
   try{localStorage.setItem(BAN_UNLOCK_KEY,'yes');}catch(e){}
   setStatus('Ban actions unlocked on this browser.');
   return true;
 }
-async function econBan(on){if(!econSel){setStatus('Select a player first.');return;}if(on&&!unlockBanActions())return;if(on&&!confirm('Ban '+econSel.name+'?'))return;const r=await adminCall('set_ban',{p_device:econSel.device_id,p_banned:on,p_reason:on?by('econBanReason').value.trim().slice(0,80):''});setStatus(r.ok?(on?'Banned ':'Unbanned ')+econSel.name+'.':'Failed: '+r.msg);if(r.ok)econSearch();}
+async function econBan(on){if(!econSel){setStatus('Select a player first.');return;}if(on&&!await unlockBanActions())return;if(on&&!confirm('Ban '+econSel.name+'?'))return;const r=await adminCall('set_ban',{p_device:econSel.device_id,p_banned:on,p_reason:on?by('econBanReason').value.trim().slice(0,80):''});setStatus(r.ok?(on?'Banned ':'Unbanned ')+econSel.name+'.':'Failed: '+r.msg);if(r.ok)econSearch();}
 by('econBan')?.addEventListener('click',()=>econBan(true));by('econUnban')?.addEventListener('click',()=>econBan(false));
 async function massCoins(amount,word,confirmWord){const skip=by('massSkipAdmins').checked;const typed=prompt('This affects EVERY account'+(skip?' (except admins)':'')+'.\nType '+confirmWord+' to confirm:');if(typed!==confirmWord){setStatus('Cancelled.');return;}const r=await adminCall('mass_coins',{p_amount:amount,p_skip_admins:skip});setStatus(r.ok?word+' queued for '+Number(r.data).toLocaleString()+' players.':'Failed: '+r.msg);}
 function massAmt(){const n=Math.floor(Number(by('massAmount').value));if(!(n>=1&&n<=1000000000)){setStatus('Enter 1 to 1,000,000,000 coins.');return null;}return n;}
