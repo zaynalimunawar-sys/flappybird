@@ -12860,18 +12860,46 @@ let warnTimer=null;
 function showOwnerWarning(n){const w=by('adminOwnerWarn');if(!w)return;w.textContent='⚠️ SECURITY WARNING: Cannot demote or remove the Owner ('+n+'). Unauthorized attempt blocked!';w.hidden=false;clearTimeout(warnTimer);warnTimer=setTimeout(()=>{w.hidden=true;},4500);try{playSFX(180,.22,'sawtooth');}catch(e){}}
 function ago(t){const s=Math.max(0,(Date.now()-Date.parse(t))/1000);if(s<90)return 'just now';if(s<5400)return Math.round(s/60)+' min ago';if(s<129600)return Math.round(s/3600)+' hr ago';return Math.round(s/86400)+' days ago';}
 const HIDDEN_REVOKED_KEY='stickman_admin_hidden_revoked_v1';let showHiddenRevoked=false;
+let rosterCachedRows=null,rosterRequest=0,rosterLoading=false;
+const rosterTrue=value=>value===true||value===1||value==='true';
+const rosterOwner=u=>rosterTrue(u.is_owner)||String(u.role||'').toLowerCase()==='owner';
+const rosterRemoved=u=>!rosterOwner(u)&&(rosterTrue(u.revoked)||rosterTrue(u.is_revoked)||['revoked','demoted','removed'].includes(String(u.role||'').toLowerCase()));
 function getHiddenRevoked(){try{const a=JSON.parse(localStorage.getItem(HIDDEN_REVOKED_KEY)||'[]');return Array.isArray(a)?a.map(String):[];}catch(e){return[];}}
 function setHiddenRevoked(a){try{localStorage.setItem(HIDDEN_REVOKED_KEY,JSON.stringify([...new Set(a.map(String))]));}catch(e){}}
-function renderLocalRoster(el){const l=loadRoster();el.replaceChildren();for(const u of l){const row=document.createElement('div');row.className='admin-roster-row';const info=document.createElement('div');info.className='admin-roster-info';const bd=document.createElement('span');bd.className='admin-role-tag '+u.role;bd.textContent=u.role==='owner'?'👑 Owner':'Admin';const nm=document.createElement('span');nm.className='admin-roster-name';nm.textContent=u.name;info.append(bd,nm);row.append(info);el.append(row);}}
-window.renderAdminRoster=async function(){const el=by('adminRosterList');if(!el)return;if(!sb){renderLocalRoster(el);return;}
-el.textContent='Loading admins...';const r=await adminCall('list_admins',{});if(!r.ok){el.textContent='Could not load: '+r.msg;return;}
-const rows=Array.isArray(r.data)?r.data:[];el.replaceChildren();if(!rows.length){el.textContent='No admins have entered the code yet.';return;}
+function updateRosterFilter(){const button=by('adminRosterShowRemoved');if(!button)return;button.textContent=showHiddenRevoked?'Hide removed':'Show removed';button.setAttribute('aria-pressed',String(showHiddenRevoked));}
+function renderLocalRoster(el){
+  const list=loadRoster();el.replaceChildren();let count=0;
+  for(const u of list){
+    const owner=rosterOwner(u),removed=rosterRemoved(u);if(removed&&!showHiddenRevoked)continue;
+    const row=document.createElement('div');row.className='admin-roster-row'+(removed?' revoked':'');
+    const info=document.createElement('div');info.className='admin-roster-info';
+    const badge=document.createElement('span');badge.className='admin-role-tag '+(owner?'owner':removed?'revoked':'admin');badge.textContent=owner?'👑 Owner':removed?'Demoted':'Admin';
+    const name=document.createElement('span');name.className='admin-roster-name';name.textContent=u.name;
+    info.append(badge,name);row.append(info);el.append(row);count++;
+  }
+  if(!count)el.textContent=showHiddenRevoked?'No admins found.':'No visible admins. Use Show removed to review demoted entries.';
+}
+function paintAdminRoster(el,data){
+const rows=(Array.isArray(data)?data:[]).map(u=>({...u,is_owner:rosterOwner(u),revoked:rosterRemoved(u)}));el.replaceChildren();if(!rows.length){el.textContent='No admins have entered the code yet.';return;}
 const hidden=getHiddenRevoked();let shown=0;
-for(const u of rows){const hiddenRow=!!u.revoked&&!u.is_owner&&hidden.includes(String(u.id));if(hiddenRow&&!showHiddenRevoked)continue;shown++;const row=document.createElement('div');row.className='admin-roster-row'+(u.revoked?' revoked':'')+(hiddenRow?' hidden-revoked':'');const info=document.createElement('div');info.className='admin-roster-info';const bd=document.createElement('span');const tag=u.is_owner?'owner':(u.revoked?'revoked':'admin');bd.className='admin-role-tag '+tag;bd.textContent=u.is_owner?'👑 Owner':(u.revoked?'Demoted':'Admin');const meta=document.createElement('div');meta.className='admin-roster-meta';const nm=document.createElement('span');nm.className='admin-roster-name';nm.textContent=u.name;const sm=document.createElement('small');sm.textContent='Last seen '+ago(u.last_seen)+' · joined '+new Date(u.first_seen).toLocaleDateString();meta.append(nm,sm);info.append(bd,meta);
+for(const u of rows){const hiddenRow=!!u.revoked&&!u.is_owner&&hidden.includes(String(u.id));if(u.revoked&&!u.is_owner&&!showHiddenRevoked)continue;shown++;const row=document.createElement('div');row.className='admin-roster-row'+(u.revoked?' revoked':'')+(hiddenRow?' hidden-revoked':'');const info=document.createElement('div');info.className='admin-roster-info';const bd=document.createElement('span');const tag=u.is_owner?'owner':(u.revoked?'revoked':'admin');bd.className='admin-role-tag '+tag;bd.textContent=u.is_owner?'👑 Owner':(u.revoked?'Demoted':'Admin');const meta=document.createElement('div');meta.className='admin-roster-meta';const nm=document.createElement('span');nm.className='admin-roster-name';nm.textContent=u.name;const sm=document.createElement('small');sm.textContent='Last seen '+ago(u.last_seen)+' · joined '+new Date(u.first_seen).toLocaleDateString();meta.append(nm,sm);info.append(bd,meta);
 const actions=document.createElement('div');actions.className='admin-roster-actions';const btn=document.createElement('button');btn.type='button';btn.className='admin-demote-btn';btn.textContent=u.revoked?'Restore':'Demote';btn.onclick=async()=>{if(u.is_owner){showOwnerWarning(u.name);return;}const rr=await adminCall('set_admin_revoked',{p_id:u.id,p_revoked:!u.revoked});setStatus(rr.ok?(u.revoked?'Restored ':'Demoted ')+u.name+'.':'Failed: '+rr.msg);if(rr.ok){if(u.revoked)setHiddenRevoked(getHiddenRevoked().filter(id=>id!==String(u.id)));window.renderAdminRoster();}};actions.append(btn);
 if(u.revoked&&!u.is_owner){const remove=document.createElement('button');remove.type='button';remove.className='admin-demote-btn';remove.textContent=hiddenRow?'Unhide':'Remove';remove.style.borderColor='#a98ccc';remove.style.background='#291d3b';remove.style.color='#e7dafa';remove.title='Remove this demoted entry from your roster view on this browser';remove.onclick=()=>{const ids=getHiddenRevoked(),id=String(u.id);setHiddenRevoked(hiddenRow?ids.filter(x=>x!==id):[...ids,id]);setStatus(hiddenRow?'Restored '+u.name+' to this roster view.':'Removed '+u.name+' from this roster view on this browser.');window.renderAdminRoster();};actions.append(remove);}
-row.append(info,actions);el.append(row);}if(!shown)el.textContent=showHiddenRevoked?'No admins found.':'No visible admins. Use Show removed to review hidden entries.';};
-by('adminRosterShowRemoved')?.addEventListener('click',e=>{showHiddenRevoked=!showHiddenRevoked;e.currentTarget.textContent=showHiddenRevoked?'Hide removed':'Show removed';window.renderAdminRoster();});
+row.append(info,actions);el.append(row);}if(!shown)el.textContent=showHiddenRevoked?'No admins found.':'No visible admins. Use Show removed to review hidden entries.';}
+window.renderAdminRoster=async function(refresh=true){
+  const el=by('adminRosterList');if(!el)return;updateRosterFilter();
+  if(!sb){renderLocalRoster(el);return;}
+  if(!refresh&&rosterCachedRows!==null){paintAdminRoster(el,rosterCachedRows);return;}
+  if(!refresh&&rosterLoading)return;
+  const request=++rosterRequest;rosterLoading=true;el.textContent='Loading admins...';
+  try{
+    const result=await adminCall('list_admins',{});if(request!==rosterRequest)return;
+    if(!result.ok){el.textContent='Could not load: '+result.msg;return;}
+    rosterCachedRows=Array.isArray(result.data)?result.data:[];paintAdminRoster(el,rosterCachedRows);
+  }catch(error){if(request===rosterRequest)el.textContent='Could not load admins. Try Refresh.';}
+  finally{if(request===rosterRequest)rosterLoading=false;}
+};
+by('adminRosterShowRemoved')?.addEventListener('click',()=>{showHiddenRevoked=!showHiddenRevoked;updateRosterFilter();window.renderAdminRoster(false);});
 by('adminRosterRefresh')?.addEventListener('click',()=>window.renderAdminRoster());
 const ab=by('savedAdminBtn');ab.hidden=!restoreAdminUnlock();ab.onclick=()=>{if(!restoreAdminUnlock()){openAdminLogin();return;}if(by('admin-panel-screen').classList.contains('active'))closeAdminPanel();else openAdminPanel();};
 const ready=()=>[...PASS_FREE_REWARDS.filter(r=>r.tier<=passTier&&!passClaimedFree.includes(r.tier)).map(r=>[r,false]),...PASS_PREMIUM_REWARDS.filter(r=>passPremiumOwned&&r.tier<=passTier&&!passClaimedPremium.includes(r.tier)).map(r=>[r,true])];
