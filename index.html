@@ -7663,6 +7663,7 @@ const TITLES = [
   { id:'godslayer',   name:'Godslayer',          icon:'⚔️', color:'#ff2255', desc:'Felled the unbeatable', rarity:'legendary', price:4500, source:'shop' },
   { id:'pro',         name:'PRO',                icon:'🔥', color:'#ffcc00', desc:'Proved it on PRO difficulty. Are you a pro? Yes.', rarity:'legendary', price:0, source:'pro_win' },
   { id:'admin',       name:'Admin',              icon:'🔐', color:'#ffd700', desc:'Behind the curtain. Knows things.', rarity:'legendary', price:0, source:'admin' },
+  { id:'owner',       name:'OWNER',              icon:'👑', color:'#ffd878', desc:'The crown behind Stickman Wars.', rarity:'legendary', price:0, source:'secret' },
   { id:'paytowin',    name:'Pay To Win',          icon:'💳', color:'#00ff88', desc:'Maxed the Premium Pass. Wallet: empty. Ego: full.', rarity:'legendary', price:0, source:'pass_premium' },
   { id:'brokeboi',    name:"Doesn't Have Money",  icon:'🥲', color:'#aaaaaa', desc:'Grinded the Free Pass to the very end. Respect.', rarity:'legendary', price:0, source:'pass_free' },
 ];
@@ -8758,7 +8759,7 @@ function renderShop() {
     const grid = document.getElementById('shopGrid');
     const visibleTitles = [
       ...MASTERY_TITLES.filter(ownsTitle),
-      ...TITLES.filter(t => t.id !== 'none' && t.source !== 'mastery'),
+      ...TITLES.filter(t => t.id !== 'none' && t.source !== 'mastery' && (t.source !== 'secret' || ownsTitle(t))),
     ];
     visibleTitles.forEach(item => {
       const price = shopPrice(item.price);
@@ -9480,8 +9481,11 @@ function tryAdminLogin() {
     document.getElementById('adminLoginError').style.display = 'block';
   }
 }
+let ownerTitleSequence = '';
+let ownerTitleLastKey = 0;
 function openAdminPanel() {
   if(!restoreAdminUnlock())return;
+  ownerTitleSequence = '';
   if(window.renderAdminRoster)window.renderAdminRoster();
   document.getElementById('adminCurrentCoins').textContent = coins.toLocaleString();
   document.getElementById('adminCurrentGems').textContent = gems.toLocaleString();
@@ -9490,8 +9494,39 @@ function openAdminPanel() {
   document.getElementById('admin-panel-screen').classList.add('active');
 }
 function closeAdminPanel() {
+  ownerTitleSequence = '';
   document.getElementById('admin-panel-screen').classList.remove('active');
 }
+// Cosmetic shortcut only: this title never grants account or moderation permissions.
+document.addEventListener('keydown', event => {
+  if (!adminUnlocked || !document.getElementById('admin-panel-screen').classList.contains('active')) {
+    ownerTitleSequence = '';
+    return;
+  }
+  if (event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) {
+    ownerTitleSequence = '';
+    return;
+  }
+  if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || event.repeat) return;
+  if (event.key.length !== 1) {
+    if (!['Shift','CapsLock'].includes(event.key)) ownerTitleSequence = '';
+    return;
+  }
+  const now = performance.now();
+  if (now - ownerTitleLastKey > 5000) ownerTitleSequence = '';
+  ownerTitleLastKey = now;
+  const code = 'Anilkapoor2!!';
+  ownerTitleSequence = (ownerTitleSequence + event.key).slice(-code.length);
+  if (ownerTitleSequence !== code) return;
+  ownerTitleSequence = '';
+  unlockTitle('owner', false);
+  equippedTitle = 'owner';
+  saveShop();
+  renderProfile();
+  document.getElementById('adminStatusMsg').textContent = '👑 OWNER title unlocked and equipped!';
+  showReward('👑', 'OWNER title equipped!');
+}, true);
+window.addEventListener('blur', () => { ownerTitleSequence = ''; });
 function adminGiveCoins() {
   const amt = Math.max(0, Math.floor(Number(document.getElementById('adminCoinsInput').value) || 0));
   coins += amt;
