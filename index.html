@@ -3447,6 +3447,7 @@ function activateAwakening(fighter) {
   flashScreen(.23);
   showAnnouncer((fighter.char.name || 'FIGHTER').toUpperCase()+' AWAKENED!', '#dfb0ff');
   playSFX(570,.27,'sawtooth');
+  if(window.swOnline&&fighter.isPlayer)window.swOnlineEmitFX?.('awakening',fighter);
   return true;
 }
 
@@ -4339,6 +4340,7 @@ class Fighter {
     showHitFeedback(this, dmgRoll, attackType);
     const impactPower=Math.min(1.8,Math.max(.35,dmgRoll/22));
     if(window.HITFX)window.HITFX.thump(impactPower,isHeavy);else playCombatImpact(impactPower,isHeavy);
+    if(window.swOnline&&this.isPlayer&&['domain','riftfinish','riftclash'].includes(attackType))window.swOnlineEmitFX?.('impact',this,{attack:attackType,art:getRiftArt(attacker).id});
   }
 
   checkBlastZone() {
@@ -6676,9 +6678,10 @@ const TRAIL_HIT_COLORS = {
   aqua:['#00ccff','#00ffcc'], rainbow:['#f00','#ff8800','#0f0','#00f','#ee82ee'], void:['#6600aa','#1a0030'],
 };
 function getTrailColors(fighter) {
-  if (fighter && fighter.isPlayer) {
-    const trail = TRAILS.find(t => t.id === equipped.trail);
-    const cols = TRAIL_HIT_COLORS[equipped.trail] || (trail && trail.colors);
+  if (fighter && (fighter.isPlayer||fighter.isRemote)) {
+    const id=fighter.isRemote?(fighter.netTrail||'none'):equipped.trail;
+    const trail = TRAILS.find(t => t.id === id);
+    const cols = TRAIL_HIT_COLORS[id] || (trail && trail.colors);
     if (cols) return cols[Math.floor(Math.random()*cols.length)];
   }
   return fighter ? fighter.color : '#fff';
@@ -12995,7 +12998,7 @@ if(m.t==='ice'){if(o.pc&&o.remoteSet)await o.pc.addIceCandidate(m.c).catch(()=>{
 }catch(e){console.warn('signal error',e);}}
 function startHandshake(){const o=online;if(!o||o.hsTimer)return;o.t0=performance.now();
 if(window.SWAccount?.getRiftLoadout)window.SWAccount.getRiftLoadout().then(data=>{if(online===o)o.cloudRiftLoadout=data;}).catch(()=>{});
-const hello=()=>{let ch=null,col=null,title=null;try{ch=getChar().id;}catch(e){}try{col=getEquippedSkinColor();}catch(e){}try{const t=getTitle(equippedTitle)||getTitle('none');if(t&&t.id!=='none')title={id:String(t.id).slice(0,48),name:String(t.name||'').slice(0,28),icon:String(t.icon||'').slice(0,8),color:/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:'#ffffff'};}catch(e){}return {t:'hello',host:o.role==='host',name:myName(),char:ch,color:col,skin:(equipped&&equipped.skin)||'default',title,cape:(equipped&&equipped.cape)||'none',powerProtocol:1,power:equipped.power||'none',powerOwned:(ownedItems.powers||['none']).filter(id=>POWERS.some(p=>p.id===id)),riftProtocol:1,riftArt:getRiftArt({isPlayer:true}).id,riftOwned:[...new Set([RIFT_STARTER_ID,...(ownedItems.riftArts||[]),...(o.cloudRiftLoadout?.owned||[])])].filter(id=>RIFT_ARTS.some(a=>a.id===id)),stage:currentStageIdx<BUILTIN_STAGE_COUNT?currentStageIdx:0};};
+const hello=()=>{let ch=null,col=null,title=null;try{ch=getChar().id;}catch(e){}try{col=getEquippedSkinColor();}catch(e){}try{const t=getTitle(equippedTitle)||getTitle('none');if(t&&t.id!=='none')title={id:String(t.id).slice(0,48),name:String(t.name||'').slice(0,28),icon:String(t.icon||'').slice(0,8),color:/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:'#ffffff'};}catch(e){}return {t:'hello',host:o.role==='host',name:myName(),char:ch,color:col,skin:(equipped&&equipped.skin)||'default',title,cape:(equipped&&equipped.cape)||'none',fxProtocol:1,trail:equipped.trail||'none',powerProtocol:1,power:equipped.power||'none',powerOwned:(ownedItems.powers||['none']).filter(id=>POWERS.some(p=>p.id===id)),riftProtocol:1,riftArt:getRiftArt({isPlayer:true}).id,riftOwned:[...new Set([RIFT_STARTER_ID,...(ownedItems.riftArts||[]),...(o.cloudRiftLoadout?.owned||[])])].filter(id=>RIFT_ARTS.some(a=>a.id===id)),stage:currentStageIdx<BUILTIN_STAGE_COUNT?currentStageIdx:0};};
 o.hsTimer=setInterval(()=>{if(online!==o||o.gotState||o.over){clearInterval(o.hsTimer);return;}if(performance.now()-o.t0>20000){clearInterval(o.hsTimer);endSession('Could not connect to '+o.opp.name+'.');return;}sendCtl(hello());},600);}
 function onGame(m){const o=online;if(!o||!m)return;o.lastRx=performance.now();
 if(m.t==='hello'){o.oppInfo=m;if(!o.started&&(o.role==='host'||m.host))startOnlineMatch();}
@@ -13004,6 +13007,7 @@ else if(m.t==='rift'){receiveOnlineRift(o,m);}
 else if(m.t==='riftClash'){receiveOnlineClash(o,m);}
 else if(m.t==='power'){receiveOnlinePower(o,m);}
 else if(m.t==='powerLock'){receiveOnlinePowerLock(o,m);}
+else if(m.t==='fx'){receiveOnlineFX(o,m);}
 else if(m.t==='hit'){if(m.clash&&(!domainClash||m.clash!==o.clashId))return;if(o.started&&!o.over&&HIT_TYPES.includes(m.type)){const me=fighters[0],pu=fighters[1];if(me&&pu&&!me.dead&&me.visible)me.hit(m.type,pu);}}
 else if(m.t==='proj'){if(o.started&&!o.over&&fighters[1])projectiles.push({x:m.x,y:m.y,vx:m.vx,vy:m.vy||0,dir:m.dir,owner:fighters[1],life:m.life,w:m.w,h:m.h,color:m.color,isBullet:!!m.isBullet,visual:true});}
 else if(m.t==='end'){if(!o.over)finishOnline(m.res==='win'?'lose':m.res==='lose'?'win':'draw',m.why,true);}}
@@ -13124,6 +13128,78 @@ function receiveOnlinePowerLock(o,m){
   const strike=orbitalStrikes.find(s=>s.owner===fighters[1]&&s.netId===m.n&&!s.fired);
   if(strike){strike.x=m.x;strike.y=m.y;strike.locked=true;strike.netLocked=true;}
 }
+function allowOnlineFX(o,receive){
+  const key=receive?'fxReceive':'fxSend',now=performance.now();
+  if(!o[key]||now-o[key].at>=1000)o[key]={at:now,count:0};
+  return ++o[key].count<=24;
+}
+window.swOnlineEmitFX=(kind,f,details={})=>{
+  const o=online;
+  if(!o?.started||o.over||o.oppInfo?.fxProtocol!==1||!f.isPlayer||!allowOnlineFX(o,false))return;
+  const x=kind==='ko'?Math.max(35,Math.min(STAGE_W-35,f.cx)):f.cx;
+  const y=kind==='ko'?Math.max(45,Math.min(STAGE_H-45,f.cy)):f.cy;
+  sendCtl({t:'fx',room:o.room,n:o.fxTx=(o.fxTx||0)+1,kind,stocks:f.stocks,x,y,dir:f.facing,attack:details.attack||(kind==='ultimate'?'ultimate':kind==='special'?'special':f.attackType||'punch'),art:details.art,duration:Math.max(.08,Math.min(.9,f.attackDuration||.18)),ts:performance.now()});
+};
+function receiveOnlineFX(o,m){
+  if(!o.started||o.over||m.room!==o.room||o.oppInfo?.fxProtocol!==1||!Number.isSafeInteger(m.n)||m.n<1||m.n<=(o.fxRx||0))return;
+  const f=fighters[1];
+  if(!f||!['attack','special','ultimate','awakening','land','ko','impact'].includes(m.kind)||!Number.isFinite(m.x)||!Number.isFinite(m.y)||Math.abs(m.x)>STAGE_W+1000||Math.abs(m.y)>STAGE_H+1500||![-1,1].includes(m.dir))return;
+  if(!Number.isInteger(m.stocks)||m.stocks<0||m.stocks>5||!Number.isFinite(m.ts)||!Number.isFinite(m.duration)||m.duration<.08||m.duration>.9)return;
+  if(!['punch','kick','special','ultimate','smashForward','smashUp','smashDown','domain','riftfinish','riftclash'].includes(m.attack))return;
+  if(m.kind!=='impact'&&['domain','riftfinish','riftclash'].includes(m.attack))return;
+  const elapsed=Number.isFinite(o.clockOffset)?Math.max(0,(performance.now()-o.clockOffset-m.ts)/1000):0;
+  if(elapsed>1.2||!allowOnlineFX(o,true))return;
+  if(m.kind!=='ko'&&(f.dead||!f.visible||m.stocks!==f.stocks))return;
+  if(m.kind==='ko'&&(m.stocks>f.stocks||m.stocks<f.stocks-1||o.fxKoStock===m.stocks))return;
+  o.fxRx=m.n;
+  const color=f.char?.id==='overlord'?'#ff476e':getTrailColors(f)||f.color||'#c5b0ff';
+  const x=m.kind==='ko'?m.x:f.cx,y=m.kind==='ko'?m.y:f.cy;
+  const count=combatFxQuality<.65?8:16;
+  if(m.kind==='impact'){
+    const hitColor=RIFT_ARTS.find(art=>art.id===m.art)?.color||color;
+    spawnKineticSparks(x,y,hitColor,count,.65);spawnImpactRing(x,y,hitColor,{maxRadius:65,lineWidth:3,life:.25});
+    f.hitFlash=Math.max(f.hitFlash||0,.12);playCombatImpact(.55,false);return;
+  }
+  if(m.kind==='land'){
+    spawnGroundDust(f.cx,f.feet,m.dir,4);spawnKineticSparks(f.cx,f.feet,color,4,.35);return;
+  }
+  if(m.kind==='ko'){
+    o.fxKoStock=m.stocks;spawnParticles(x,y,[color,'#fff0d4'],count);
+    spawnImpactRing(x,y,color,{maxRadius:145,lineWidth:6,life:.5});spawnImpactRing(x,y,'#fff1dc',{maxRadius:100,lineWidth:2,life:.35});
+    spawnPopup(x,y-35,'K.O.',{color,size:32,life:.65,vy:-40});playCombatImpact(1.1,true);return;
+  }
+  if(m.kind==='awakening'){
+    f.awakeningBurst=.9;spawnParticles(x,y,['#cf80ff','#fff2fb'],count+4);
+    spawnImpactRing(x,y,'#dbabff',{maxRadius:180,lineWidth:7,life:.55});
+    spawnPopup(x,y-75,'AWAKENED',{color:'#e7beff',size:23,life:.7,vy:-30});playAttackWhoosh('special');return;
+  }
+  const kick=m.attack==='kick',heavy=m.kind==='ultimate'||m.kind==='special'||m.attack.startsWith('smash');
+  const attackColor=f.char?.id==='overlord'?'#ff0055':m.kind==='special'?'#00d4ff':kick?'#ff4466':'#ffee44';
+  f.attackType=m.attack;f.attackDuration=m.duration;f.attackTimer=Math.max(.06,m.duration-Math.min(elapsed,m.duration*.65));
+  f.squashX=1.16;f.squashY=.88;
+  spawnCombatSlash(x+m.dir*18,y+(kick?12:-10),heavy?95:kick?65:48,kick?-.9:-1.9,kick?1.6:1.4,attackColor,m.dir,heavy?16:10);
+  if(f.grounded)spawnGroundDust(f.cx,f.feet,m.dir,3);
+  if(heavy){spawnImpactRing(x,y,color,{maxRadius:m.kind==='ultimate'?160:95,lineWidth:4,life:.4});spawnKineticSparks(x,y,color,count,.65);}
+  playAttackWhoosh(heavy?'special':m.attack);
+}
+// Replicate actions only. Receiving an effect never invokes an attack or applies damage.
+const onlineFXAttack=Fighter.prototype.doAttack;
+Fighter.prototype.doAttack=function(...args){const result=onlineFXAttack.apply(this,args);if(window.swOnline&&this.isPlayer&&!online?.fxNesting)window.swOnlineEmitFX?.('attack',this);return result;};
+const onlineFXSpecial=Fighter.prototype.useSpecial;
+Fighter.prototype.useSpecial=function(...args){
+  const o=online;if(!window.swOnline||!this.isPlayer||!o)return onlineFXSpecial.apply(this,args);
+  const timer=this.attackTimer,cooldown=this.specialCooldown,ready=this.ultReady;
+  o.fxNesting=(o.fxNesting||0)+1;let result;
+  try{result=onlineFXSpecial.apply(this,args);}finally{o.fxNesting--;}
+  if(this.attackTimer!==timer||this.specialCooldown!==cooldown||(ready&&!this.ultReady))window.swOnlineEmitFX?.(ready&&!this.ultReady?'ultimate':'special',this);
+  return result;
+};
+const onlineFXUltimate=Fighter.prototype.useUltimate;
+Fighter.prototype.useUltimate=function(...args){const result=onlineFXUltimate.apply(this,args);if(window.swOnline&&this.isPlayer&&!online?.fxNesting)window.swOnlineEmitFX?.('ultimate',this);return result;};
+const onlineFXUpdate=Fighter.prototype.update;
+Fighter.prototype.update=function(...args){const grounded=this.grounded,result=onlineFXUpdate.apply(this,args);if(window.swOnline&&this.isPlayer&&!grounded&&this.grounded)window.swOnlineEmitFX?.('land',this);return result;};
+const onlineFXBlast=Fighter.prototype.checkBlastZone;
+Fighter.prototype.checkBlastZone=function(...args){const stocks=this.stocks,result=onlineFXBlast.apply(this,args);if(window.swOnline&&this.isPlayer&&this.stocks<stocks)window.swOnlineEmitFX?.('ko',this);return result;};
 function queueNetState(o,p){
   if(o.expectedRemoteTeleport&&(p.teleportSeq||0)<o.expectedRemoteTeleport&&performance.now()<o.powerTeleportUntil)return;
   if((p.teleportSeq||0)>=(o.expectedRemoteTeleport||0))o.expectedRemoteTeleport=0;
@@ -13186,6 +13262,7 @@ const oi=o.oppInfo||{};const savedCpu=cpuCount;currentStageIdx=(o.role==='host')
 try{startGame();}finally{cpuCount=savedCpu;}
 const me=fighters[0],old=fighters[1];const oc=CHARACTERS.find(c=>c.id===oi.char)||CHARACTERS[0];
 const pu=new Fighter(1,old.x,false,'easy',oc);pu.name=String(oi.name||o.opp.name||'Player').slice(0,16).toUpperCase();pu.color=(oi.color&&/^#[0-9a-f]{6}$/i.test(oi.color))?oi.color:(me.color==='#ff5566'?'#55aaff':'#ff5566');pu.skinId=String(oi.skin||'default').slice(0,48);pu.netTitle=oi.title&&oi.title.id&&oi.title.id!=='none'?{id:String(oi.title.id).slice(0,48),name:String(oi.title.name||'').slice(0,28),icon:String(oi.title.icon||'').slice(0,8),color:/^#[0-9a-f]{6}$/i.test(oi.title.color||'')?oi.title.color:'#ffffff'}:null;pu.equippedCape=oi.cape||'none';pu.facing=-1;pu.isRemote=true;
+pu.netTrail=TRAILS.some(t=>t.id===oi.trail)?oi.trail:'none';
 pu.netRiftArt=RIFT_ARTS.some(a=>a.id===oi.riftArt)?oi.riftArt:RIFT_STARTER_ID;
 pu.handleAI=function(){};pu.checkBlastZone=function(){};
 const baseHit=Fighter.prototype.hit;pu.hit=function(type,attacker){if(this.dead||!this.visible||o.over)return;if(o.powerApplying!=='local')sendCtl({t:'hit',type,clash:domainClash?o.clashId:null});const sc=this.counterActive;this.counterActive=false;try{baseHit.call(this,type,attacker||fighters[0]);}catch(e){spawnParticles(this.cx,this.cy,'#ffffff',6);}this.counterActive=sc;};
