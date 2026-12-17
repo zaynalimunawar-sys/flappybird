@@ -3476,6 +3476,7 @@ let domainClash = null;
 let riftCollisionOutro = null;
 let domainClashCooldown = 0;
 let rangedDomains = [];
+let riftImpactBursts = [];
 let orbitalStrikes = [];
 let camera = { x: 0, y: 0, shake: 0 };
 let stageTimer = 180;
@@ -4340,6 +4341,7 @@ class Fighter {
     showHitFeedback(this, dmgRoll, attackType);
     const impactPower=Math.min(1.8,Math.max(.35,dmgRoll/22));
     if(window.HITFX)window.HITFX.thump(impactPower,isHeavy);else playCombatImpact(impactPower,isHeavy);
+    if(['domain','riftfinish','riftclash'].includes(attackType))spawnRiftImpact(getRiftArt(attacker),this.cx,this.cy,Math.sign(this.cx-attacker.cx)||1);
     if(window.swOnline&&this.isPlayer&&['domain','riftfinish','riftclash'].includes(attackType))window.swOnlineEmitFX?.('impact',this,{attack:attackType,art:getRiftArt(attacker).id});
   }
 
@@ -5787,7 +5789,8 @@ function beginDomainClash(a, b) {
   if (domainClash || (!window.swOnline&&(a.isRemote||b.isRemote))) return;
   if(window.swOnline&&!window.swOnlineRiftAuthority?.())return;
   if(rangedDomains.some(field=>field.art?.apex&&field.life>0&&(field.owner===a||field.owner===b)))return;
-  const castArts=new Map([a,b].map(f=>[f,rangedDomains.find(field=>field.owner===f)?.art||getRiftArt(f)]));
+  const castFields=new Map([a,b].map(f=>[f,rangedDomains.find(field=>field.owner===f)]));
+  const castArts=new Map([a,b].map(f=>[f,castFields.get(f)?.art||getRiftArt(f)]));
   rangedDomains=rangedDomains.filter(field=>field.owner!==a&&field.owner!==b);
   // Player is always on the left of the HUD; NPC-only contests still work.
   const pair = b.isPlayer ? [b,a] : [a,b];
@@ -5796,7 +5799,7 @@ function beginDomainClash(a, b) {
   domainClash.colors=domainClash.arts.map(art=>art.color);
   if(domainClash.colors[0]===domainClash.colors[1])domainClash.colors[1]='#ffc18c';
   domainClash.pulse=0;domainClash.visualLead=0;
-  domainClash.realms=domainClash.arts.map(art=>({art,x:0,y:0,age:0,life:15,pulseAge:0}));
+  domainClash.realms=domainClash.arts.map((art,i)=>({art,x:0,y:0,age:0,life:15,pulseAge:0,scenery:castFields.get(pair[i])?.scenery,sceneryKey:castFields.get(pair[i])?.sceneryKey}));
   playCombatImpact(.9,true);
   for (const f of pair) {
     f.vx=0;f.stunTimer=0;f.invincible=true;f.invincibleTimer=.3;
@@ -5847,7 +5850,7 @@ function finishDomainClash(index,deployment=null) {
   if(window.swOnline)window.swOnlinePublishClash?.('end',clash,index);
   resetDomainClash();domainClashCooldown=8;
   const [a,b]=clash.fighters;
-  riftCollisionOutro={x:(a.cx+b.cx)/2,y:(a.cy+b.cy)/2+30,age:0,color:clash.colors?.[index??0]||'#dab9ff',realm:index===null?null:clash.realms?.[index]};
+  riftCollisionOutro={x:(a.cx+b.cx)/2,y:(a.cy+b.cy)/2+30,age:0,color:clash.colors?.[index??0]||'#dab9ff',realm:index===null?null:clash.realms?.[index],realms:clash.realms};
   playCombatImpact(1.25,true);
   spawnAttackClash((a.cx+b.cx)/2,(a.cy+b.cy)/2,true);
   if(index===null){showAnnouncer('RIFT STALEMATE!','#e6d5ff');return;}
@@ -6386,14 +6389,47 @@ function buildRiftScenery(art,resolution){
   }
   return image;
 }
-function drawRiftPremiumWorld(field,r,s,fade){
-  const art=field.art,ry=r*.72,reduced=combatMotionPreference.matches,t=reduced?0:field.age;
-  const density=Math.min(2,Math.max(1,window.devicePixelRatio||1));
-  const resolution=Math.min(1600,Math.max(512,Math.ceil(art.radius*s*2*density/64)*64));
+function getRiftScenery(field,s){
+  const art=field.art,density=Math.min(2,Math.max(1,window.devicePixelRatio||1));
+  const resolution=Math.min(1600,Math.max(512,Math.ceil(Math.max(art.radius*s*2,canvas._logicalW)*density/64)*64));
   const key=art.id+':'+resolution;
   if(field.sceneryKey!==key){field.scenery=buildRiftScenery(art,resolution);field.sceneryKey=key;}
+  return field.scenery;
+}
+function drawRiftBackdrop(){
+  const w=canvas._logicalW,h=canvas._logicalH,s=scale(),reduced=combatMotionPreference.matches;
+  const paint=(field,left,right,fade)=>{
+    if(!field||field.art.effect==='mildslow'||right<=left)return;
+    const image=getRiftScenery(field,s);if(!image)return;
+    field.panorama=true;
+    const cover=Math.max(w/image.width,h/image.height)*1.025,dw=image.width*cover,dh=image.height*cover;
+    const drift=reduced?0:Math.sin(field.age*.16)*Math.min(8,w*.008);
+    ctx.save();ctx.beginPath();ctx.rect(left,0,right-left,h);ctx.clip();ctx.globalAlpha=fade;
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    ctx.drawImage(image,(w-dw)/2+drift,(h-dh)/2,dw,dh);
+    const wash=ctx.createLinearGradient(0,h*.45,0,h);wash.addColorStop(0,field.art.color+'00');wash.addColorStop(1,field.art.color+'20');
+    ctx.fillStyle=wash;ctx.fillRect(left,0,right-left,h);ctx.restore();
+  };
+  if(domainClash?.realms){
+    const [a,b]=domainClash.fighters,rx=Math.min(480,Math.max(230,Math.abs(a.cx-b.cx)/2+150))*s;
+    const seam=Math.max(0,Math.min(w,sx((a.cx+b.cx)/2)+(domainClash.visualLead||0)*rx*.48));
+    domainClash.realms.forEach(field=>{field.age=domainClash.age;});
+    const fade=Math.min(.9,domainClash.age/.5);
+    paint(domainClash.realms[0],0,seam,fade);paint(domainClash.realms[1],seam,w,fade);return;
+  }
+  if(riftCollisionOutro){
+    const fade=Math.max(0,1-riftCollisionOutro.age/.85)*.86;
+    if(riftCollisionOutro.realm)paint(riftCollisionOutro.realm,0,w,fade);
+    else if(riftCollisionOutro.realms){paint(riftCollisionOutro.realms[0],0,w/2,fade);paint(riftCollisionOutro.realms[1],w/2,w,fade);}
+  }
+  const field=rangedDomains.find(f=>f.art.apex)||rangedDomains[rangedDomains.length-1];
+  if(field)paint(field,0,w,Math.min(field.art.apex?.95:.86,field.age/.9,field.life/.8));
+}
+function drawRiftPremiumWorld(field,r,s,fade){
+  const art=field.art,ry=r*.72,reduced=combatMotionPreference.matches,t=reduced?0:field.age;
+  const scenery=getRiftScenery(field,s);
   ctx.save();ctx.beginPath();ctx.ellipse(0,0,r,ry,0,0,Math.PI*2);ctx.clip();
-  if(field.scenery){ctx.globalAlpha=fade*.83;ctx.drawImage(field.scenery,-r,-ry,r*2,ry*2);}
+  if(scenery&&!field.panorama){ctx.globalAlpha=fade*.83;ctx.drawImage(scenery,-r,-ry,r*2,ry*2);}
   const count=combatFxQuality<.65?8:18;
   ctx.strokeStyle=art.color;ctx.fillStyle=art.color;
   for(let i=0;i<count;i++){
@@ -6419,6 +6455,47 @@ function drawRiftPremiumWorld(field,r,s,fade){
   ctx.strokeStyle=art.color;ctx.lineWidth=1.6*s;ctx.globalAlpha=fade*.65;ctx.beginPath();
   for(const p of getStage().platforms){if(p.breakTimer>0)continue;ctx.moveTo((p.x-field.x)*s,(p.y-field.y)*s);ctx.lineTo((p.x+p.w-field.x)*s,(p.y-field.y)*s);}ctx.stroke();ctx.restore();
 }
+function spawnRiftImpact(art,x,y,dir){
+  if(!art||art.effect==='mildslow')return;
+  if(riftImpactBursts.length>=12)riftImpactBursts.shift();
+  riftImpactBursts.push({art,x,y,dir,age:0,life:art.apex?.6:.45});
+}
+function updateRiftImpactBursts(dt){
+  for(let i=riftImpactBursts.length-1;i>=0;i--){const fx=riftImpactBursts[i];fx.age+=dt;if(fx.age>=fx.life)riftImpactBursts.splice(i,1);}
+}
+function drawRiftImpactBursts(){
+  const s=scale(),reduced=combatMotionPreference.matches;
+  for(const fx of riftImpactBursts){
+    const p=Math.min(1,fx.age/fx.life),motion=reduced?.3:p,fade=1-p,color=fx.art.color;
+    ctx.save();ctx.translate(sx(fx.x),sy(fx.y));ctx.shadowBlur=0;ctx.lineCap='round';
+    if(fx.art.id==='violetward'){
+      for(let i=0;i<3;i++){
+        const r=(24+motion*85+i*10)*s;ctx.strokeStyle=i?'#b1dfff':'#eefaff';ctx.globalAlpha=fade*(i?.4:.8);ctx.lineWidth=(i?1:2)*s;
+        ctx.beginPath();ctx.ellipse(0,0,r,r*(i===0?.65:.25),i*.9-.5+motion*.3,0,Math.PI*2);ctx.stroke();
+      }
+      ctx.strokeStyle='#edffff';ctx.globalAlpha=fade*.8;ctx.lineWidth=1.2*s;ctx.beginPath();for(const side of [-1,1]){ctx.moveTo(side*14*s,-42*s);ctx.lineTo(side*14*s,42*s);}ctx.stroke();
+    }else if(fx.art.id==='embercourt'){
+      for(let i=0;i<3;i++){
+        const offset=(i-1)*24*s,length=(45+motion*65)*s,tilt=(i%2?-.6:.6)*fx.dir;
+        ctx.save();ctx.translate(0,offset);ctx.rotate(tilt);ctx.globalAlpha=fade*.2;ctx.strokeStyle=color;ctx.lineWidth=10*s;ctx.beginPath();ctx.moveTo(-length,0);ctx.quadraticCurveTo(0,-9*s,length,0);ctx.stroke();
+        ctx.globalAlpha=fade;ctx.strokeStyle='#ffe9e2';ctx.lineWidth=1.7*s;ctx.stroke();ctx.restore();
+      }
+    }else if(fx.art.id==='glasswinter'){
+      const count=combatFxQuality<.65?4:7;
+      for(let i=0;i<count;i++){
+        const a=i*Math.PI*2/count-.4,r=(24+motion*60)*s,x=Math.cos(a)*r,y=Math.sin(a)*r;
+        ctx.save();ctx.translate(x,y);ctx.rotate(a+motion*.4);ctx.globalAlpha=fade*.8;ctx.fillStyle='#b9efff';ctx.strokeStyle='#f0ffff';ctx.lineWidth=s;
+        ctx.beginPath();ctx.moveTo(0,-13*s);ctx.lineTo(5*s,0);ctx.lineTo(0,13*s);ctx.lineTo(-5*s,0);ctx.closePath();ctx.fill();ctx.stroke();
+        ctx.fillStyle='#547fbd';ctx.beginPath();ctx.moveTo(0,-13*s);ctx.lineTo(0,13*s);ctx.lineTo(-5*s,0);ctx.closePath();ctx.fill();ctx.restore();
+      }
+    }else if(fx.art.apex){
+      const count=combatFxQuality<.65?6:10;ctx.strokeStyle='#ffebbc';ctx.lineWidth=1.7*s;ctx.globalAlpha=fade;
+      ctx.beginPath();for(let i=0;i<count;i++){const a=i*Math.PI*2/count,r=(34+motion*70)*s;ctx.moveTo(Math.cos(a)*r*.2,Math.sin(a)*r*.2);ctx.lineTo(Math.cos(a)*r*.55+5*s,Math.sin(a)*r*.55);ctx.lineTo(Math.cos(a)*r*.7-4*s,Math.sin(a)*r*.7);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.stroke();
+      ctx.globalAlpha=fade*.6;ctx.strokeStyle=color;ctx.lineWidth=2*s;ctx.beginPath();ctx.ellipse(0,0,(35+motion*90)*s,(20+motion*45)*s,-.3,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
 function drawRiftFronts(){
   const s=scale();
   for(const field of rangedDomains){
@@ -6429,13 +6506,20 @@ function drawRiftFronts(){
 }
 function drawRiftCastTitle(){
   if(domainClash)return;
-  const field=rangedDomains[rangedDomains.length-1];if(!field||field.age>1.65)return;
-  const age=field.age,fade=Math.min(1,age/.18,(1.65-age)/.35),w=canvas._logicalW,h=canvas._logicalH;
-  ctx.save();ctx.globalAlpha=Math.max(0,fade);ctx.textAlign='center';ctx.textBaseline='middle';
-  const y=Math.max(90,Math.min(160,h*.25)),size=Math.max(20,Math.min(38,w*.055));
-  ctx.font='800 10px Rajdhani,Arial,sans-serif';ctx.fillStyle='#f5e7ff';ctx.fillText('R I F T   A R T',w/2,y-28);
-  ctx.font=size+'px Bangers,Impact,sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#27182d';ctx.strokeText(field.art.name.toUpperCase(),w/2,y,w*.85);ctx.fillStyle=field.art.color;ctx.fillText(field.art.name.toUpperCase(),w/2,y,w*.85);
-  const line=Math.min(190,w*.32)*(combatMotionPreference.matches?1:Math.min(1,age/.35));ctx.strokeStyle=field.art.color;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(w/2-line,y+27);ctx.lineTo(w/2+line,y+27);ctx.stroke();ctx.restore();
+  const field=rangedDomains[rangedDomains.length-1];if(!field||field.age>1.9)return;
+  const w=canvas._logicalW,h=canvas._logicalH,reduced=combatMotionPreference.matches,art=field.art;
+  const fade=Math.max(0,Math.min(1,field.age/.18,(1.9-field.age)/.35)),enter=reduced?1:Math.min(1,field.age/.35);
+  const width=Math.min(500,w*.86),height=w<550?76:90,y=Math.max(90,Math.min(150,h*.25));
+  ctx.save();ctx.translate(w/2,y+(reduced?0:(1-enter)*-14));ctx.globalAlpha=fade;ctx.shadowBlur=0;
+  ctx.fillStyle='#21182bc9';ctx.strokeStyle=art.color;ctx.lineWidth=1;ctx.beginPath();
+  ctx.moveTo(-width/2+16,-height/2);ctx.lineTo(width/2,-height/2);ctx.lineTo(width/2,height/2-16);ctx.lineTo(width/2-16,height/2);ctx.lineTo(-width/2,height/2);ctx.lineTo(-width/2,-height/2+16);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle=art.color;ctx.fillRect(-width/2+22,-height/2,Math.max(0,(width-44)*enter),2);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#e1d2ed';ctx.font='800 10px Rajdhani,Arial,sans-serif';
+  ctx.fillText(field.age<.9?'R I F T   A R T   / /   D E P L O Y I N G':'R I F T   A R T   / /   E S T A B L I S H E D',0,-height*.28,width*.9);
+  ctx.font=Math.max(20,Math.min(36,w*.055))+'px Bangers,Impact,sans-serif';ctx.fillStyle=art.color;ctx.fillText(art.name.toUpperCase(),0,0,width*.88);
+  ctx.font='700 10px Rajdhani,Arial,sans-serif';ctx.fillStyle='#e9daf1';
+  const owner=field.owner?.isPlayer?'YOUR REALM':String(field.owner?.name||'RIVAL REALM').slice(0,20);ctx.fillText(owner+'  ·  '+art.theme.toUpperCase(),0,height*.30,width*.85);
+  ctx.restore();
 }
 function drawRiftBoundary(ctx,field,radius,s,fade){
   const art=field.art||RIFT_ARTS[0],ry=radius*.72;
@@ -6858,6 +6942,7 @@ function drawStage() {
     ctx.globalAlpha = 0.2 + (i % 5) * 0.06; ctx.fillRect(sx2, sy2, s * (1 + (i % 3)), s * (1 + (i % 3))); ctx.globalAlpha = 1;
   }
 
+  drawRiftBackdrop();
   // ── HAZARDS (unique per stage, drawn behind platforms) ──
   if (stage.hazard === 'lava') {
     const lavaY = canvas._logicalH - 26*s + Math.sin(hazardTimer*2)*6*s;
@@ -9835,6 +9920,7 @@ setInterval(() => {
 
 // ─── GAME INIT ────────────────────────────────────────────────────────────────
 function startGame() {
+  riftImpactBursts=[];
   orbitalStrikes=[];
   lastArenaSnapshot=-Infinity;
   rangedDomains=[];
@@ -9905,6 +9991,7 @@ function startGame() {
 }
 
 function goToMenu() {
+  riftImpactBursts=[];
   orbitalStrikes=[];
   rangedDomains=[];
   resetDomainClash();
@@ -10139,6 +10226,7 @@ function gameLoop(timestamp) {
   updateProjectiles(dt, fighters);
   updateParticles(effectsDt);
   updateImpactRings(effectsDt);
+  updateRiftImpactBursts(effectsDt);
   updateAttackClashes(effectsDt);
   updateStarKOs(dt);
   updatePopups(effectsDt);
@@ -10180,7 +10268,7 @@ function drawMatchFrame() {
     drawStage();
     drawDomainClash();drawRangedDomains();drawOrbitalStrikes();drawGuns();
     drawParticles();drawImpactRings();drawProjectiles();
-    fighters.forEach(f=>f.draw(ctx));drawRiftFronts();drawAttackClashes();
+    fighters.forEach(f=>f.draw(ctx));drawRiftFronts();drawRiftImpactBursts();drawAttackClashes();
     fighters.forEach(f=>f.drawNoobSpeech(ctx));
     drawStarKOs();drawPopups();drawAnnouncer();drawRiftCastTitle();ctx.restore();
     keepArenaSnapshot();
@@ -13185,6 +13273,7 @@ function receiveOnlineFX(o,m){
   const count=combatFxQuality<.65?8:16;
   if(m.kind==='impact'){
     const hitColor=RIFT_ARTS.find(art=>art.id===m.art)?.color||color;
+    spawnRiftImpact(RIFT_ARTS.find(art=>art.id===m.art),x,y,m.dir);
     spawnKineticSparks(x,y,hitColor,count,.65);spawnImpactRing(x,y,hitColor,{maxRadius:65,lineWidth:3,life:.25});
     f.hitFlash=Math.max(f.hitFlash||0,.12);playCombatImpact(.55,false);return;
   }
